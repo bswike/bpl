@@ -197,15 +197,17 @@ that sits exactly on a rounding boundary can differ by one unit in the last plac
 
 ## Timing caveats
 
-- As of the 2026-11-25 refresh: games through Tuesday Nov 24, AP poll of Nov 22, CFP ranking of Nov 24 (which
-  covers games through Nov 21), ESPN FPI as ESPN updated it on Nov 25. The CFP ranking is now the newest poll, so
-  "currently ranked" uses it.
+- As of the 2026-11-29 refresh: games through Saturday Nov 28 (the regular season is complete apart from the
+  conference championship games and Army-Navy), AP poll of Nov 29, CFP ranking of Nov 24 (which covers games through
+  Nov 21), ESPN FPI as ESPN updated it on Nov 29. The AP poll is the newest poll again, so "currently ranked" uses it.
 - A committee ranking never reflects games played after its cutoff. The Nov 17 ranking, for example, had UCLA
   fourth at 10-0 while the data already showed 10-1.
 - The next CFP ranking is due Dec 1. A new AP poll follows each weekend.
 - **When the poll feed trails a release**, the committee's ranking is entered by hand in
   `data/manual/published.json` from collegefootballplayoff.com and checked against ESPN's rankings data; the build
-  uses it until the feed has that week and then compares the two. The Nov 24 ranking was entered this way.
+  uses it until the feed has that week and then compares the two. The Nov 24 ranking was entered this way, and the
+  feed's copy, when it arrived, matched. The AP poll works the same way (the Nov 29 poll was entered by hand from
+  ESPN's rankings data and checked against the AP's own article).
 - **ESPN FPI, strength of record and strength of schedule** come from the newer of two copies of ESPN's data: the
   weekly snapshot in cfbfastR-cfb-data and ESPN's own FPI page data, which is refreshed daily. `resume.json` records
   the date (`fpi_as_of`) and which copy was used (`fpi_source`).

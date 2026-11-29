@@ -2923,5 +2923,230 @@
   "team":"Ohio State",
   "points":112,
   "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":1,
+  "team_id":61,
+  "team":"Georgia",
+  "points":1738,
+  "first_place_votes":58
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":2,
+  "team_id":254,
+  "team":"Utah",
+  "points":1686,
+  "first_place_votes":12
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":3,
+  "team_id":87,
+  "team":"Notre Dame",
+  "points":1612,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":4,
+  "team_id":2390,
+  "team":"Miami",
+  "points":1527,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":5,
+  "team_id":251,
+  "team":"Texas",
+  "points":1462,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":6,
+  "team_id":2633,
+  "team":"Tennessee",
+  "points":1367,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":7,
+  "team_id":154,
+  "team":"Wake Forest",
+  "points":1348,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":8,
+  "team_id":2641,
+  "team":"Texas Tech",
+  "points":1278,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":9,
+  "team_id":252,
+  "team":"BYU",
+  "points":1172,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":10,
+  "team_id":84,
+  "team":"Indiana",
+  "points":1124,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":11,
+  "team_id":2294,
+  "team":"Iowa",
+  "points":1069,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":12,
+  "team_id":30,
+  "team":"USC",
+  "points":942,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":13,
+  "team_id":333,
+  "team":"Alabama",
+  "points":899,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":14,
+  "team_id":12,
+  "team":"Arizona",
+  "points":788,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":15,
+  "team_id":26,
+  "team":"UCLA",
+  "points":771,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":16,
+  "team_id":248,
+  "team":"Houston",
+  "points":649,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":17,
+  "team_id":201,
+  "team":"Oklahoma",
+  "points":554,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":18,
+  "team_id":57,
+  "team":"Florida",
+  "points":450,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":19,
+  "team_id":264,
+  "team":"Washington",
+  "points":313,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":20,
+  "team_id":194,
+  "team":"Ohio State",
+  "points":303,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":21,
+  "team_id":2483,
+  "team":"Oregon",
+  "points":299,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":22,
+  "team_id":2335,
+  "team":"Liberty",
+  "points":281,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":23,
+  "team_id":68,
+  "team":"Boise State",
+  "points":276,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":24,
+  "team_id":145,
+  "team":"Ole Miss",
+  "points":252,
+  "first_place_votes":0
+ },
+ {
+  "poll_week":14,
+  "label":"Week 14",
+  "rank":25,
+  "team_id":2,
+  "team":"Auburn",
+  "points":247,
+  "first_place_votes":0
  }
 ]

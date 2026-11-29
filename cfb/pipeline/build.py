@@ -105,7 +105,9 @@ def main():
     reg = sched[sched.season_type == 2]
     done = reg[reg.status_type_completed == True]  # noqa: E712
     ap = polls[(polls.poll == "ap") & polls["rank"].notna()]
-    last_ap_week = int(ap.week.max())
+    feed_ap_week = int(ap.week.max())
+    by_name = {name[t]: t for t in fbs}
+    assert len(by_name) == len(fbs), "two FBS teams share a name"
 
     # The poll feed starts with the first in-season poll. The preseason poll is recovered from the
     # rank shown next to each team in week-1 games. (From November the game feed shows CFP ranks
@@ -127,17 +129,31 @@ def main():
         ap_rows.append(dict(poll_week=int(r.week), label=f"Week {int(r.week)}", rank=int(r.rank), team_id=int(r.team_id), team=name[int(r.team_id)],
                             points=None if pd.isna(r.points) else int(r.points),
                             first_place_votes=None if pd.isna(r.first_place_votes) else int(r.first_place_votes)))
+    # The poll feed can trail a release by a day or two. Until it has the week in published.json, that hand-entered
+    # poll is used; once the feed catches up the two are compared below and the feed is used.
+    pub_ap = published.get("ap_latest", {})
+    ap_hand_entered = bool(pub_ap.get("top25")) and pub_ap["week"] > feed_ap_week
+    if ap_hand_entered:
+        unknown = [n for n in pub_ap["top25"] if n not in by_name]
+        assert not unknown, f"published.json ap_latest names no FBS team for {unknown}"
+        assert len(set(pub_ap["top25"])) == len(pub_ap["top25"]) == 25, "published.json ap_latest must list 25 different teams"
+        pts, first = pub_ap.get("points") or [None] * 25, pub_ap.get("first_place_votes") or [None] * 25
+        assert len(pts) == len(first) == 25, "published.json ap_latest points and first_place_votes must have 25 entries"
+        assert all(a > b for a, b in zip(pts, pts[1:]) if a is not None and b is not None), "published.json ap_latest points must fall with rank (ties need ranks entered by hand)"
+        ap_rows += [dict(poll_week=int(pub_ap["week"]), label=f"Week {pub_ap['week']}", rank=i + 1, team_id=by_name[n], team=n, points=pts[i], first_place_votes=first[i])
+                    for i, n in enumerate(pub_ap["top25"])]
+        warn(f"AP week {pub_ap['week']} is not in the poll feed yet (it ends at week {feed_ap_week}); using the hand-entered poll in data/manual/published.json")
     ap_polls = pd.DataFrame(ap_rows)
+    last_ap_week = int(ap_polls.poll_week.max())
     history = ap_polls.groupby("team_id")["rank"].agg(["count", "min"])
     ever_ranked = set(history.index)
     n_polls = ap_polls.poll_week.nunique()
 
-    ap_last = ap[ap.week == last_ap_week].sort_values("rank")
+    ap_last = ap_polls[ap_polls.poll_week == last_ap_week].sort_values("rank")
     ap_rank_now = {int(t): int(r) for t, r in zip(ap_last.team_id, ap_last["rank"])}
     ap_points = {int(t): int(p) for t, p in zip(ap_last.team_id, ap_last.points) if pd.notna(p)}
-    pub_ap = published.get("ap_latest", {})
     if pub_ap.get("week") == last_ap_week:
-        assert [name[int(t)] for t in ap_last.team_id] == pub_ap["top25"], "AP Top 25 in the feed differs from the published order in data/manual/published.json"
+        assert list(ap_last.team) == pub_ap["top25"], "AP Top 25 in the feed differs from the published order in data/manual/published.json"
     else:
         warn(f"published.json checks AP week {pub_ap.get('week')} but the feed's latest is week {last_ap_week}; update data/manual/published.json")
     votes = votes_in[votes_in.poll_week == last_ap_week].sort_values("points", ascending=False)
@@ -158,8 +174,6 @@ def main():
     # ranking; once the feed catches up the two are compared below and the feed is used.
     cfp_hand_entered = bool(pub_cfp.get("top25")) and (feed_cfp_week is None or pub_cfp["week"] > feed_cfp_week)
     if cfp_hand_entered:
-        by_name = {name[t]: t for t in fbs}
-        assert len(by_name) == len(fbs), "two FBS teams share a name"
         unknown = [n for n in pub_cfp["top25"] if n not in by_name]
         assert not unknown, f"published.json cfp_latest names no FBS team for {unknown}"
         assert len(set(pub_cfp["top25"])) == len(pub_cfp["top25"]) == 25, "published.json cfp_latest must list 25 different teams"
@@ -442,6 +456,7 @@ def main():
         "completed_games": int(len(done)),
         "fbs_teams": len(fbs),
         "ap_poll": {"latest_week": last_ap_week, "released": pub_ap.get("released") if pub_ap.get("week") == last_ap_week else None,
+                    "source": "hand-entered from the AP's release; the poll feed has not caught up" if ap_hand_entered else "poll feed",
                     "polls_this_season": int(n_polls), "teams_ranked_this_season": len(ever_ranked),
                     "preseason_released": published["ap_preseason"].get("released")},
         "cfp": {"latest_week": last_cfp_week, "released": pub_cfp.get("released") if cfp_checked else None,

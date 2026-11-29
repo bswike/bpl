@@ -135,7 +135,7 @@ Every category split by where the game was played. One row per FBS team per site
 
 One row per FBS team per completed game (so an FBS-vs-FBS game appears twice, once from each side).
 
-1521 rows.
+1655 rows.
 
 | Column | Meaning |
 |---|---|
@@ -172,7 +172,7 @@ One row per FBS team per completed game (so an FBS-vs-FBS game appears twice, on
 
 Every 2026 AP Top 25, one row per ranked team per poll.
 
-325 rows.
+350 rows.
 
 | Column | Meaning |
 |---|---|
@@ -188,7 +188,7 @@ Every 2026 AP Top 25, one row per ranked team per poll.
 
 Teams outside the Top 25 that received votes in the latest AP poll. Hand-entered from published results; update data/manual/ap_receiving_votes.csv when a new poll comes out.
 
-12 rows.
+11 rows.
 
 | Column | Meaning |
 |---|---|
@@ -214,7 +214,7 @@ Every College Football Playoff committee Top 25 released so far.
 
 Scheduled games not yet played, one row per FBS team per game, with this project's projected spread. Projections are this site's model, not a betting line.
 
-143 rows.
+21 rows.
 
 | Column | Meaning |
 |---|---|
@@ -312,7 +312,7 @@ The same columns as passing_offense for each FBS defense: every number is what o
 
 The same columns for each passer on an FBS team with at least 12 attempts per game his team has played (meta.json passing.min_attempts_per_team_game).
 
-143 rows.
+148 rows.
 
 | Column | Meaning |
 |---|---|

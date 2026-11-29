@@ -10,12 +10,14 @@ they reacted, then `docs/methodology.md` for how each number is defined and what
 
 ## Snapshot
 
-- Games through Tuesday 2026-11-24: 824 completed regular-season games, 138 FBS teams, 11 games each for
-  the power-conference teams (the two newest are Tuesday-night MAC games).
-- AP poll of 2026-11-22 (13 polls so far, preseason included; 41 teams ranked at least once).
-- CFP committee ranking of 2026-11-24, covering games through Nov 21 (next release 2026-12-01). It was entered by
-  hand because the poll feed still ended at the Nov 17 ranking.
-- ESPN FPI, strength of record and strength of schedule as ESPN last updated them on 2026-11-25.
+- Games through Saturday 2026-11-28: 891 completed regular-season games, 138 FBS teams. The regular season is
+  over except the ten conference championship games (Dec 4-5) and Army-Navy (Dec 12); those are the only rows left
+  in `upcoming`.
+- AP poll of 2026-11-29 (14 polls so far, preseason included; 42 teams ranked at least once). It was entered by
+  hand because the poll feed still ended at the Nov 22 poll.
+- CFP committee ranking of 2026-11-24, covering games through Nov 21 (next release 2026-12-01). The feed has it now
+  and matches what was entered by hand.
+- ESPN FPI, strength of record and strength of schedule as ESPN last updated them on 2026-11-29.
 - 247Sports Team Talent Composite as last updated 2026-08-28 (a preseason roster-talent ranking).
 
 `data/json/meta.json` carries these as-of values. Read them from there rather than hard-coding them.
@@ -57,7 +59,7 @@ they reacted, then `docs/methodology.md` for how each number is defined and what
 ## Commands
 
 ```bash
-pip install -r pipeline/requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt   # once; .venv is git-ignored. Then use .venv/bin/python
 python pipeline/build.py        # rebuild tables from data/raw + data/manual
 bash pipeline/fetch_raw.sh      # refresh feeds (needs git; play-by-play is about 55 MB), then rebuild
 bash pipeline/fetch_history.sh  # past-season feeds (once); python pipeline/history.py rebuilds data/history
@@ -125,6 +127,10 @@ Where the hand-entered values come from:
   release article gives the games-through date and the next release) and ESPN's rankings data at
   `https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings`. Use this site's team names
   ("USC", not "Southern California"). `games_through_cutoff_utc` is the Monday noon UTC before the release.
+- **AP poll:** the feed can trail it too (on 2026-11-29 it still ended at the Nov 22 poll). Put the week, date, top
+  25, points and first-place votes in `published.json` `ap_latest`; the build uses them until the feed has the week
+  and compares the two once it does. Source: the same ESPN rankings data, checked against the AP's poll article
+  (apnews.com), whose "Conference call" section lists all 25 ranks.
 - **AP others receiving votes:** the same ESPN rankings data lists them under the AP poll's `others`.
 - **ESPN FPI / SOR / SOS:** nothing to enter. `fetch_raw.sh` saves ESPN's own FPI page data
   (`data/raw/espn_fpi_2026.json`, refreshed daily) next to the weekly snapshot, and `resume.py` uses the newer one.
