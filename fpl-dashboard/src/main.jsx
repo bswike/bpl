@@ -2,7 +2,12 @@ import React, { StrictMode, Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
+import { reloadOnStaleChunk } from './reloadOnStaleChunk.js';
 import './index.css';
+
+// Every section below is its own script file, so a page left open across a deploy would ask for files the new
+// version no longer has. It reloads itself instead of going blank.
+reloadOnStaleChunk();
 
 // Lazy-load every section so visiting /cfb does not download FPL, Golf, or Calcutta bundles (and vice versa).
 const App = lazy(() => import('./App.jsx'));
