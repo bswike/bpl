@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PROFILE, PROFILE_TABLES, betterEnd, forTeam, markColor, series, sideBySide, standing, tableFor, versus } from '../profileStats.js';
+import { PROFILE, PROFILE_TABLES, SIGNALS, betterEnd, described, forTeam, markColor, rowsOf, series, sideBySide, standing, tableFor, versus } from '../profileStats.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
 const contrastWithWhite = (hex) => {
@@ -121,14 +121,14 @@ describe('profile against the data', () => {
   const ids = tables.teams.map((t) => t.team_id).sort();
 
   it('charts only columns that exist, for every FBS team', () => {
-    for (const g of PROFILE) {
+    for (const g of [...PROFILE, ...SIGNALS]) {
       const stats = g.blocks.flatMap((b) => b.stats);
       expect(new Set(stats.map((s) => s.id)).size, `${g.id}: stat ids are unique`).toBe(stats.length);
       for (const b of g.blocks) expect(b.stats.every((s) => s.good) || b.stats.every((s) => !s.good), `${g.id}: a block is all quality or all style`).toBe(true);
       for (const side of g.sides) {
         for (const s of stats) {
           const table = tableFor(side, s);
-          const rows = tables[table];
+          const rows = rowsOf(tables[table]);
           expect(rows.map((r) => r.team_id).sort(), table).toEqual(ids);
           expect(rows.some((r) => typeof r[s.key] === 'number'), `${table}.${s.key}`).toBe(true);
           if (s.n) expect(rows.every((r) => Number.isInteger(r[s.n])), `${table}.${s.n}`).toBe(true);
@@ -156,6 +156,31 @@ describe('profile against the data', () => {
     // stuff rate: an offense wants few, a defense wants many
     expect(rank('rushing_offense', 'stuff_pct', {}, best('rushing_offense', 'stuff_pct', (x, y) => x < y))).toBe(1);
     expect(rank('rushing_defense', 'stuff_pct', { flip: true }, best('rushing_defense', 'stuff_pct', (x, y) => x > y))).toBe(1);
+  });
+  it('charts the signals from signals.json, with the tooltips the Signals page uses', () => {
+    expect(PROFILE_TABLES).toContain('signals');
+    expect(rowsOf(tables.signals)).toBe(tables.signals.teams);
+    expect(rowsOf(tables.teams)).toBe(tables.teams);
+    const stats = SIGNALS.flatMap((g) => described(g, tables.signals.columns).blocks.flatMap((b) => b.stats));
+    expect(stats.length).toBeGreaterThanOrEqual(20);
+    for (const s of stats) expect(s.title, s.key).toBe(tables.signals.columns[s.key]);
+    for (const s of stats) expect(s.title.length, s.key).toBeGreaterThan(10);
+    expect(SIGNALS.flatMap((g) => g.blocks.flatMap((b) => b.stats)).every((s) => s.title === undefined)).toBe(true); // the shared list is untouched
+  });
+  it('sets two teams’ signals side by side and ranks a small leak or tax first', () => {
+    const calls = SIGNALS.find((g) => g.id === 'calls');
+    const g = sideBySide(calls, { id: 61, name: 'Georgia' }, { id: 251, name: 'Texas' });
+    expect(g.sides.map((side) => [side.label, side.team.id, side.table])).toEqual([['Georgia', 61, 'signals'], ['Texas', 251, 'signals']]);
+    const rows = rowsOf(tables.signals);
+    for (const key of ['first_down_leak', 'short_pass_tax']) {
+      const s = calls.blocks.flatMap((b) => b.stats).find((x) => x.key === key);
+      const least = rows.reduce((a, b) => (b[key] < a[key] ? b : a)).team_id;
+      expect(series(rows, s, g.sides[0]).byId.get(least).rank, key).toBe(1);
+    }
+    // luck has no better end: rank 1 is the luckiest team
+    const luck = SIGNALS.find((x) => x.id === 'luck').blocks.flatMap((b) => b.stats).find((x) => x.key === 'luck');
+    const luckiest = rows.reduce((a, b) => (b.luck > a.luck ? b : a)).team_id;
+    expect(series(rows, luck, { table: 'signals' }).byId.get(luckiest)).toMatchObject({ rank: 1, f: 1 });
   });
   it('gives every team a marker colour that shows on white', () => {
     for (const t of tables.teams) expect(contrastWithWhite(markColor(t.color)), t.team).toBeGreaterThanOrEqual(3);

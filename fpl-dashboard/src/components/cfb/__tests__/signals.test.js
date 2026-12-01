@@ -31,6 +31,8 @@ describe('signals data', () => {
       expect(r.xw_clock).toBeCloseTo(g / (1 + Math.exp(-((t.lead_pct - t.trail_pct) * 100) / cs)), 1);
       expect(r.luck).toBeCloseTo(t.wins - (r.xw_margin + r.xw_clock) / 2, 1);
       expect(r.stress_wins).toBe(t.wins - t.games_never_trailed);
+      expect(r.swing_games).toBe(t.comeback_wins_10 + t.blown_leads_10);
+      expect(r.swing_net).toBe(t.comeback_wins_10 - t.blown_leads_10);
       expect(r.expired_ranked_wins).toBe(t.vs_ap_ranked_w - t.vs_cur_ranked_w);
     }
     // an expected record cannot leave the range of a season, and luck should net out near zero across the league
@@ -61,6 +63,49 @@ describe('signals data', () => {
       expect(r.first_down_leak).toBeGreaterThanOrEqual(0);
       expect(r.third_down_luck).toBeCloseTo(r.d3_conv_pct - r.d3_expected, 3);
     }
+  });
+
+  it('taxes short-yardage passes at the league gap for their distance', () => {
+    const rows = s.short_yardage;
+    expect(rows.map((r) => r.to_go)).toEqual([1, 2]);
+    for (const r of rows) {
+      expect(r.gap).toBeCloseTo(r.run_conv - r.pass_conv, 3);
+      expect(r.pass_rate).toBeCloseTo(r.passes / (r.runs + r.passes), 3);
+    }
+    // a yard to go is where the run pays: more often run, and a wider gap
+    expect(rows[0].pass_rate).toBeLessThan(rows[1].pass_rate);
+    expect(rows[0].gap).toBeGreaterThan(rows[1].gap);
+    const charges = rows.map((r) => Math.max(r.gap, 0));
+    let snaps = 0;
+    let passes = 0;
+    for (const r of s.teams) {
+      snaps += r.short_n;
+      passes += r.short_pass_rate * r.short_n;
+      // every pass is charged one of the two gaps, so the tax sits between the pass rate times each
+      expect(r.short_pass_tax, r.team).toBeGreaterThanOrEqual(r.short_pass_rate * Math.min(...charges) - 0.0002);
+      expect(r.short_pass_tax, r.team).toBeLessThanOrEqual(r.short_pass_rate * Math.max(...charges) + 0.0002);
+      if (r.short_pass_rate === 0) expect(r.short_pass_tax).toBe(0);
+    }
+    expect(snaps).toBe(rows.reduce((a, r) => a + r.runs + r.passes, 0));
+    expect(Math.abs(passes - rows.reduce((a, r) => a + r.passes, 0))).toBeLessThan(0.5);
+    // third downs among them are the downs table's 3rd & 1-2 plays, so both pages count the same snaps
+    const downs = read('downs_offense');
+    const third = downs.reduce((a, r) => a + r.d3_short_run_plays + r.d3_short_pass_plays, 0);
+    expect(snaps).toBeGreaterThan(third);
+    expect(s.noise.find((r) => r.key === 'short_pass').sample).toBeGreaterThan(30);
+  });
+
+  it('describes the average team by throw depth, the baseline for mix and execution', () => {
+    const d = ['behind', 'short', 'mid', 'deep'].map((k) => s.depth[k]);
+    expect(d.reduce((a, x) => a + x.share, 0)).toBeCloseTo(1, 2);
+    // deeper throws are completed less often and are worth more when thrown
+    for (let i = 1; i < d.length; i += 1) {
+      expect(d[i].cmp).toBeLessThan(d[i - 1].cmp);
+      expect(d[i].epa).toBeGreaterThan(d[i - 1].epa);
+    }
+    // a team with the league's shares and results has no mix or execution edge, so the average of each is about zero
+    const mean = (key) => s.teams.reduce((a, r) => a + r[key], 0) / s.teams.length;
+    expect(Math.abs(mean('pass_mix'))).toBeLessThan(0.002);
   });
 
   it('pads the deep completion rate toward the league rate, more for small samples', () => {

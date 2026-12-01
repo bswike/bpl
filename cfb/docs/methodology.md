@@ -289,7 +289,8 @@ passing in each down-and-distance spot.
 
 Built by `pipeline/signals.py` after `build.py` and `resume.py` (`data/json/signals.json`; the /cfb/signals page).
 Nothing here reads play-by-play: every number is arithmetic on the tables above, plus the past seasons in
-`data/history` for the carry-over table. The definitions come from "Signal in the Noise", a write-up another AI
+`data/history` for the carry-over table and the per-game downs cache (`data/derived/downs_by_game.csv`) for short
+yardage by exact distance. The definitions come from "Signal in the Noise", a write-up another AI
 made from the site's own pages on 2026-11-30, with a CSV of its numbers. Each was recomputed here and checked
 against that CSV; where its text and its numbers disagreed, the numbers were followed and the difference is noted.
 
@@ -303,6 +304,9 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
   deviation is 0.99 wins in 2026 (about 1.1 across all seasons). With these constants mean luck is within 0.05
   wins of zero in every era since 2007. In 2004-2006 it is +0.6, because a fifth of those games have no
   play-by-play, so luck from those years should not be read.
+- **Net 10+ swings** = wins after trailing by 10 or more minus losses after leading by 10 or more (both on the
+  Game Control page). It correlates 0.65 with luck and 0.70 with the clock half of it, so it is shown beside luck
+  as a quick check, not as a second measure.
 - **Garbage-time points** = margin minus non-garbage margin. **Early edge** = average lead minus 0.541 x margin,
   the slope being this season's average lead per point of final margin (refitted each build).
 - **Par and wins against it.** Par is the league-wide win rate this season for a roster in one 247 talent tier
@@ -318,13 +322,32 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
   neutral 1st-and-10 snaps spent on the worse of the two. The write-up's formula only covers offenses that pass
   better than they run; its numbers mirror it for the 19 that run better, and so does this. Passing succeeds more
   often for 86% of teams.
+- **Short-yardage pass tax.** On 3rd or 4th down with 1-2 to go (runs and pass plays, every snap), each pass play
+  is charged the FBS gap between run and pass conversion at that distance, and the total is divided by the team's
+  short-yardage snaps: the conversion rate it gave up by throwing, if its plays work like everyone's. The average
+  team gives up 2.3 points, about one first down a season; the highest gives up 5.2.
+  - The write-up put it as "on 3rd & 1-2 runs convert 72% and passes 56%". A third of that gap is distance: passes
+    are an eighth of the calls with 1 to go and a third with 2. At the same distance, 3rd and 4th down together,
+    runs convert 78.2% against 61.5% with 1 to go (16.7 points, standard error 2.4) and 60.7% against 53.7% with
+    2 to go (7.0, standard error 2.1). Those two gaps are the charges, refitted each build.
+  - With 1 to go the gap holds on 3rd down and on 4th (16.9, 16.2), in neutral situations and outside them (17.6,
+    16.0) and within teams, each team's passes against its own runs (15.8). At the goal line it is gone (3.9 on 35
+    pass plays). With 2 to go it is thinner within teams (3.6) and in neutral situations (4.8), and it does not
+    show in EPA, because a pass that converts gains more. So the tax is mostly a tax on throwing with a yard to go,
+    and it counts first downs, not yards.
+  - League gaps, not the team's own: a team's own gap rests on about 34 runs and 9 pass plays and is noise (odd
+    games against even games it correlates 0.01). The pass rate itself is about half noise at 43 snaps (51% in the
+    noise table; odd against even games it correlates 0.32).
+  - The write-up's second-down version (2nd & 1-3: 68% against 55%) is left out. Those passes convert less often
+    but give up nothing in expected points (+0.04 EPA per play either way), because a miss leaves third and short.
 - **Third-down luck.** Conversion rate minus 6.9 + 0.756 x the mean of run and pass success on 1st and 10, a line
   refitted across FBS each build. Chance alone is 42% of the spread in third-down rates.
 - **Boom.** EPA per play minus (0.0203 x success % - 0.813), also refitted each build.
 - **Mix and execution.** Against the average FBS team's share and EPA at each of the four throw depths: mix =
   sum of (share - league share) x league EPA, execution = sum of share x (EPA - league EPA). They add up to the
   team's edge on charted throws (asserted). The write-up used the 76 power-set teams as the league because that
-  was all it had read; this uses all 138, which shifts execution by about 0.04.
+  was all it had read; this uses all 138, which shifts execution by about 0.04. The Passing view prints that
+  average team under the table: the mean of the 138 teams' share, EPA and completion rate at each depth.
 - **Behind-line cost.** Share of throws at or behind the line times (EPA on the team's other throws minus EPA on
   those). The write-up calls it a "screen tax"; it is not named that here because those throws are screens, swing
   passes and checkdowns together, and a checkdown is not a choice.
@@ -342,7 +365,9 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
   luckiest fifth of teams fell from 64% of games won to 55% the next year, the unluckiest rose from 41% to 51%.
 - **Checked:** all 37 derived columns of the write-up's CSV against this output for the teams it covered: within
   display rounding everywhere except the three reference changes above (execution, padded deep rate, runner minus
-  line) and its estimated deep attempts, which are off by up to 8 where a team has uncharted throws.
+  line) and its estimated deep attempts, which are off by up to 8 where a team has uncharted throws. The short-yardage
+  snaps, pass rates and tax were recounted for all 138 teams straight from the play-by-play file (5,900 snaps,
+  1,275 pass plays) and match.
 - **Weak spots:** one season of data behind every fitted line and the par table. Nothing is adjusted for opponent.
   The write-up's guess that Colorado State's +0.26 EPA per play was a scoring error was checked and is wrong: that
   offense scored 33 points a game, and the figure is still +0.19 without its ten best plays.

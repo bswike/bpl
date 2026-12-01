@@ -109,7 +109,11 @@ export default function About() {
           the lead predict, on a curve where ten points of margin a game multiply the odds of a win by about 2.7; luck is
           wins minus that, and across 22 seasons it has not carried into the next year. Par is this season’s win rate for
           a roster of one talent tier against another, summed over a schedule. The first-down leak is the gap between pass
-          and run success on 1st and 10 times how often the offense calls the worse one. Third-down luck and boom are what
+          and run success on 1st and 10 times how often the offense calls the worse one. The short-yardage pass tax
+          charges each pass play on 3rd or 4th down with 1-2 to go the FBS gap between run and pass conversion at that
+          distance, spread over the team’s short-yardage snaps; a team’s own gap is too noisy to use, and most of the
+          charge falls on throws with a yard to go. Net 10+ swings is comeback wins from 10 or more down minus blown leads
+          of 10 or more, a quick check on luck. Third-down luck and boom are what
           is left of the third-down rate and of EPA per play after what first-down success and success rate predict. Mix
           and execution split passing EPA into where a team throws and how well. Behind-line cost is what throws at or
           behind the line give up against a team’s other throws; they are screens, swing passes and checkdowns together,
@@ -121,7 +125,8 @@ export default function About() {
           A game between two FBS teams this season has a matchup view: the box score page’s “Season matchup” link for a
           game already played, and the whole page for one still to come (reached from the projected spread or the
           “matchup” link on a team page). It sets each team’s offense beside the other’s defense, using the same strips as
-          the team pages, with game control side by side and each offense’s run/pass tendencies. The numbers cover the
+          the team pages, with game control and record against play side by side, each offense’s run/pass tendencies and,
+          at the end, the two offenses’ signals side by side. The numbers cover the
           whole season to date, so for a game already played they include that game. Nothing is adjusted for opponent, and
           the projected spread is this site’s model, not a betting line.
         </dd>
@@ -132,7 +137,8 @@ export default function About() {
           to better, so on defense, where the numbers are what opponents did, the low values sit on the right. Stats with no
           better end, such as how deep a team throws or how often it passes, run from less to more. The rank counts 1 as
           best, or as most for those style stats; ties share a rank. The numbers are the same ones as on the Game Control,
-          Down &amp; Distance, Passing, Rushing and Tendencies pages.
+          Down &amp; Distance, Passing, Rushing and Tendencies pages, and the Signals section under them charts the team’s
+          numbers from the Signals page the same way.
         </dd>
       </dl>
 

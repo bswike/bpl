@@ -628,6 +628,7 @@ Second-order numbers for each FBS team, worked out from the other tables by pipe
 | `luck` | Luck: wins minus played-like wins. One standard deviation is about one win, and it has not carried into the next season. |
 | `stress_wins` | Wins in which the team trailed at some point (wins minus wins never trailing). |
 | `swing_games` | Games that swung by 10 or more points: wins after trailing by 10+ plus losses after leading by 10+. |
+| `swing_net` | Wins after trailing by 10+ minus losses after leading by 10+. A quick read of luck: both are games that could have gone the other way. |
 | `gti` | Garbage-time points per game: margin minus non-garbage margin. |
 | `early_edge` | Average lead minus what the final margin implies at the league's average lead per point of margin. Positive: leads built early. Negative: games won late. |
 | `par_wins` | Par: the wins a roster in this 247 talent tier would have against this schedule's talent tiers, at this season's league-wide win rate for each pairing of tiers. |
@@ -648,6 +649,9 @@ Second-order numbers for each FBS team, worked out from the other tables by pipe
 | `first_down_leak` | First-down leak (0-1): the gap between pass and run success on 1st and 10, times the share of neutral 1st-and-10 snaps spent on the worse of the two. One team's gap carries about 6 points of sampling error. |
 | `d4_short_n` | Fourth downs with 1-2 to go in neutral situations. |
 | `d4_short_go_pct` | Share of those the offense went for (0-1). About ten a season, so mostly noise for one team. |
+| `short_n` | Runs and pass plays on 3rd or 4th down with 1-2 to go, every snap. |
+| `short_pass_rate` | Share of those that were pass plays (0-1). About 43 snaps a season, so half of the spread between teams is chance. |
+| `short_pass_tax` | Short-yardage pass tax (0-1): each pass play on 3rd or 4th down with 1-2 to go is charged the FBS gap between run and pass conversion at that distance, and the total is spread over the team's short-yardage snaps. The conversion rate given up by throwing, if its plays work like everyone's. |
 | `d3_conv_pct` | Third-down conversion rate (0-1). |
 | `d3_expected` | The third-down conversion rate this offense's 1st-and-10 success predicts: a straight line fitted across FBS on the mean of its run and pass success rates there. |
 | `third_down_luck` | Third-down conversion rate minus the expected rate (-1 to 1). Chance alone is about four tenths of the spread between teams. |

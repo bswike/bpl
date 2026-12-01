@@ -41,7 +41,8 @@ function viewCols(view, tip) {
       col('ee', 'Early edge', 'Margin', 'early_edge', (v) => signed(v)),
       { key: 'nt', label: 'Never trailed', group: 'Wins', desc: true, title: 'Wins in which the team was never behind', value: (r) => r.games_never_trailed },
       col('sw', 'Stress', 'Wins', 'stress_wins', num),
-      col('sg', 'Swing games', 'Wins', 'swing_games', num),
+      col('sg', 'Games', '10+ pt swings', 'swing_games', num),
+      col('sn', 'Net', '10+ pt swings', 'swing_net', (v) => (v == null ? '' : signed(v, 0))),
     ];
   }
   if (view === 'resume') {
@@ -67,6 +68,7 @@ function viewCols(view, tip) {
   }
   if (view === 'calls') {
     const first = '1st & 10';
+    const short = '3rd/4th & 1-2';
     const third = '3rd down';
     const all = 'All plays';
     return [
@@ -77,6 +79,8 @@ function viewCols(view, tip) {
       col('leak', 'Leak', first, 'first_down_leak', (v, r) => (
         <>{fixed(v * 100)}{r.first_down_better === 'run' && <small className="conf-rec"> run</small>}</>
       ), { rank: true }),
+      col('sp', 'Pass rate', short, 'short_pass_rate', (v, r) => <Counted n={r.short_n} what="snaps">{pct(v)}</Counted>),
+      col('tax', 'Tax', short, 'short_pass_tax', (v) => fixed(v * 100), { rank: true }),
       col('go', 'Go%', '4th & 1-2', 'd4_short_go_pct', (v, r) => <Counted n={r.d4_short_n} what="4th downs">{pct(v)}</Counted>),
       col('d3', 'Conv%', third, 'd3_conv_pct', pct),
       col('d3x', 'Expected', third, 'd3_expected', pct),
@@ -119,9 +123,9 @@ function viewCols(view, tip) {
 }
 
 const NOTES = {
-  luck: (s) => `Played like = the wins a team's non-garbage margin and its time in the lead predict. Luck = wins minus that; one standard deviation is ${s.constants.luck_sd} wins, and it has not carried into the next season. Garbage = garbage-time points per game.`,
+  luck: (s) => `Played like = the wins a team's non-garbage margin and its time in the lead predict. Luck = wins minus that; one standard deviation is ${s.constants.luck_sd} wins, and it has not carried into the next season. Garbage = garbage-time points per game. Net = comeback wins from 10+ down minus blown leads of 10+.`,
   resume: () => 'Par = the wins rosters of this talent tier usually get against the same tiers of opponent this season. Expired = wins over teams that have since dropped out of the AP poll. FPI−SOR: positive means the record is ahead of the team.',
-  calls: () => 'Leak = the gap between pass and run success on 1st & 10, times how often the offense calls the worse one: passing too little, or running too little where marked “run”. 3rd-down luck = conversion rate against what 1st-down success predicts. Boom = EPA per play beyond what the success rate predicts.',
+  calls: () => 'Leak = the gap between pass and run success on 1st & 10, times how often the offense calls the worse one: passing too little, or running too little where marked “run”. Tax = the conversion rate given up by passing on 3rd or 4th & 1-2, at the FBS rates below. 3rd-down luck = conversion rate against what 1st-down success predicts. Boom = EPA per play beyond what the success rate predicts.',
   pass: () => 'Mix = what the choice of throw depths is worth; Execution = what the results at each depth are worth. Cost = what throws at or behind the line (screens, swing passes and checkdowns together) give up against the team’s other throws, per attempt. Padded = deep completion rate with league-average throws added.',
   run: () => 'Runner−line = highlight yards minus line yards, each in standard deviations: positive means the ground game leans on long runs, negative on the blocking. QB runs are scrambles and designed runs together.',
 };
@@ -210,6 +214,65 @@ function ParTable({ par }) {
   );
 }
 
+const DEPTHS = [['behind', 'Behind the line'], ['short', '1-9 yards'], ['mid', '10-19 yards'], ['deep', '20+ yards']];
+
+function DepthTable({ depth }) {
+  return (
+    <>
+      <h3>The average FBS team by throw depth</h3>
+      <p className="note">What Mix and Execution are measured against.</p>
+      <div className="cfb-scroll">
+        <table className="cfb-t">
+          <thead>
+            <tr><th className="l">Depth</th><th>Share of throws</th><th>EPA/att</th><th>Completed</th></tr>
+          </thead>
+          <tbody>
+            {DEPTHS.map(([k, label]) => (
+              <tr key={k}>
+                <td className="l">{label}</td>
+                <td>{pct(depth[k].share)}%</td>
+                <td>{signed(depth[k].epa, 2)}</td>
+                <td>{pct(depth[k].cmp)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function ShortTable({ rows }) {
+  const rate = (v, n) => <>{pct(v)}% <span className="rk">{n.toLocaleString('en-US')}</span></>;
+  return (
+    <>
+      <h3>Run or pass on 3rd or 4th & short</h3>
+      <p className="note">
+        How often FBS offenses convert each way, with the plays in grey. The tax charges each pass play the gap at its distance; a
+        team’s own gap is too noisy to use.
+      </p>
+      <div className="cfb-scroll">
+        <table className="cfb-t">
+          <thead>
+            <tr><th className="l">To go</th><th>Pass rate</th><th>Runs convert</th><th>Passes convert</th><th title="Run conversion rate minus pass conversion rate, in points">Gap</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.to_go}>
+                <td className="l">{r.to_go}</td>
+                <td>{pct(r.pass_rate)}%</td>
+                <td>{rate(r.run_conv, r.runs)}</td>
+                <td>{rate(r.pass_conv, r.passes)}</td>
+                <td>{fixed(r.gap * 100)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 export default function Signals() {
   const [params] = useSearchParams();
   const view = VIEWS.some(([k]) => k === params.get('view')) ? params.get('view') : 'luck';
@@ -244,6 +307,8 @@ export default function Signals() {
             defaultSort={{ key: SORT[view], dir: 'desc' }}
           />
           {view === 'resume' && <ParTable par={s.par} />}
+          {view === 'calls' && <ShortTable rows={s.short_yardage} />}
+          {view === 'pass' && <DepthTable depth={s.depth} />}
         </>
       )}
     </>

@@ -1,4 +1,4 @@
-import { fixed, pct, signed } from './data';
+import { fixed, num, pct, signed } from './data';
 
 // The stat profile on team pages (Profile.jsx): which numbers are charted, how they are worded and which end is better.
 //
@@ -112,6 +112,67 @@ export const PROFILE = [
   },
 ];
 
+// Signals (the Signals page's numbers, signals.json): one team per side, offense only. Their tooltips are the column
+// descriptions in the data file, where the Signals page reads them too (see `described`), so none are written here.
+const sig = (key, label, fmt, good, n) => stat(key, label, fmt, good, undefined, n);
+const whole = (x) => signed(x, 0);
+const rate = (x) => fixed(x * 100);
+const ONE_TEAM = [{ id: 'team', table: 'signals' }];
+
+export const SIGNALS = [
+  {
+    id: 'luck', title: 'Record against play', link: '/cfb/signals', row: 1, sides: ONE_TEAM,
+    blocks: [{ stats: [
+      sig('played_like', 'Played like', fixed, 'high'),
+      sig('wins_vs_par', 'Wins vs par', signed, 'high'),
+    ] }, { stats: [
+      sig('luck', 'Luck', signed, null),
+      sig('gti', 'Garbage time', signed, null),
+      sig('early_edge', 'Early edge', signed, null),
+      sig('swing_net', 'Net 10+ swings', whole, null),
+      sig('fpi_minus_sor', 'FPI−SOR rank', whole, null),
+      sig('expired_ranked_wins', 'Expired wins', num, null),
+    ] }],
+  },
+  {
+    id: 'calls', title: 'Play-calling', link: '/cfb/signals?view=calls', row: 1, sides: ONE_TEAM,
+    blocks: [{ stats: [
+      sig('first_down_leak', '1st-down leak', rate, 'low'),
+      sig('short_pass_tax', 'Short-yd pass tax', rate, 'low', 'short_n'),
+    ] }, { stats: [
+      sig('d4_short_go_pct', '4th & 1-2 go%', pct, null, 'd4_short_n'),
+      sig('third_down_luck', '3rd-down luck', points, null),
+      sig('boom', 'Boom', epa, null),
+    ] }],
+  },
+  {
+    id: 'throws', title: 'Passing: where against how well', link: '/cfb/signals?view=pass', row: 2, sides: ONE_TEAM,
+    blocks: [{ stats: [
+      sig('pass_mix', 'Mix', epa, 'high'),
+      sig('pass_exec', 'Execution', epa, 'high'),
+      sig('behind_cost', 'Behind-line cost', two, 'low'),
+      sig('deep_cmp_padded', 'Deep cmp%, padded', pct, 'high'),
+    ] }, { stats: [
+      sig('deep_epa_share', 'Deep share of EPA', pct, null),
+    ] }],
+  },
+  {
+    id: 'runs', title: 'Rushing: the line or the runner', link: '/cfb/signals?view=run', row: 2, sides: ONE_TEAM,
+    blocks: [{ stats: [
+      sig('qb_carry_value', 'QB runs add', epa, 'high'),
+      sig('back_carry_value', 'Other runs add', epa, 'high'),
+    ] }, { stats: [
+      sig('runner_minus_line', 'Runner−line', epa, null),
+    ] }],
+  },
+];
+
+/** A group with each stat's tooltip taken from columns (key -> description), as the Signals page takes them. */
+export const described = (g, columns) => ({
+  ...g,
+  blocks: g.blocks.map((b) => ({ ...b, stats: b.stats.map((s) => ({ ...s, title: columns[s.key] ?? s.title })) })),
+});
+
 // ---- which team each side of a group shows -------------------------------------------------------------
 // A side becomes drawable once it has a team: { id, name, color }. On a team page every side shows that team; in a
 // matchup the offense side shows the team with the ball and the defense side the team trying to stop it.
@@ -137,9 +198,12 @@ export const sideBySide = (g, a, b) => ({
 /** The table a stat is read from on one side of a group. */
 export const tableFor = (side, s) => (s.from ? `${s.from}_${side.flip ? 'defense' : 'offense'}` : side.table);
 
-/** The tables the profile needs beyond teams.json, which a team page has already loaded. */
-export const PROFILE_TABLES = [...new Set(PROFILE.flatMap((g) => g.sides.flatMap((side) => g.blocks.flatMap((b) => b.stats.map((s) => tableFor(side, s))))))]
+/** The tables the profile and the signals need beyond teams.json, which a team page has already loaded. */
+export const PROFILE_TABLES = [...new Set([...PROFILE, ...SIGNALS].flatMap((g) => g.sides.flatMap((side) => g.blocks.flatMap((b) => b.stats.map((s) => tableFor(side, s))))))]
   .filter((t) => t !== 'teams');
+
+/** A table's rows: most tables are a plain list, signals.json keeps its rows under `teams`. */
+export const rowsOf = (table) => (Array.isArray(table) ? table : table.teams);
 
 /** Which end of a stat is better on this side: 'high' or 'low'. A style stat has none and reads low to high. */
 export const betterEnd = (s, side) => (s.good == null ? 'high' : side.flip ? (s.good === 'high' ? 'low' : 'high') : s.good);

@@ -5,12 +5,12 @@
 
 Writes data/json/signals.json:
 
-    {season, games_through, fpi_as_of, constants, par, fits, depth, noise, carry_over, luck_carry, columns,
-     teams: [{team_id, team, ...one value per signal}]}
+    {season, games_through, fpi_as_of, constants, par, fits, depth, short_yardage, noise, carry_over, luck_carry,
+     columns, teams: [{team_id, team, ...one value per signal}]}
 
 Nothing here reads play-by-play. Every number is arithmetic on team_summary, resume, downs_offense,
 tendencies_neutral, passing_offense and rushing_offense, plus the past seasons in data/history for the carry-over
-table. The definitions follow "Signal in the Noise", a write-up made from the site's own pages on 2026-11-30, checked
+table and the per-game downs cache in data/derived for short yardage by exact distance. The definitions follow "Signal in the Noise", a write-up made from the site's own pages on 2026-11-30, checked
 against the tables and corrected where its text and its numbers disagreed (docs/methodology.md, "Signals").
 
 Record against play
@@ -25,6 +25,9 @@ Leaks and luck in the play calling
 - Third-down luck: third-down conversion rate minus the rate the team's first-and-10 success predicts (a straight
   line fitted across FBS each build).
 - Boom: EPA per play minus what the success rate predicts (same kind of line), so what big plays add.
+- Short-yardage pass tax: on 3rd or 4th down with 1-2 to go, each pass play is charged the FBS gap between run
+  and pass conversion at that distance, and the total is spread over the team's short-yardage snaps. League gaps,
+  not the team's own: on about 34 runs and 9 pass plays a team's own gap is noise.
 
 Passing
 - Mix and execution split a team's EPA per attempt against the average FBS team: mix is what its choice of
@@ -49,12 +52,14 @@ from schema import SCHEMA  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 JSON = ROOT / "data" / "json"
+DERIVED = ROOT / "data" / "derived"
 SEASON = 2026
 MARGIN_SCALE = 10.0      # points of non-garbage margin per game that multiply the odds of winning by e
 CLOCK_SCALE = 35.0       # points of (lead% - trail%) that do the same
 TIERS = [1, 2, 3, 4]     # 247 talent tiers: 1-25, 26-50, 51-75, 76+ (FCS opponents count in the last)
 DEPTHS = ["behind", "short", "mid", "deep"]
 MIN_PASS_EPA_FOR_SHARE = 0.05   # below this EPA per attempt "share of passing value from deep throws" means nothing
+SHORT_DOWNS, SHORT_TO_GO = (3, 4), (1, 2)   # short yardage: 3rd or 4th down with 1 or 2 to go
 
 # rate stats for the noise table: (key, label, table, rate column, sample column)
 NOISE = [
@@ -73,6 +78,7 @@ NOISE = [
     ("cmp_mid", "Completion %, 10-19 yards", "passing_offense", "mid_cmp_pct", "mid_att"),
     ("fourth_go", "Go rate, 4th and 1-2 (neutral)", "tendencies_neutral", "d4_short_go_pct", "d4_short_n"),
     ("short_yardage", "Short-yardage conversion %", "rushing_offense", "short_conv_pct", "short_att"),
+    ("short_pass", "Pass rate, 3rd/4th and 1-2", "signals", "short_pass_rate", "short_n"),
 ]
 # season-level stats for the carry-over table: (key, label)
 CARRY = [("ng_margin_pg", "Non-garbage margin"), ("margin_pg", "Margin"), ("avg_lead", "Average lead"), ("lead_pct", "Lead %"),
@@ -104,6 +110,34 @@ def noise_row(key, label, rate, n):
     typical = float(n.median())
     return {"key": key, "label": label, "teams": int(len(rate)), "sample": round(typical), "league_rate": round(float((rate * n).sum() / n.sum()), 4),
             "noise": round(share, 3), "ballast": round(typical * share / (1 - share)) if share < 0.95 else None}
+
+
+def short_yardage(fbs):
+    """Runs against pass plays on 3rd or 4th down with 1 or 2 to go, from the per-game downs cache.
+
+    Returns (league rows, per-team frame, each team's third-down snaps among them). A league row is one distance:
+    how often each kind of play converted there and the gap between them. A team's tax charges each of its pass
+    plays the league gap at that distance and spreads the total over all its short-yardage snaps: the conversion
+    rate it gave up by throwing, if its plays work like everyone's.
+    """
+    d = pd.read_csv(DERIVED / "downs_by_game.csv")
+    d = d[d.off_id.isin(fbs) & d.down.isin(SHORT_DOWNS) & d.dist.isin(SHORT_TO_GO)]
+    league, charge = [], {}
+    for to_go, g in d.groupby("dist"):
+        run, thrown = g[g.is_pass == 0], g[g.is_pass == 1]
+        run_conv, pass_conv = float(run.succ.sum() / run.plays.sum()), float(thrown.succ.sum() / thrown.plays.sum())
+        charge[to_go] = max(run_conv - pass_conv, 0.0)        # no charge at a distance where passes convert as often
+        league.append({"to_go": int(to_go), "runs": int(run.plays.sum()), "passes": int(thrown.plays.sum()),
+                       "pass_rate": round(float(thrown.plays.sum() / g.plays.sum()), 4), "run_conv": round(run_conv, 4),
+                       "pass_conv": round(pass_conv, 4), "gap": round(run_conv - pass_conv, 4)})
+    thrown = d[d.is_pass == 1]
+    team = pd.DataFrame({"short_n": d.groupby("off_id").plays.sum()})
+    team["passes"] = thrown.groupby("off_id").plays.sum()
+    team["charged"] = (thrown.plays * thrown.dist.map(charge)).groupby(thrown.off_id).sum()
+    team = team.fillna({"passes": 0, "charged": 0.0})
+    team["short_pass_rate"] = team.passes / team.short_n
+    team["short_pass_tax"] = team.charged / team.short_n
+    return league, team, d[d.down == 3].groupby("off_id").plays.sum()
 
 
 def carry_over(seasons):
@@ -155,6 +189,7 @@ def main():
     s["luck"] = t.wins - s.played_like
     s["stress_wins"] = t.wins - t.games_never_trailed
     s["swing_games"] = t.comeback_wins_10 + t.blown_leads_10
+    s["swing_net"] = t.comeback_wins_10 - t.blown_leads_10
     s["gti"] = t.margin_pg - t.ng_margin_pg
     early_slope = float((t.avg_lead * t.margin_pg).sum() / (t.margin_pg ** 2).sum())   # average lead per point of final margin
     s["early_edge"] = t.avg_lead - early_slope * t.margin_pg
@@ -178,6 +213,11 @@ def main():
     s["first_down_better"] = np.where(pass1 >= run1, "pass", "run")
     s["first_down_leak"] = np.where(pass1 >= run1, (pass1 - run1) * (1 - rate1), (run1 - pass1) * rate1)   # gap x share of snaps on the worse play
     s["d4_short_n"], s["d4_short_go_pct"] = tend.d4_short_n, tend.d4_short_go_pct
+    short_league, short, short_third = short_yardage(set(t.index))
+    assert (short_third.reindex(t.index).fillna(0) == downs.d3_short_run_plays + downs.d3_short_pass_plays).all(), \
+        "the downs cache and downs_offense.json count different plays; run pipeline/build.py first"
+    short = short.reindex(t.index)
+    s["short_n"], s["short_pass_rate"], s["short_pass_tax"] = short.short_n, short.short_pass_rate, short.short_pass_tax
     third_a, third_b = line((run1 + pass1) / 2, downs.d3_conv_pct)
     s["d3_conv_pct"] = downs.d3_conv_pct
     s["d3_expected"] = third_a + third_b * (run1 + pass1) / 2
@@ -200,7 +240,8 @@ def main():
     other_epa = sum(epa[b] * passing[f"{b}_att"] for b in DEPTHS[1:]) / other
     s["behind_share"], s["behind_epa"] = passing.behind_share, passing.behind_epa
     s["behind_cost"] = passing.behind_share * (other_epa - passing.behind_epa)
-    tables = {"team_summary": t.assign(games=games), "tendencies_neutral": tend, "downs_offense": downs, "rushing_offense": rushing, "passing_offense": passing}
+    tables = {"team_summary": t.assign(games=games), "tendencies_neutral": tend, "downs_offense": downs, "rushing_offense": rushing, "passing_offense": passing,
+              "signals": s}
     noise = [noise_row(key, label, tables[tname][rate], tables[tname][n]) for key, label, tname, rate, n in NOISE]
     deep = next(r for r in noise if r["key"] == "cmp_deep")
     assert deep["ballast"], "deep completion rate is all noise this build; the padded rate has no ballast to use"
@@ -223,11 +264,11 @@ def main():
 
     # ---------------------------------------------------------------- write
     places = {"xw_margin": 2, "xw_clock": 2, "played_like": 2, "luck": 2, "gti": 2, "early_edge": 2, "par_wins": 2, "wins_vs_par": 2, "fpi_less_garbage": 1,
-              "first_down_leak": 4, "d3_expected": 4, "third_down_luck": 4, "boom": 3, "pass_mix": 3, "pass_exec": 3, "behind_cost": 3, "deep_cmp_padded": 4,
+              "first_down_leak": 4, "short_pass_rate": 4, "short_pass_tax": 4, "d3_expected": 4, "third_down_luck": 4, "boom": 3, "pass_mix": 3, "pass_exec": 3, "behind_cost": 3, "deep_cmp_padded": 4,
               "deep_epa_share": 3, "runner_minus_line": 2, "qb_carry_value": 3, "back_carry_value": 3}
     for c, n in places.items():
         s[c] = s[c].astype(float).round(n)
-    for c in ("stress_wins", "swing_games", "top_talent_games", "expired_ranked_wins", "fpi_rank", "sor_rank", "sos_rank", "fpi_minus_sor", "fpi_less_garbage_rank", "d4_short_n", "deep_att"):
+    for c in ("stress_wins", "swing_games", "swing_net", "short_n", "top_talent_games", "expired_ranked_wins", "fpi_rank", "sor_rank", "sos_rank", "fpi_minus_sor", "fpi_less_garbage_rank", "d4_short_n", "deep_att"):
         s[c] = s[c].astype("Int64")
     assert abs(float(s.luck.sum())) < 0.15 * len(s), "luck no longer nets out near zero across FBS; the curves' scales need refitting"
     assert (s.swing_games >= 0).all() and (s.stress_wins >= 0).all() and (s.expired_ranked_wins >= 0).all()
@@ -242,7 +283,8 @@ def main():
                 "win_rate": [[round(par[(a, b)], 3) for b in TIERS] for a in TIERS], "record": [[f"{won[(a, b)]}-{lost[(a, b)]}" for b in TIERS] for a in TIERS]},
         "fits": {"third_down": {"intercept": round(third_a, 4), "per_point_of_first_down_success": round(third_b, 3)},
                  "boom": {"intercept": round(boom_a, 3), "epa_per_point_of_success": round(boom_b / 100, 4)}},
-        "depth": {b: {"share": round(lg_share[b], 3), "epa": round(lg_epa[b], 3)} for b in DEPTHS},
+        "depth": {b: {"share": round(lg_share[b], 3), "epa": round(lg_epa[b], 3), "cmp": round(float(passing[f"{b}_cmp_pct"].mean()), 3)} for b in DEPTHS},
+        "short_yardage": short_league,
         "noise": sorted(noise, key=lambda r: r["noise"]), "carry_over": carry, "luck_carry": luck_carry,
         "columns": {c: SCHEMA["signals"][c] for c in rows.columns},
         "teams": json.loads(rows.to_json(orient="records")),

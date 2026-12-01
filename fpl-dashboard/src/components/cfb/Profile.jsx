@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCfb } from './data';
-import { PROFILE, PROFILE_TABLES, forTeam, markColor, series, sideBySide, tableFor, versus } from './profileStats';
+import { PROFILE, PROFILE_TABLES, SIGNALS, described, forTeam, markColor, rowsOf, series, sideBySide, tableFor, versus } from './profileStats';
 import { Status } from './ui';
 
 // Strip charts of where a team stands: one strip per stat with every FBS team as a tick, the median team as a dark
@@ -9,7 +9,7 @@ import { Status } from './ui';
 // strength on offense and defense alike; style stats run low to high. The value and rank are printed beside each
 // strip, so the strip adds where the team stands, not the number itself.
 // Profile (a team page) shows one team throughout; Matchup (a game page) sets one team's offense beside the other's
-// defense.
+// defense. Both end with the team's signals (the Signals page's numbers), which have no defensive side.
 
 /** The strip itself. points: [{ f (0-1 along the line), team, text, rank }] sorted by f; mine: the shown team's point. */
 const Strip = memo(function Strip({ points, median, mine, color, label }) {
@@ -53,7 +53,8 @@ const Strip = memo(function Strip({ points, median, mine, color, label }) {
 
 /**
  * Loads the profile tables and returns lookup(side, stat) -> that stat's series across every team (see series in
- * profileStats.js), worked out once per table, stat and direction. lookup is null until the tables are in.
+ * profileStats.js), worked out once per table, stat and direction, and the signal groups with their tooltips from the
+ * data file. Both are null until the tables are in.
  */
 function useSeries(teams) {
   const { data, error } = useCfb(...PROFILE_TABLES);
@@ -64,11 +65,12 @@ function useSeries(teams) {
     return (side, s) => {
       const table = tableFor(side, s);
       const key = `${table}|${s.key}|${side.flip ? 'low' : 'high'}`;
-      if (!done.has(key)) done.set(key, series(tables[table], s, side));
+      if (!done.has(key)) done.set(key, series(rowsOf(tables[table]), s, side));
       return done.get(key);
     };
   }, [data, teams]);
-  return { lookup, error };
+  const signals = useMemo(() => (data ? SIGNALS.map((g) => described(g, data.signals.columns)) : null), [data]);
+  return { lookup, signals, error };
 }
 
 /** One group of strips. Each side names the table it reads and the team it shows: side.team = { id, name, color }. */
@@ -138,10 +140,18 @@ const asTeam = (t) => ({ id: t.team_id, name: t.team, color: markColor(t.color) 
 const Dot = ({ team }) => <span className="key"><span className="dot" style={{ background: team.color }} /> {team.name}</span>;
 const byId = Object.fromEntries(PROFILE.map((g) => [g.id, g]));
 
+/** Groups laid out in their rows (group.row), each one made drawable by show(group). */
+const Rows = ({ groups, show, lookup }) => [...new Set(groups.map((g) => g.row))].sort().map((row) => (
+  <div className="prof" key={row}>
+    {groups.filter((g) => g.row === row).map((g) => <Group key={g.id} g={show(g)} lookup={lookup} />)}
+  </div>
+));
+
 /** A team page's profile. team: this team's row from teams.json; teams: every row of it (already loaded by the page). */
 export default function Profile({ team, teams }) {
-  const { lookup, error } = useSeries(teams);
+  const { lookup, signals, error } = useSeries(teams);
   const t = asTeam(team);
+  const show = (g) => forTeam(g, t);
   return (
     <>
       <h3>Stat profile</h3>
@@ -152,11 +162,9 @@ export default function Profile({ team, teams }) {
             number = rank. On defense, better means opponents did less. Hover or tap a strip to see who is where.
           </p>
           {/* overall first, then passing beside rushing, then how they call plays */}
-          {[...new Set(PROFILE.map((g) => g.row))].sort().map((row) => (
-            <div className="prof" key={row}>
-              {PROFILE.filter((g) => g.row === row).map((g) => <Group key={g.id} g={forTeam(g, t)} lookup={lookup} />)}
-            </div>
-          ))}
+          <Rows groups={PROFILE} show={show} lookup={lookup} />
+          <h3>Signals</h3>
+          <Rows groups={signals} show={show} lookup={lookup} />
         </>
       )}
     </>
@@ -164,14 +172,16 @@ export default function Profile({ team, teams }) {
 }
 
 /**
- * Two teams set against each other with their season numbers: game control side by side, then each team's offense
- * beside the other's defense. a, b: the two teams' rows from teams.json (a is listed first); teams: every row.
+ * Two teams set against each other with their season numbers: game control and record against play side by side,
+ * each team's offense beside the other's defense, then the offenses' signals side by side. a, b: the two teams' rows
+ * from teams.json (a is listed first); teams: every row.
  */
 export function Matchup({ a, b, teams }) {
-  const { lookup, error } = useSeries(teams);
+  const { lookup, signals, error } = useSeries(teams);
   if (!lookup) return <Status error={error} />;
   const A = asTeam(a);
   const B = asTeam(b);
+  const both = (g) => sideBySide(g, A, B);
   const withBall = (off, def) => (
     <>
       <h3>When {off.name} has the ball</h3>
@@ -193,10 +203,15 @@ export function Matchup({ a, b, teams }) {
         did less. Hover or tap a strip to see who is where.
       </p>
       <div className="prof">
-        <Group g={sideBySide(byId.control, A, B)} lookup={lookup} />
+        <Group g={both(byId.control)} lookup={lookup} />
+        <Group g={both(signals.find((g) => g.id === 'luck'))} lookup={lookup} />
       </div>
       {withBall(A, B)}
       {withBall(B, A)}
+      <h3>Signals</h3>
+      <div className="prof">
+        {signals.filter((g) => g.id !== 'luck').map((g) => <Group key={g.id} g={both(g)} lookup={lookup} />)}
+      </div>
     </>
   );
 }
