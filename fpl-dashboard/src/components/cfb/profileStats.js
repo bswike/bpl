@@ -112,8 +112,30 @@ export const PROFILE = [
   },
 ];
 
+// ---- which team each side of a group shows -------------------------------------------------------------
+// A side becomes drawable once it has a team: { id, name, color }. On a team page every side shows that team; in a
+// matchup the offense side shows the team with the ball and the defense side the team trying to stop it.
+
+/** The team-page profile: every side of the group shows the same team. */
+export const forTeam = (g, team) => ({ ...g, sides: g.sides.map((side) => ({ ...side, team })) });
+
+/** A two-sided group as a matchup: `off`'s offense beside `def`'s defense. */
+export const versus = (g, off, def) => ({
+  ...g,
+  sides: [
+    { ...g.sides.find((side) => side.id === 'off'), label: `${off.name} offense`, team: off },
+    { ...g.sides.find((side) => side.id === 'def'), label: `${def.name} defense`, team: def },
+  ],
+});
+
+/** A one-sided group shown for two teams side by side. */
+export const sideBySide = (g, a, b) => ({
+  ...g,
+  sides: [{ ...g.sides[0], id: 'a', label: a.name, team: a }, { ...g.sides[0], id: 'b', label: b.name, team: b }],
+});
+
 /** The table a stat is read from on one side of a group. */
-export const tableFor = (side, s) => (s.from ? `${s.from}_${side.id === 'def' ? 'defense' : 'offense'}` : side.table);
+export const tableFor = (side, s) => (s.from ? `${s.from}_${side.flip ? 'defense' : 'offense'}` : side.table);
 
 /** The tables the profile needs beyond teams.json, which a team page has already loaded. */
 export const PROFILE_TABLES = [...new Set(PROFILE.flatMap((g) => g.sides.flatMap((side) => g.blocks.flatMap((b) => b.stats.map((s) => tableFor(side, s))))))]

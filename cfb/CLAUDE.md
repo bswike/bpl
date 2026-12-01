@@ -131,6 +131,11 @@ error if a computed record disagrees with the standings feed, and warns when a h
   for those style stats. Which stats appear, their wording and their better end live in `profileStats.js`; add a
   stat there and it is charted. The dot's colour never encodes good or bad. The profile is season-long, so it is
   hidden on past seasons and when the page is narrowed to home, away or neutral games.
+- **Season matchup** (game pages, `Matchup` in `Profile.jsx`): the same strips with one team's offense beside the
+  other's defense, for this season's games between two FBS teams. A played game keeps its box score as the default
+  view with a "Season matchup" link; an upcoming game (an id in `upcoming.json`) opens straight to it, from the
+  projected spread or the "matchup" link on a team page. The numbers are season to date, so on a played game say
+  they include that game. No matchup when the opponent is TBD or FCS.
 
 ## Refreshing after new games or polls
 

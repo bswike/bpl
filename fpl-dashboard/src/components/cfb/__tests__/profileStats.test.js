@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PROFILE, PROFILE_TABLES, betterEnd, markColor, series, standing, tableFor } from '../profileStats.js';
+import { PROFILE, PROFILE_TABLES, betterEnd, forTeam, markColor, series, sideBySide, standing, tableFor, versus } from '../profileStats.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
 const contrastWithWhite = (hex) => {
@@ -60,6 +60,40 @@ describe('series', () => {
   it('centres everyone when every team has the same value', () => {
     const flat = series(rows.slice(0, 2).map((r) => ({ ...r, x: 5 })), s, {});
     expect(flat.points.every((p) => p.f === 0.5 && p.rank === 1)).toBe(true);
+  });
+});
+
+describe('which team each side shows', () => {
+  const A = { id: 61, name: 'Georgia', color: '#ba0c2f' };
+  const B = { id: 251, name: 'Texas', color: '#af5c37' };
+  const group = (id) => PROFILE.find((g) => g.id === id);
+  const stats = (g) => g.blocks.flatMap((b) => b.stats);
+
+  it('shows one team on every side of a team page group', () => {
+    const g = forTeam(group('passing'), A);
+    expect(g.sides.map((side) => [side.label, side.team.name])).toEqual([['Offense', 'Georgia'], ['Defense', 'Georgia']]);
+  });
+  it('sets the offense of one team beside the defense of the other', () => {
+    const g = versus(group('rushing'), A, B);
+    expect(g.sides.map((side) => [side.label, side.team.id, side.table, !!side.flip])).toEqual([
+      ['Georgia offense', 61, 'rushing_offense', false],
+      ['Texas defense', 251, 'rushing_defense', true],
+    ]);
+    // the success-by-down rows follow: Georgia's from the offense table, Texas's from the defense table
+    const s = stats(g).find((x) => x.key === 'd3_long_run_succ_pct');
+    expect(g.sides.map((side) => tableFor(side, s))).toEqual(['downs_offense', 'downs_defense']);
+    expect(g.sides.map((side) => betterEnd(s, side))).toEqual(['high', 'low']);
+  });
+  it('shows a one-sided group for both teams with the same table and direction', () => {
+    const g = sideBySide(group('control'), A, B);
+    expect(g.sides.map((side) => [side.id, side.label, side.team.id, side.table])).toEqual([['a', 'Georgia', 61, 'teams'], ['b', 'Texas', 251, 'teams']]);
+    const trail = stats(g).find((x) => x.key === 'trail_pct');
+    expect(g.sides.map((side) => betterEnd(trail, side))).toEqual(['low', 'low']);
+  });
+  it('leaves the shared stat list untouched', () => {
+    const before = JSON.stringify(PROFILE.map((g) => g.sides));
+    versus(group('passing'), A, B); sideBySide(group('tendencies'), A, B); forTeam(group('downs'), B);
+    expect(JSON.stringify(PROFILE.map((g) => g.sides))).toBe(before);
   });
 });
 

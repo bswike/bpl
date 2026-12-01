@@ -134,8 +134,10 @@ function GameLog({ games, season, upcoming = [], rankNow = {} }) {
                   {g.opp_ever_ap_ranked && <span className="dag" title="AP-ranked at least once this season">†</span>}
                 </td>
                 {showTal && <td>{g.opp_talent_rank ?? ''}</td>}
-                <td className="proj" title={g.proj_margin == null ? 'Opponent not yet known' : `Projected margin ${signed(g.proj_margin)} (this site's model)`}>
-                  {g.proj_spread == null ? '' : `Proj ${fmtSpread(g.proj_spread)}`}
+                <td className="proj" title={g.proj_margin == null ? 'Opponent not yet known' : `Projected margin ${signed(g.proj_margin)} (this site's model). Click for the matchup.`}>
+                  {g.proj_spread == null ? '' : g.opp_is_fbs
+                    ? <Link to={`/cfb/game/${g.game_id}`} className="score">Proj {fmtSpread(g.proj_spread)}</Link>
+                    : `Proj ${fmtSpread(g.proj_spread)}`}
                 </td>
                 <td colSpan={7} />
                 <td className="l">{g.note || ''}</td>
@@ -161,6 +163,10 @@ function RemainingSchedule({ upcoming, teamsById, meta }) {
   const columns = [
     colT50((r) => r.top50_basis),
     { ...colTeam, label: 'Opponent' },
+    {
+      key: 'match', label: '', left: true, title: 'Both teams’ season numbers, tendencies and ranks set against each other',
+      value: (r) => r._g.kickoff_utc, render: (r) => <Link to={`/cfb/game/${r._g.game_id}`}>matchup</Link>,
+    },
     { key: 'date', label: 'Date', value: (r) => r._g.kickoff_utc, render: (r) => fmtDate(r._g.date) },
     { key: 'site', label: '', value: (r) => r._g.site, render: (r) => <span title={r._g.venue}>{siteMark[r._g.site]}</span> },
     {

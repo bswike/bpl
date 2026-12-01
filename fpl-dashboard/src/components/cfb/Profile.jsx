@@ -1,15 +1,17 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCfb } from './data';
-import { PROFILE, PROFILE_TABLES, markColor, series, tableFor } from './profileStats';
+import { PROFILE, PROFILE_TABLES, forTeam, markColor, series, sideBySide, tableFor, versus } from './profileStats';
 import { Status } from './ui';
 
-// Stat profile on a team page: one strip per stat with every FBS team as a tick, the median team as a dark line and
-// this team as a dot in its own colour. Quality stats run worse to better, so a dot on the right is a strength on
-// offense and defense alike; style stats run low to high. The value and rank are printed beside each strip, so the
-// strip adds where the team stands, not the number itself.
+// Strip charts of where a team stands: one strip per stat with every FBS team as a tick, the median team as a dark
+// line and the team as a dot in its own colour. Quality stats run worse to better, so a dot on the right is a
+// strength on offense and defense alike; style stats run low to high. The value and rank are printed beside each
+// strip, so the strip adds where the team stands, not the number itself.
+// Profile (a team page) shows one team throughout; Matchup (a game page) sets one team's offense beside the other's
+// defense.
 
-/** The strip itself. points: [{ f (0-1 along the line), team, text, rank }] sorted by f; mine: this team's point. */
+/** The strip itself. points: [{ f (0-1 along the line), team, text, rank }] sorted by f; mine: the shown team's point. */
 const Strip = memo(function Strip({ points, median, mine, color, label }) {
   const [hover, setHover] = useState(null);
   const timer = useRef(null);
@@ -49,45 +51,67 @@ const Strip = memo(function Strip({ points, median, mine, color, label }) {
   );
 });
 
-function Group({ g, teamId, team, color }) {
+/**
+ * Loads the profile tables and returns lookup(side, stat) -> that stat's series across every team (see series in
+ * profileStats.js), worked out once per table, stat and direction. lookup is null until the tables are in.
+ */
+function useSeries(teams) {
+  const { data, error } = useCfb(...PROFILE_TABLES);
+  const lookup = useMemo(() => {
+    if (!data) return null;
+    const tables = { ...data, teams };
+    const done = new Map();
+    return (side, s) => {
+      const table = tableFor(side, s);
+      const key = `${table}|${s.key}|${side.flip ? 'low' : 'high'}`;
+      if (!done.has(key)) done.set(key, series(tables[table], s, side));
+      return done.get(key);
+    };
+  }, [data, teams]);
+  return { lookup, error };
+}
+
+/** One group of strips. Each side names the table it reads and the team it shows: side.team = { id, name, color }. */
+function Group({ g, lookup }) {
   // a block is all quality stats (worse to better) or all style stats (less to more)
   const block = (b, i) => {
     const quality = b.stats.every((s) => s.good);
     return (
-    <Fragment key={i}>
-      {b.title && <span className="sub">{b.title}</span>}
-      <span />
-      {g.sides.map((side) => (
-        <Fragment key={side.id}>
-          <span />
-          <span />
-          <span className="ends"><span>{quality ? 'worse' : 'less'}</span><span>{quality ? 'better' : 'more'}</span></span>
-        </Fragment>
-      ))}
-      {b.stats.map((s) => (
-        <Fragment key={s.id}>
-          <span className="lab" title={s.title}>{s.label}</span>
-          {g.sides.map((side) => {
-            const ser = side.series.get(s.id);
-            const mine = ser.byId.get(teamId);
-            const count = mine?.n == null ? '' : ` (${mine.n} plays${mine.thin ? ': small sample' : ''})`;
-            return (
-              <Fragment key={side.id}>
-                <span className={mine?.thin ? 'val muted' : 'val'} title={mine ? `${s.title}${count}` : undefined}>{mine ? mine.text : '–'}</span>
-                <span className="rk" title={mine ? `Rank ${mine.rank} of ${ser.of}` : undefined}>{mine ? mine.rank : ''}</span>
-                <Strip
-                  points={ser.points}
-                  median={ser.median}
-                  mine={mine}
-                  color={color}
-                  label={mine ? `${team}, ${side.label ? `${side.label.toLowerCase()} ` : ''}${s.label}: ${mine.text}, rank ${mine.rank} of ${ser.of}` : `${s.label}: no data`}
-                />
-              </Fragment>
-            );
-          })}
-        </Fragment>
-      ))}
-    </Fragment>
+      <Fragment key={i}>
+        {b.title && <span className="sub">{b.title}</span>}
+        <span />
+        {g.sides.map((side) => (
+          <Fragment key={side.id}>
+            <span />
+            <span />
+            <span className="ends"><span>{quality ? 'worse' : 'less'}</span><span>{quality ? 'better' : 'more'}</span></span>
+          </Fragment>
+        ))}
+        {b.stats.map((s) => (
+          <Fragment key={s.id}>
+            <span className="lab" title={s.title}>{s.label}</span>
+            {g.sides.map((side) => {
+              const ser = lookup(side, s);
+              const mine = ser.byId.get(side.team.id);
+              const count = mine?.n == null ? '' : ` (${mine.n} plays${mine.thin ? ': small sample' : ''})`;
+              const who = side.label && side.label.includes(side.team.name) ? side.label : `${side.team.name}${side.label ? ` ${side.label.toLowerCase()}` : ''}`;
+              return (
+                <Fragment key={side.id}>
+                  <span className={mine?.thin ? 'val muted' : 'val'} title={mine ? `${s.title}${count}` : undefined}>{mine ? mine.text : '–'}</span>
+                  <span className="rk" title={mine ? `Rank ${mine.rank} of ${ser.of}` : undefined}>{mine ? mine.rank : ''}</span>
+                  <Strip
+                    points={ser.points}
+                    median={ser.median}
+                    mine={mine}
+                    color={side.team.color}
+                    label={mine ? `${who}, ${s.label}: ${mine.text}, rank ${mine.rank} of ${ser.of}` : `${who}, ${s.label}: no data`}
+                  />
+                </Fragment>
+              );
+            })}
+          </Fragment>
+        ))}
+      </Fragment>
     );
   };
   return (
@@ -110,40 +134,69 @@ function Group({ g, teamId, team, color }) {
   );
 }
 
-/** team: this team's row from teams.json; teams: every row of it (already loaded by the page). */
-export default function Profile({ team, teams }) {
-  const { data, error } = useCfb(...PROFILE_TABLES);
-  const color = markColor(team.color);
-  const groups = useMemo(() => {
-    if (!data) return null;
-    const tables = { ...data, teams };
-    return PROFILE.map((g) => ({
-      ...g,
-      sides: g.sides.map((side) => ({
-        ...side,
-        series: new Map(g.blocks.flatMap((b) => b.stats).map((s) => [s.id, series(tables[tableFor(side, s)], s, side)])),
-      })),
-    }));
-  }, [data, teams]);
+const asTeam = (t) => ({ id: t.team_id, name: t.team, color: markColor(t.color) });
+const Dot = ({ team }) => <span className="key"><span className="dot" style={{ background: team.color }} /> {team.name}</span>;
+const byId = Object.fromEntries(PROFILE.map((g) => [g.id, g]));
 
+/** A team page's profile. team: this team's row from teams.json; teams: every row of it (already loaded by the page). */
+export default function Profile({ team, teams }) {
+  const { lookup, error } = useSeries(teams);
+  const t = asTeam(team);
   return (
     <>
       <h3>Stat profile</h3>
-      {!groups ? <Status error={error} /> : (
+      {!lookup ? <Status error={error} /> : (
         <>
           <p className="note">
-            Every tick is an FBS team: <span className="key"><span className="dot" style={{ background: color }} /> {team.team}</span>,{' '}
-            <span className="key"><span className="mid" /> the median</span>. Grey number = rank. On defense, better means opponents
-            did less. Hover or tap a strip to see who is where.
+            Every tick is an FBS team: <Dot team={t} />, <span className="key"><span className="mid" /> the median</span>. Grey
+            number = rank. On defense, better means opponents did less. Hover or tap a strip to see who is where.
           </p>
           {/* overall first, then passing beside rushing, then how they call plays */}
-          {[...new Set(groups.map((g) => g.row))].sort().map((row) => (
+          {[...new Set(PROFILE.map((g) => g.row))].sort().map((row) => (
             <div className="prof" key={row}>
-              {groups.filter((g) => g.row === row).map((g) => <Group key={g.id} g={g} teamId={team.team_id} team={team.team} color={color} />)}
+              {PROFILE.filter((g) => g.row === row).map((g) => <Group key={g.id} g={forTeam(g, t)} lookup={lookup} />)}
             </div>
           ))}
         </>
       )}
+    </>
+  );
+}
+
+/**
+ * Two teams set against each other with their season numbers: game control side by side, then each team's offense
+ * beside the other's defense. a, b: the two teams' rows from teams.json (a is listed first); teams: every row.
+ */
+export function Matchup({ a, b, teams }) {
+  const { lookup, error } = useSeries(teams);
+  if (!lookup) return <Status error={error} />;
+  const A = asTeam(a);
+  const B = asTeam(b);
+  const withBall = (off, def) => (
+    <>
+      <h3>When {off.name} has the ball</h3>
+      <div className="prof">
+        <Group g={versus(byId.downs, off, def)} lookup={lookup} />
+        <Group g={{ ...forTeam(byId.tendencies, off), title: `${off.name} run/pass tendencies` }} lookup={lookup} />
+      </div>
+      <div className="prof">
+        <Group g={versus(byId.passing, off, def)} lookup={lookup} />
+        <Group g={versus(byId.rushing, off, def)} lookup={lookup} />
+      </div>
+    </>
+  );
+  return (
+    <>
+      <p className="note">
+        Season numbers, each team’s offense beside the other’s defense. Every tick is an FBS team: <Dot team={A} />, <Dot team={B} />,{' '}
+        <span className="key"><span className="mid" /> the median</span>. Grey number = rank. On defense, better means opponents
+        did less. Hover or tap a strip to see who is where.
+      </p>
+      <div className="prof">
+        <Group g={sideBySide(byId.control, A, B)} lookup={lookup} />
+      </div>
+      {withBall(A, B)}
+      {withBall(B, A)}
     </>
   );
 }

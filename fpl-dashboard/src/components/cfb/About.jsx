@@ -103,6 +103,15 @@ export default function About() {
           ones the offense went for. The defense table shows what opposing offenses did, so lower is better. Every snap
           counts, whatever the score, and nothing is adjusted for opponent.
         </dd>
+        <dt>Season matchup (game pages)</dt>
+        <dd>
+          A game between two FBS teams this season has a matchup view: the box score page’s “Season matchup” link for a
+          game already played, and the whole page for one still to come (reached from the projected spread or the
+          “matchup” link on a team page). It sets each team’s offense beside the other’s defense, using the same strips as
+          the team pages, with game control side by side and each offense’s run/pass tendencies. The numbers cover the
+          whole season to date, so for a game already played they include that game. Nothing is adjusted for opponent, and
+          the projected spread is this site’s model, not a betting line.
+        </dd>
         <dt>Stat profile (team pages)</dt>
         <dd>
           One strip per stat. Every tick is an FBS team placed by its value, the dark line is the median team and the dot is
