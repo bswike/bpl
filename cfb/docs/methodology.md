@@ -285,6 +285,68 @@ passing in each down-and-distance spot.
   file, and the refactor that shares `read_plays` left the tendencies cache byte-for-byte unchanged.
 - **Weak spots:** nothing is adjusted for opponent, field position or score. Past seasons are not built.
 
+## Signals
+
+Built by `pipeline/signals.py` after `build.py` and `resume.py` (`data/json/signals.json`; the /cfb/signals page).
+Nothing here reads play-by-play: every number is arithmetic on the tables above, plus the past seasons in
+`data/history` for the carry-over table. The definitions come from "Signal in the Noise", a write-up another AI
+made from the site's own pages on 2026-11-30, with a CSV of its numbers. Each was recomputed here and checked
+against that CSV; where its text and its numbers disagreed, the numbers were followed and the difference is noted.
+
+- **Margin record and clock record.** Wins expected from the non-garbage margin, games / (1 + e^(-NG / 10)), and
+  from time in the lead, games / (1 + e^(-(lead% - trail%) / 35)). Fitted on every season since 2007 the best
+  scales are 10.4 and 35.5; 10 and 35 fit as well (the same error to three decimals) and are what the write-up's
+  numbers used. Its text gives the clock record as a straight line, 50 + 0.625 x (lead% - trail%), which runs up to
+  0.8 wins high for the most dominant teams; the curve is used. The margin curve explains 85% of 2026 win
+  percentages, the clock curve 79%.
+- **Played like and luck.** Played-like wins are the mean of the two records; luck is wins minus that. One standard
+  deviation is 0.99 wins in 2026 (about 1.1 across all seasons). With these constants mean luck is within 0.05
+  wins of zero in every era since 2007. In 2004-2006 it is +0.6, because a fifth of those games have no
+  play-by-play, so luck from those years should not be read.
+- **Garbage-time points** = margin minus non-garbage margin. **Early edge** = average lead minus 0.541 x margin,
+  the slope being this season's average lead per point of final margin (refitted each build).
+- **Par and wins against it.** Par is the league-wide win rate this season for a roster in one 247 talent tier
+  against an opponent in another (FCS opponents count as 76+), summed over a team's schedule. Sixteen cells from
+  one season: 76+ rosters are 0-33 against top-25 talent and 26-50 rosters are 35-49 against 51-75 rosters, so the
+  middle of the table is noisy.
+- **Expired ranked wins** = wins over teams AP-ranked at least once minus wins over teams in the latest poll.
+- **FPI columns.** ESPN's FPI, strength of record and strength of schedule as in the resume table. FPI rank minus
+  SOR rank correlates 0.72 with luck. "FPI less garbage" subtracts garbage-time points per game: a regression of
+  FPI on non-garbage margin, garbage-time points and schedule gives 0.94 and 1.02 points of FPI per point of each,
+  so FPI credits a garbage-time point as much as any other. It is a subtraction, not ESPN's model rerun.
+- **First-down leak.** The gap between pass and run success on 1st and 10 (every snap), times the share of
+  neutral 1st-and-10 snaps spent on the worse of the two. The write-up's formula only covers offenses that pass
+  better than they run; its numbers mirror it for the 19 that run better, and so does this. Passing succeeds more
+  often for 86% of teams.
+- **Third-down luck.** Conversion rate minus 6.9 + 0.756 x the mean of run and pass success on 1st and 10, a line
+  refitted across FBS each build. Chance alone is 42% of the spread in third-down rates.
+- **Boom.** EPA per play minus (0.0203 x success % - 0.813), also refitted each build.
+- **Mix and execution.** Against the average FBS team's share and EPA at each of the four throw depths: mix =
+  sum of (share - league share) x league EPA, execution = sum of share x (EPA - league EPA). They add up to the
+  team's edge on charted throws (asserted). The write-up used the 76 power-set teams as the league because that
+  was all it had read; this uses all 138, which shifts execution by about 0.04.
+- **Behind-line cost.** Share of throws at or behind the line times (EPA on the team's other throws minus EPA on
+  those). The write-up calls it a "screen tax"; it is not named that here because those throws are screens, swing
+  passes and checkdowns together, and a checkdown is not a choice.
+- **Padded deep completion rate.** (completions + ballast x league rate) / (attempts + ballast), with the noise
+  table's ballast for that stat (85 throws at 36.1% in 2026; the write-up used 90 at 36.8% from the power set).
+- **Runner minus line.** Highlight yards minus line yards, each as standard deviations from the FBS mean.
+- **Noise table.** For a rate, the binomial variance at each team's sample, averaged, over the variance seen across
+  teams. Ballast = typical sample x noise / (1 - noise). It treats plays as independent and counts schedule
+  differences as signal, so real noise is somewhat higher.
+- **Carry-over table.** For each pair of consecutive seasons since 2004 (22 pairs, teams with 8+ games in both),
+  how closely a stat repeats and how much of next year's win % it explains, averaged over pairs. Margin (0.61,
+  0.32) and non-garbage margin (0.59, 0.30) carry best, win % less (0.53, 0.28), luck not at all (0.05, 0.01).
+  The write-up tested one pair and concluded the non-garbage margin was the one number to carry forward; over 22
+  pairs plain margin does slightly better (non-garbage margin wins in 6 of 22), and both beat the record. The
+  luckiest fifth of teams fell from 64% of games won to 55% the next year, the unluckiest rose from 41% to 51%.
+- **Checked:** all 37 derived columns of the write-up's CSV against this output for the teams it covered: within
+  display rounding everywhere except the three reference changes above (execution, padded deep rate, runner minus
+  line) and its estimated deep attempts, which are off by up to 8 where a team has uncharted throws.
+- **Weak spots:** one season of data behind every fitted line and the par table. Nothing is adjusted for opponent.
+  The write-up's guess that Colorado State's +0.26 EPA per play was a scoring error was checked and is wrong: that
+  offense scored 33 points a game, and the figure is still +0.19 without its ten best plays.
+
 ## Home, away and neutral
 
 - Site comes from the feed's neutral-site flag. Ten games are neutral: North Carolina-TCU, Auburn-Baylor,

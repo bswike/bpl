@@ -103,6 +103,19 @@ export default function About() {
           ones the offense went for. The defense table shows what opposing offenses did, so lower is better. Every snap
           counts, whatever the score, and nothing is adjusted for opponent.
         </dd>
+        <dt>Signals</dt>
+        <dd>
+          Numbers worked out from the other tables. Played-like wins are what a team’s non-garbage margin and its time in
+          the lead predict, on a curve where ten points of margin a game multiply the odds of a win by about 2.7; luck is
+          wins minus that, and across 22 seasons it has not carried into the next year. Par is this season’s win rate for
+          a roster of one talent tier against another, summed over a schedule. The first-down leak is the gap between pass
+          and run success on 1st and 10 times how often the offense calls the worse one. Third-down luck and boom are what
+          is left of the third-down rate and of EPA per play after what first-down success and success rate predict. Mix
+          and execution split passing EPA into where a team throws and how well. Behind-line cost is what throws at or
+          behind the line give up against a team’s other throws; they are screens, swing passes and checkdowns together,
+          and a checkdown is not a choice. The Trust view shows, for each rate, how much of the spread between teams
+          chance alone would produce, and how well each season-level number has carried into the next season.
+        </dd>
         <dt>Season matchup (game pages)</dt>
         <dd>
           A game between two FBS teams this season has a matchup view: the box score page’s “Season matchup” link for a

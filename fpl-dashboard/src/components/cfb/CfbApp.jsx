@@ -7,6 +7,7 @@ import Passing from './Passing';
 import Player from './Player';
 import Resume from './Resume';
 import Rushing from './Rushing';
+import Signals from './Signals';
 import Team from './Team';
 import Tendencies from './Tendencies';
 import { Control, Ratings } from './pages';
@@ -20,6 +21,7 @@ const NAV = [
   ['/cfb/rushing', 'Rushing'],
   ['/cfb/tendencies', 'Tendencies'],
   ['/cfb/downs', 'Down & Distance'],
+  ['/cfb/signals', 'Signals'],
   ['/cfb/resume', 'Resume Builder'],
   // ['/cfb/about', 'About'], hidden from the nav for now; the page still works at /cfb/about
 ];
@@ -54,6 +56,7 @@ export default function CfbApp() {
           <Route path="rushing" element={<Rushing />} />
           <Route path="tendencies" element={<Tendencies />} />
           <Route path="downs" element={<Downs />} />
+          <Route path="signals" element={<Signals />} />
           <Route path="resume" element={<Resume />} />
           <Route path="team/:id" element={<Team />} />
           <Route path="game/:gameId" element={<Game />} />

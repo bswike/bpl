@@ -553,6 +553,11 @@ def main():
         lines += [f"## {tname}", "", SCHEMA[tname]["_about"], "", f"{len(df)} rows.", "", "| Column | Meaning |", "|---|---|"]
         lines += [f"| `{c}` | {SCHEMA[tname][c]} |" for c in df.columns]
         lines.append("")
+    # tables another script writes, described here so the dictionary covers everything the site reads
+    for tname in ("signals",):
+        lines += [f"## {tname}", "", SCHEMA[tname]["_about"], "", "| Column | Meaning |", "|---|---|"]
+        lines += [f"| `{c}` | {d} |" for c, d in SCHEMA[tname].items() if c != "_about"]
+        lines.append("")
     DOCS.mkdir(parents=True, exist_ok=True)
     (DOCS / "data-dictionary.md").write_text("\n".join(lines))
 

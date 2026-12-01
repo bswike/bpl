@@ -613,3 +613,63 @@ The same columns as downs_offense for each FBS defense: every number is what opp
 | `d3_conv_pct` | Third-down conversion rate (0-1): the play gained the yards to go or scored. |
 | `d4_plays` | Fourth-down plays: the ones the offense went for. |
 | `d4_conv_pct` | Fourth-down conversion rate on those plays (0-1). Empty when there were none. |
+
+## signals
+
+Second-order numbers for each FBS team, worked out from the other tables by pipeline/signals.py after build.py and resume.py (docs/methodology.md, 'Signals'). Written to data/json/signals.json under 'teams', beside the league-wide constants, fits, noise table and carry-over table they rest on.
+
+| Column | Meaning |
+|---|---|
+| `team_id` | ESPN team id. |
+| `team` | Short team name. |
+| `xw_margin` | Margin record: the wins the non-garbage margin predicts, games / (1 + e^(-NG margin / 10)). |
+| `xw_clock` | Clock record: the wins the time spent ahead predicts, games / (1 + e^(-(lead% - trail%) / 35)). |
+| `played_like` | Played-like wins: the mean of the margin record and the clock record. |
+| `luck` | Luck: wins minus played-like wins. One standard deviation is about one win, and it has not carried into the next season. |
+| `stress_wins` | Wins in which the team trailed at some point (wins minus wins never trailing). |
+| `swing_games` | Games that swung by 10 or more points: wins after trailing by 10+ plus losses after leading by 10+. |
+| `gti` | Garbage-time points per game: margin minus non-garbage margin. |
+| `early_edge` | Average lead minus what the final margin implies at the league's average lead per point of margin. Positive: leads built early. Negative: games won late. |
+| `par_wins` | Par: the wins a roster in this 247 talent tier would have against this schedule's talent tiers, at this season's league-wide win rate for each pairing of tiers. |
+| `wins_vs_par` | Wins minus par. |
+| `top_talent_games` | Games against rosters in the top 25 of the 247 talent composite. |
+| `expired_ranked_wins` | Wins over teams that were AP-ranked at some point this season but are not in the latest poll. |
+| `fpi` | ESPN's Football Power Index (points better than an average team), as in the resume table. |
+| `fpi_rank` | ESPN FPI rank. |
+| `sor_rank` | ESPN strength-of-record rank. |
+| `sos_rank` | ESPN strength-of-schedule rank (games played). |
+| `fpi_minus_sor` | FPI rank minus strength-of-record rank. Positive: the record is ahead of the team. Negative: the team is better than its record. |
+| `fpi_less_garbage` | FPI minus garbage-time points per game. FPI credits a garbage-time point about as much as any other. |
+| `fpi_less_garbage_rank` | Rank by FPI less garbage-time points. |
+| `d1_run_succ` | Success rate of runs on 1st and 10, every snap (0-1). |
+| `d1_pass_succ` | Success rate of pass plays on 1st and 10, every snap (0-1). |
+| `d1_pass_rate` | Pass rate on 1st and 10 in neutral situations (0-1). |
+| `first_down_better` | Which succeeds more often for this offense on 1st and 10: pass or run. |
+| `first_down_leak` | First-down leak (0-1): the gap between pass and run success on 1st and 10, times the share of neutral 1st-and-10 snaps spent on the worse of the two. One team's gap carries about 6 points of sampling error. |
+| `d4_short_n` | Fourth downs with 1-2 to go in neutral situations. |
+| `d4_short_go_pct` | Share of those the offense went for (0-1). About ten a season, so mostly noise for one team. |
+| `d3_conv_pct` | Third-down conversion rate (0-1). |
+| `d3_expected` | The third-down conversion rate this offense's 1st-and-10 success predicts: a straight line fitted across FBS on the mean of its run and pass success rates there. |
+| `third_down_luck` | Third-down conversion rate minus the expected rate (-1 to 1). Chance alone is about four tenths of the spread between teams. |
+| `succ_pct` | Offensive success rate, runs and pass plays (0-1). |
+| `epa` | Offensive EPA per play. |
+| `boom` | Boom: EPA per play minus what the success rate predicts (a straight line fitted across FBS). Positive: more comes from big plays. |
+| `pass_epa` | EPA per pass attempt. |
+| `pass_mix` | Mix: what the offense's choice of throw depths is worth, in EPA per attempt, at the average FBS team's results at each depth. |
+| `pass_exec` | Execution: what its results at each depth are worth, in EPA per attempt, at its own choice of depths. Mix plus execution is its edge over the average FBS team on throws with a charted depth. |
+| `behind_share` | Share of throws at or behind the line of scrimmage (0-1): screens, swing passes and checkdowns together. |
+| `behind_epa` | EPA per attempt on those throws. |
+| `behind_cost` | Behind-line cost, in EPA per attempt: the share of throws at or behind the line times how much less they return than the team's other throws. Not all of them are a choice, since a checkdown is thrown when nothing else is open. |
+| `deep_share` | Share of throws 20 or more yards downfield (0-1). |
+| `deep_att` | Throws 20 or more yards downfield. |
+| `deep_cmp_pct` | Completion rate on them (0-1). |
+| `deep_cmp_padded` | Padded deep completion rate (0-1): the same rate with league-average attempts added, as many as the noise table's ballast for this stat. |
+| `deep_epa_share` | Share of the offense's passing EPA that comes from throws of 20+ yards. Empty when its passing EPA is under 0.05 per attempt, where a share means nothing. |
+| `line_ypc` | Line yards per carry: the part of each run credited to the blocking. |
+| `hilite_ypo` | Highlight yards per run of 4 or more: what the runner added past the blocking. |
+| `runner_minus_line` | Highlight yards minus line yards, each in standard deviations from the FBS mean. Positive: the ground game leans on the runner's long gains. Negative: on the blocking. |
+| `qb_share` | Share of runs carried by quarterbacks (0-1): scrambles and designed runs together. |
+| `qb_epa` | EPA per quarterback run. Scrambles only show up when the escape works, which flatters it. |
+| `back_epa` | EPA per run by everyone else. |
+| `qb_carry_value` | What quarterback runs add per team carry, in EPA: their share of carries times their EPA. |
+| `back_carry_value` | What everyone else's runs add per team carry, in EPA. |
