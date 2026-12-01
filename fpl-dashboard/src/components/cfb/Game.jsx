@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { BOX_SHARDS, CURRENT_SEASON, PLAYER_CATS, fmtDate, rec, teamHref, useCfb } from './data';
+import { BOX_SHARDS, CURRENT_SEASON, PLAYER_CATS, fmtDate, isValidId, rec, teamHref, useCfb } from './data';
 import { Matchup } from './Profile';
 import { Status, TeamLink, ViewLinks } from './ui';
 
@@ -41,7 +41,7 @@ function PlayerTable({ title, cols, rows, season }) {
 }
 
 /** Records and rankings of the two teams side by side, then the strips. a, b: rows of teams.json. */
-function SeasonMatchup({ a, b, teams, meta }) {
+export function SeasonMatchup({ a, b, teams, meta }) {
   const rows = [
     ['Record', (t) => `${rec(t.wins, t.losses)}${t.conf_w != null ? ` (${t.conf_w}-${t.conf_l} ${t.conference})` : ` (${t.conference})`}`],
     [`AP, ${fmtDate(meta.ap_poll.released)}`, (t) => (t.ap_rank ? `#${t.ap_rank}` : t.ap_status || 'Unranked')],
@@ -116,14 +116,17 @@ export default function Game() {
   const { gameId } = useParams();
   const [params] = useSearchParams();
   const id = Number(gameId);
-  const key = `box/${id % BOX_SHARDS}`;
+  const valid = isValidId(id);
+  const key = valid ? `box/${id % BOX_SHARDS}` : null;
   const box = useCfb(key);
-  const season = useCfb('teams', 'upcoming', 'meta');
-  const b = box.data?.[key]?.[String(id)];
+  const season = useCfb(valid ? 'teams' : null, valid ? 'upcoming' : null, valid ? 'meta' : null);
+  const b = valid ? box.data?.[key]?.[String(id)] : null;
 
   useEffect(() => {
     if (b) document.title = `${b.away.name} ${b.away.score}, ${b.home.name} ${b.home.score} · CFB`;
   }, [b]);
+
+  if (!valid) return <p>No box score for game {gameId}. <Link to="/cfb">Back to ratings</Link></p>;
 
   // no box score: a game still to be played, if the schedule has it
   if (!b && (box.data || box.error)) {

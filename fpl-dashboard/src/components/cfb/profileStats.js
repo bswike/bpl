@@ -1,4 +1,4 @@
-import { fixed, num, pct, signed } from './data';
+import { fixed, num, pct, signed } from './data.js';
 
 // The stat profile on team pages (Profile.jsx): which numbers are charted, how they are worded and which end is better.
 //
@@ -201,6 +201,48 @@ export const tableFor = (side, s) => (s.from ? `${s.from}_${side.flip ? 'defense
 /** The tables the profile and the signals need beyond teams.json, which a team page has already loaded. */
 export const PROFILE_TABLES = [...new Set([...PROFILE, ...SIGNALS].flatMap((g) => g.sides.flatMap((side) => g.blocks.flatMap((b) => b.stats.map((s) => tableFor(side, s))))))]
   .filter((t) => t !== 'teams');
+
+/**
+ * Pack every table in PROFILE_TABLES into one compact object containing only the columns Profile/Matchup chart
+ * (plus signal tooltips). Written to public/data/cfb/profile.json by scripts/cfb-export.mjs so team and matchup
+ * pages make 1 request instead of 8.
+ */
+export function buildProfileBundle(tables) {
+  const fieldsByTable = new Map();
+  const add = (table, field) => {
+    if (!field || table === 'teams') return;
+    if (!fieldsByTable.has(table)) fieldsByTable.set(table, new Set(['team_id', 'team']));
+    fieldsByTable.get(table).add(field);
+  };
+  for (const g of [...PROFILE, ...SIGNALS]) {
+    for (const side of g.sides) {
+      for (const b of g.blocks) {
+        for (const s of b.stats) {
+          const table = tableFor(side, s);
+          add(table, s.key);
+          if (s.n) add(table, s.n);
+        }
+      }
+    }
+  }
+  const pick = (row, keys) => {
+    const out = {};
+    for (const k of keys) if (row[k] !== undefined) out[k] = row[k];
+    return out;
+  };
+  const bundle = {};
+  for (const [table, keys] of fieldsByTable) {
+    const src = tables[table];
+    if (table === 'signals') {
+      const cols = {};
+      for (const k of keys) if (src.columns?.[k] != null) cols[k] = src.columns[k];
+      bundle.signals = { columns: cols, teams: src.teams.map((r) => pick(r, keys)) };
+    } else {
+      bundle[table] = src.map((r) => pick(r, keys));
+    }
+  }
+  return bundle;
+}
 
 /** A table's rows: most tables are a plain list, signals.json keeps its rows under `teams`. */
 export const rowsOf = (table) => (Array.isArray(table) ? table : table.teams);

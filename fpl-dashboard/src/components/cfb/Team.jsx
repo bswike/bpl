@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { fmtDate, pct, rec, signed, useCfb } from './data';
+import { CURRENT_SEASON, fmtDate, isValidId, pct, rec, signed, teamHref, useCfb } from './data';
 import Profile from './Profile';
 import SortTable from './SortTable';
 import { colT50, colTeam, teamStatCols } from './columns';
@@ -16,9 +16,8 @@ const BLANK_SPLIT = Object.fromEntries(
     .flatMap((k) => (k === 'wins' || k === 'losses' ? [[k, 0]] : [[`${k}_w`, 0], [`${k}_l`, 0]]))
     .concat([['lead_pct', null], ['tied_pct', null], ['trail_pct', null], ['avg_lead', null], ['ng_margin_pg', null]]),
 );
-const CURRENT = 2026;
+const CURRENT = CURRENT_SEASON;
 
-const teamHref = (id, season) => (season && season !== CURRENT ? `/cfb/team/${id}?season=${season}` : `/cfb/team/${id}`);
 const rk = (n) => (n == null ? '' : `#${n}`);
 /** Spread from the team's side: negative = favored, PK = pick'em. */
 const fmtSpread = (x) => (x == null ? '' : x === 0 ? 'PK' : `${x > 0 ? '+' : ''}${x}`);
@@ -264,13 +263,14 @@ function HistoryTable({ rows, id, season, site = 'All', hrefFor }) {
 export default function Team() {
   const { id } = useParams();
   const teamId = Number(id);
+  const valid = isValidId(teamId);
   const [params] = useSearchParams();
-  const base = useCfb('teams', 'meta', 'ap_polls', 'home_away_splits', 'upcoming');
-  const log = useCfb(`games/${teamId}`);
-  const hist = useCfb(`history/${teamId}`, 'history/meta');
-  const t = base.data?.teams.find((x) => x.team_id === teamId);
+  const base = useCfb(valid ? 'teams' : null, valid ? 'meta' : null, valid ? 'ap_polls' : null, valid ? 'home_away_splits' : null, valid ? 'upcoming' : null);
+  const log = useCfb(valid ? `games/${teamId}` : null);
+  const hist = useCfb(valid ? `history/${teamId}` : null, valid ? 'history/meta' : null);
+  const t = valid ? base.data?.teams.find((x) => x.team_id === teamId) : null;
 
-  const h = hist.data?.[`history/${teamId}`];
+  const h = valid ? hist.data?.[`history/${teamId}`] : null;
   const hmeta = hist.data?.['history/meta'];
   const pastSeasons = h ? h.seasons.map((s) => s.season) : [];
   const want = Number(params.get('season'));
@@ -289,6 +289,7 @@ export default function Team() {
     if (t) document.title = `${t.team}${season !== CURRENT ? ` ${season}` : ''} · CFB`;
   }, [t, season]);
 
+  if (!valid) return <p>No FBS team with id {id}. <Link to="/cfb">Back to ratings</Link></p>;
   if (!base.data) return <Status error={base.error} />;
   if (!t) return <p>No FBS team with id {id}. <Link to="/cfb">Back to ratings</Link></p>;
 
@@ -412,10 +413,25 @@ export default function Team() {
         <tbody>
           <tr><th>Record</th><td>{rec(t.wins, t.losses)}</td></tr>
           <tr><th>AP</th><td>{t.ap_rank ? `#${t.ap_rank}` : t.ap_status || 'Unranked'}{t.ap_points ? ` (${t.ap_points} pts)` : ''} <span className="muted">{fmtDate(meta.ap_poll.released)}</span></td></tr>
+          {ap.length > 0 && (
+            <tr>
+              <th>AP by week</th>
+              <td className="poll-trail">
+                {ap.map((p, i) => (
+                  <Fragment key={p.poll_week}>
+                    {i > 0 && <span className="muted"> → </span>}
+                    <span title={p.label}>
+                      <span className="muted">{p.poll_week === 1 ? 'Pre' : `W${p.poll_week}`}</span> <b>#{p.rank}</b>
+                    </span>
+                  </Fragment>
+                ))}
+              </td>
+            </tr>
+          )}
           <tr><th>CFP</th><td>{t.cfp_rank ? `#${t.cfp_rank}` : 'Unranked'} <span className="muted">{fmtDate(meta.cfp.released)}</span></td></tr>
           <tr><th>Rank</th><td>{t.top50_rank ? <>#{t.top50_rank} <span className={t.top50_basis === 'Projected' ? 'proj' : 'muted'}>{basisLabel}</span></> : 'Not on the list'}</td></tr>
-          <tr><th>247 talent</th><td>{rk(t.talent_rank)} of 138 <span className="muted">preseason</span></td></tr>
-          <tr><th>Model*</th><td>{rk(t.model_rank)} of 138 <span className="muted">site estimate</span></td></tr>
+          <tr><th>247 talent</th><td>{rk(t.talent_rank)} of {meta.fbs_teams} <span className="muted">preseason</span></td></tr>
+          <tr><th>Model*</th><td>{rk(t.model_rank)} of {meta.fbs_teams} <span className="muted">site estimate</span></td></tr>
         </tbody>
       </table>
 

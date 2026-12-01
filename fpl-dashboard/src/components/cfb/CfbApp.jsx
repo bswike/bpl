@@ -1,18 +1,22 @@
-import { useEffect } from 'react';
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import About from './About';
-import Downs from './Downs';
-import Game from './Game';
-import Passing from './Passing';
-import Player from './Player';
-import Resume from './Resume';
-import Rushing from './Rushing';
-import Signals from './Signals';
-import Team from './Team';
-import Tendencies from './Tendencies';
+import { Suspense, lazy, useEffect } from 'react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { fmtDate, useCfb } from './data';
 import { Control, Ratings } from './pages';
-import { PageNav } from './ui';
+import { PageNav, Status, TeamJump } from './ui';
 import './cfb.css';
+
+// Lazy-load secondary /cfb pages so the Ratings landing page stays lightweight.
+const About = lazy(() => import('./About'));
+const Downs = lazy(() => import('./Downs'));
+const Game = lazy(() => import('./Game'));
+const Matchups = lazy(() => import('./Matchups'));
+const Passing = lazy(() => import('./Passing'));
+const Player = lazy(() => import('./Player'));
+const Resume = lazy(() => import('./Resume'));
+const Rushing = lazy(() => import('./Rushing'));
+const Signals = lazy(() => import('./Signals'));
+const Team = lazy(() => import('./Team'));
+const Tendencies = lazy(() => import('./Tendencies'));
 
 const NAV = [
   ['/cfb', 'Ratings', true],
@@ -22,12 +26,14 @@ const NAV = [
   ['/cfb/tendencies', 'Tendencies'],
   ['/cfb/downs', 'Down & Distance'],
   ['/cfb/signals', 'Signals'],
+  ['/cfb/matchups', 'Matchups'],
   ['/cfb/resume', 'Resume Builder'],
-  // ['/cfb/about', 'About'], hidden from the nav for now; the page still works at /cfb/about
 ];
 
 export default function CfbApp() {
   const { pathname } = useLocation();
+  const { data: metaData } = useCfb('meta');
+  const meta = metaData?.meta;
 
   // The rest of the site paints a dark body; this section is plain white.
   useEffect(() => {
@@ -37,36 +43,51 @@ export default function CfbApp() {
   }, []);
 
   useEffect(() => {
-    if (!pathname.startsWith('/cfb/team/') && !pathname.startsWith('/cfb/game/') && !pathname.startsWith('/cfb/player/')) document.title = 'CFB 2026 Team Metrics';
+    if (
+      !pathname.startsWith('/cfb/team/')
+      && !pathname.startsWith('/cfb/game/')
+      && !pathname.startsWith('/cfb/player/')
+      && !pathname.startsWith('/cfb/matchups')
+    ) {
+      document.title = 'CFB 2026 Team Metrics';
+    }
   }, [pathname]);
 
   return (
     <div className="cfb">
       <header>
-        <h1>
-          <NavLink to="/cfb" end>CFB 2026 Team Metrics</NavLink>
-        </h1>
+        <div className="header-top">
+          <h1>
+            <NavLink to="/cfb" end>CFB 2026 Team Metrics</NavLink>
+          </h1>
+          <TeamJump />
+        </div>
         <PageNav pages={NAV} />
       </header>
       <main>
-        <Routes>
-          <Route index element={<Ratings />} />
-          <Route path="control" element={<Control />} />
-          <Route path="passing" element={<Passing />} />
-          <Route path="rushing" element={<Rushing />} />
-          <Route path="tendencies" element={<Tendencies />} />
-          <Route path="downs" element={<Downs />} />
-          <Route path="signals" element={<Signals />} />
-          <Route path="resume" element={<Resume />} />
-          <Route path="team/:id" element={<Team />} />
-          <Route path="game/:gameId" element={<Game />} />
-          <Route path="player/:id" element={<Player />} />
-          <Route path="about" element={<About />} />
-          <Route path="*" element={<Ratings />} />
-        </Routes>
+        <Suspense fallback={<Status />}>
+          <Routes>
+            <Route index element={<Ratings />} />
+            <Route path="control" element={<Control />} />
+            <Route path="passing" element={<Passing />} />
+            <Route path="rushing" element={<Rushing />} />
+            <Route path="tendencies" element={<Tendencies />} />
+            <Route path="downs" element={<Downs />} />
+            <Route path="signals" element={<Signals />} />
+            <Route path="matchups" element={<Matchups />} />
+            <Route path="resume" element={<Resume />} />
+            <Route path="team/:id" element={<Team />} />
+            <Route path="game/:gameId" element={<Game />} />
+            <Route path="player/:id" element={<Player />} />
+            <Route path="about" element={<About />} />
+            <Route path="*" element={<Ratings />} />
+          </Routes>
+        </Suspense>
       </main>
       <footer>
-        Data: ESPN via sportsdataverse cfbfastR · AP poll · CFP committee · 247Sports Team Talent Composite. Not affiliated
+        <Link to="/cfb/about">About &amp; methodology</Link>
+        {meta?.games_through && ` · Games through ${fmtDate(meta.games_through)}`}
+        {' · '}Data: ESPN via sportsdataverse cfbfastR · AP poll · CFP committee · 247Sports Team Talent Composite. Not affiliated
         with any of them.
       </footer>
     </div>

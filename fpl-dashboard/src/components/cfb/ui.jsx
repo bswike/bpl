@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
-import { CONFS, fmtDate } from './data';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CONFS, fmtDate, useCfb } from './data';
 
 export const TeamLink = ({ id, children }) => <Link to={`/cfb/team/${id}`}>{children}</Link>;
 
@@ -167,5 +167,57 @@ export function ViewLinks({ views, view }) {
         </Fragment>
       ))}
     </p>
+  );
+}
+
+/** Compact header input to jump directly to any FBS team page using native datalist autocomplete. */
+export function TeamJump() {
+  const { data } = useCfb('teams');
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const teams = useMemo(
+    () => (data?.teams ? [...data.teams].sort((a, b) => a.team.localeCompare(b.team)) : []),
+    [data],
+  );
+  const findTeam = (text) => {
+    const q = text.trim().toLowerCase();
+    if (!q) return null;
+    return (
+      teams.find((t) => t.team.toLowerCase() === q || t.display_name?.toLowerCase() === q || t.abbreviation?.toLowerCase() === q)
+      || teams.find((t) => t.team.toLowerCase().startsWith(q))
+      || teams.find((t) => t.team.toLowerCase().includes(q) || t.display_name?.toLowerCase().includes(q))
+      || null
+    );
+  };
+  const go = (team) => {
+    if (!team) return;
+    setQuery('');
+    navigate(`/cfb/team/${team.team_id}`);
+  };
+  const onChange = (e) => {
+    const val = e.target.value;
+    setQuery(val);
+    const exact = teams.find((t) => t.team.toLowerCase() === val.trim().toLowerCase());
+    if (exact) go(exact);
+  };
+  const onSubmit = (e) => {
+    e.preventDefault();
+    go(findTeam(query));
+  };
+  return (
+    <form className="team-jump" onSubmit={onSubmit} role="search">
+      <input
+        type="search"
+        list="cfb-teams-list"
+        value={query}
+        onChange={onChange}
+        placeholder="Jump to team…"
+        aria-label="Jump to an FBS team"
+        autoComplete="off"
+      />
+      <datalist id="cfb-teams-list">
+        {teams.map((t) => <option key={t.team_id} value={t.team} />)}
+      </datalist>
+    </form>
   );
 }

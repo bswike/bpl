@@ -1,15 +1,16 @@
 import { Fragment, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { PLAYER_CATS, PLAYER_SHARDS, fmtDate, teamHref, useCfb } from './data';
+import { PLAYER_CATS, PLAYER_SHARDS, fmtDate, isValidId, teamHref, useCfb } from './data';
 import { Status } from './ui';
 
 export default function Player() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const aid = Number(id);
-  const key = `players/${aid % PLAYER_SHARDS}`;
-  const { data, error } = useCfb(key, 'players/meta');
-  const p = data?.[key]?.[String(aid)];
+  const valid = isValidId(aid);
+  const key = valid ? `players/${aid % PLAYER_SHARDS}` : null;
+  const { data, error } = useCfb(key, valid ? 'players/meta' : null);
+  const p = valid ? data?.[key]?.[String(aid)] : null;
   const cols = data?.['players/meta']?.cols;
 
   const seasons = p ? p.seasons.map((s) => s.season) : [];
@@ -20,6 +21,8 @@ export default function Player() {
   useEffect(() => {
     if (p) document.title = `${p.name} ${season} · CFB`;
   }, [p, season]);
+
+  if (!valid) return <p>No player with id {id}. <Link to="/cfb">Back to ratings</Link></p>;
 
   if (error) return <Status error={error} />;
   if (!data) return <Status />;

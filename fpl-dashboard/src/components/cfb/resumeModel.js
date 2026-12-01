@@ -118,13 +118,18 @@ export function weightsFor(answers) {
   return Object.fromEntries(QUESTIONS.map((q, i) => [q.key, q.vals[answers[i]] ?? q.vals[DEFAULT[i]]]));
 }
 
+/** Median game count across FBS teams, used to put every resume score on a common scale. */
+export function typicalGames(teams) {
+  const counts = teams.map((t) => t.games.length).sort((a, b) => a - b);
+  return counts[Math.floor(counts.length / 2)] || 1;
+}
+
 /** Every team with its score, best win, worst loss, per-game values ({g, v}) and rank under the answers. */
 export function rankTeams(teams, answers) {
   const oppById = new Map(teams.map((t) => [t.id, t]));
   const w = weightsFor(answers);
   // scores are put on a common number of games, so a team with an extra game (or one fewer) is not helped or hurt
-  const counts = teams.map((t) => t.games.length).sort((a, b) => a - b);
-  const typical = counts[Math.floor(counts.length / 2)] || 1;
+  const typical = typicalGames(teams);
   const rows = teams.map((t) => {
     const last = Math.max(t.games.length - 1, 1); // games are in date order
     const vals = t.games.map((g, k) => ({ g, v: gameValue(g, w, oppById, k / last) }));

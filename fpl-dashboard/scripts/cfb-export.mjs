@@ -6,7 +6,7 @@
 // the history tables are split into one file per team so a team page only downloads its own data.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = join(here, '..', '..', 'cfb', 'data', 'json');
@@ -31,6 +31,13 @@ for (const name of ['meta', 'top50', 'home_away_splits', 'ap_polls', 'ap_receivi
   'tendencies_neutral', 'tendencies_all', 'downs_offense', 'downs_defense', 'signals']) {
   write(`${name}.json`, read(name));
 }
+
+// Pre-merged stat-profile bundle so Team and Matchup pages fetch 1 compact file instead of 8 tables.
+const { PROFILE_TABLES, buildProfileBundle } = await import(
+  pathToFileURL(join(here, '..', 'src', 'components', 'cfb', 'profileStats.js')).href
+);
+const profileBundle = buildProfileBundle(Object.fromEntries(PROFILE_TABLES.map((name) => [name, read(name)])));
+write('profile.json', profileBundle);
 
 const byTeam = new Map();
 for (const g of read('games')) {

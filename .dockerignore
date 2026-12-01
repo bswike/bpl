@@ -1,0 +1,8 @@
+# Only the Fly.io Python backend (app.py + scrapers) is copied into the Docker image.
+# Exclude the frontend, CFB data (400+ MB), git metadata, and local environments from the build context.
+*
+!Dockerfile
+!requirements.txt
+!app.py
+!fpl_scrape_ALL.py
+!fpl_scrape_rosters.py

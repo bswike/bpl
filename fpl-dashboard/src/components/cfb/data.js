@@ -15,11 +15,12 @@ export function loadCfb(name) {
   return cache.get(name);
 }
 
-/** Load several tables; returns { data: {name: rows} | null, error }. */
+/** Load several tables; falsy entries are skipped so callers can guard invalid ids. Returns { data: {name: rows} | null, error }. */
 export function useCfb(...names) {
-  const key = names.join('|');
+  const key = names.filter(Boolean).join('|');
   const [state, setState] = useState({ key: null, data: null, error: null });
   useEffect(() => {
+    if (!key) return undefined;
     let live = true;
     const list = key.split('|');
     Promise.all(list.map(loadCfb))
@@ -27,8 +28,11 @@ export function useCfb(...names) {
       .catch((error) => live && setState({ key, data: null, error }));
     return () => { live = false; };
   }, [key]);
+  if (!key) return { data: {}, error: null };
   return state.key === key ? state : { data: null, error: null };
 }
+
+export const isValidId = (n) => Number.isInteger(n) && n > 0;
 
 // ---- formatting -------------------------------------------------------------
 
@@ -97,3 +101,60 @@ export const PLAYER_CATS = [
 ];
 
 export const teamHref = (id, season) => (season && season !== CURRENT_SEASON ? `/cfb/team/${id}?season=${season}` : `/cfb/team/${id}`);
+
+/**
+ * Deduplicate upcoming.json (which has one row per FBS team) into one entry per game, with the away team listed
+ * first (or alphabetically for neutral-site games), sorted by kickoff time.
+ */
+export function groupUpcomingGames(upcoming, teamsById) {
+  const byGame = new Map();
+  for (const g of upcoming) {
+    if (!byGame.has(g.game_id)) byGame.set(g.game_id, []);
+    byGame.get(g.game_id).push(g);
+  }
+  const games = [];
+  for (const rows of byGame.values()) {
+    const awayRow = rows.find((r) => r.site === 'Away');
+    const homeRow = rows.find((r) => r.site === 'Home');
+    let aRow, bRow, neutral = false;
+    if (awayRow || homeRow) {
+      aRow = awayRow;
+      bRow = homeRow;
+    } else {
+      neutral = true;
+      const sorted = [...rows].sort((x, y) => x.team.localeCompare(y.team));
+      aRow = sorted[0];
+      bRow = sorted[1] || null;
+    }
+    const base = aRow || bRow;
+    const aId = aRow ? aRow.team_id : base.opp_id;
+    const aName = aRow ? aRow.team : (base.opp || 'TBD');
+    const bId = bRow ? bRow.team_id : base.opp_id;
+    const bName = bRow ? bRow.team : (base.opp || 'TBD');
+    const aTeam = aId != null ? teamsById.get(aId) : null;
+    const bTeam = bId != null ? teamsById.get(bId) : null;
+    let spread = null;
+    if (base.proj_spread != null) {
+      if (base.proj_spread === 0) spread = 'PK';
+      else if (base.proj_spread < 0) spread = `${base.team} ${base.proj_spread}`;
+      else spread = `${base.opp} ${-base.proj_spread}`;
+    }
+    games.push({
+      game_id: base.game_id,
+      date: base.date,
+      kickoff_utc: base.kickoff_utc || base.date,
+      note: base.note,
+      venue: base.venue,
+      neutral,
+      aId,
+      aName,
+      aTeam,
+      bId,
+      bName,
+      bTeam,
+      spread,
+      bothFbs: Boolean(aTeam && bTeam),
+    });
+  }
+  return games.sort((x, y) => x.kickoff_utc.localeCompare(y.kickoff_utc) || x.game_id - y.game_id);
+}

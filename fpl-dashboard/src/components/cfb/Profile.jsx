@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCfb } from './data';
-import { PROFILE, PROFILE_TABLES, SIGNALS, described, forTeam, markColor, rowsOf, series, sideBySide, tableFor, versus } from './profileStats';
+import { PROFILE, SIGNALS, described, forTeam, markColor, rowsOf, series, sideBySide, tableFor, versus } from './profileStats';
 import { Status } from './ui';
 
 // Strip charts of where a team stands: one strip per stat with every FBS team as a tick, the median team as a dark
@@ -57,10 +57,11 @@ const Strip = memo(function Strip({ points, median, mine, color, label }) {
  * data file. Both are null until the tables are in.
  */
 function useSeries(teams) {
-  const { data, error } = useCfb(...PROFILE_TABLES);
+  const { data, error } = useCfb('profile');
+  const bundle = data?.profile;
   const lookup = useMemo(() => {
-    if (!data) return null;
-    const tables = { ...data, teams };
+    if (!bundle) return null;
+    const tables = { ...bundle, teams };
     const done = new Map();
     return (side, s) => {
       const table = tableFor(side, s);
@@ -68,8 +69,8 @@ function useSeries(teams) {
       if (!done.has(key)) done.set(key, series(rowsOf(tables[table]), s, side));
       return done.get(key);
     };
-  }, [data, teams]);
-  const signals = useMemo(() => (data ? SIGNALS.map((g) => described(g, data.signals.columns)) : null), [data]);
+  }, [bundle, teams]);
+  const signals = useMemo(() => (bundle ? SIGNALS.map((g) => described(g, bundle.signals.columns)) : null), [bundle]);
   return { lookup, signals, error };
 }
 

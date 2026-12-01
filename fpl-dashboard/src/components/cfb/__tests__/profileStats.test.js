@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PROFILE, PROFILE_TABLES, SIGNALS, betterEnd, described, forTeam, markColor, rowsOf, series, sideBySide, standing, tableFor, versus } from '../profileStats.js';
+import { PROFILE, PROFILE_TABLES, SIGNALS, betterEnd, buildProfileBundle, described, forTeam, markColor, rowsOf, series, sideBySide, standing, tableFor, versus } from '../profileStats.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
 const contrastWithWhite = (hex) => {
@@ -184,5 +184,9 @@ describe('profile against the data', () => {
   });
   it('gives every team a marker colour that shows on white', () => {
     for (const t of tables.teams) expect(contrastWithWhite(markColor(t.color)), t.team).toBeGreaterThanOrEqual(3);
+  });
+  it('matches the pre-merged profile.json bundle written for team and matchup pages', () => {
+    const bundle = read('profile');
+    expect(bundle).toEqual(buildProfileBundle(tables));
   });
 });

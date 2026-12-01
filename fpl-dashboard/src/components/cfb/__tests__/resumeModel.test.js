@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT, QUESTIONS, SCALE, answersToParam, gameValue, marginBand, migrateOldAnswers, parseAnswers, rankTeams, weightsFor } from '../resumeModel.js';
+import { DEFAULT, QUESTIONS, SCALE, answersToParam, gameValue, marginBand, migrateOldAnswers, parseAnswers, rankTeams, typicalGames, weightsFor } from '../resumeModel.js';
 
 // game: [opp_id, opp, result, margin, site, opp_ap_then, opp_qb_out, own_qb_out]
 const team = (id, pct, ap, tal, games) => ({ id, team: `T${id}`, w: 0, l: 0, pct, ap, cfp: null, tal, games });
@@ -62,6 +62,7 @@ describe('resume model', () => {
     const r = rankTeams(teams, DEFAULT);
     expect(r.map((x) => x.rank)).toEqual([1, 2, 3]);
     expect(r[0].id).toBe(1);
+    expect(typicalGames(teams)).toBe(2);
     expect(parseAnswers('9')).toEqual(DEFAULT);
     expect(parseAnswers(answersToParam(DEFAULT))).toEqual(DEFAULT);
   });

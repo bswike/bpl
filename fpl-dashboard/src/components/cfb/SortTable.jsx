@@ -66,65 +66,95 @@ export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.t
 
   const stickyStyle = (c) => (c.sticky != null ? { left: c.sticky } : undefined);
   const cellClass = (c, r) => [c.left && 'l', c.sticky != null && 'st', c.cellClass && c.cellClass(r)].filter(Boolean).join(' ') || undefined;
+  const guide = useMemo(() => {
+    const out = [];
+    const seen = new Set();
+    for (const c of columns) {
+      if (!c.title) continue;
+      const name = [c.group?.replace(/\s+/g, ' '), c.label?.replace(/\s+/g, ' ')].filter(Boolean).join(' · ');
+      const k = `${name}|${c.title}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ name: name || c.key, title: c.title });
+    }
+    return out;
+  }, [columns]);
 
   return (
-    <div className="cfb-scroll">
-      <table className="cfb-t">
-        <thead>
-          {hasGroups && (
-            <tr className="grp">
-              {groups.map((g, i) => (
+    <>
+      <div className="cfb-scroll">
+        <table className="cfb-t">
+          <thead>
+            {hasGroups && (
+              <tr className="grp">
+                {groups.map((g, i) => (
+                  <th
+                    key={i}
+                    colSpan={g.span}
+                    className={[g.label ? 'g' : 'blank', g.sticky != null && 'st'].filter(Boolean).join(' ')}
+                    style={g.sticky != null ? { left: g.sticky } : undefined}
+                  >
+                    {g.label && <div>{g.label}</div>}
+                  </th>
+                ))}
+              </tr>
+            )}
+            <tr>
+              {columns.map((c) => (
                 <th
-                  key={i}
-                  colSpan={g.span}
-                  className={[g.label ? 'g' : 'blank', g.sticky != null && 'st'].filter(Boolean).join(' ')}
-                  style={g.sticky != null ? { left: g.sticky } : undefined}
+                  key={c.key}
+                  title={c.title}
+                  aria-sort={sort.key === c.key ? (sort.dir === 'desc' ? 'descending' : 'ascending') : 'none'}
+                  className={[c.left && 'l', c.sticky != null && 'st', sort.key === c.key && 'on'].filter(Boolean).join(' ')}
+                  style={stickyStyle(c)}
                 >
-                  {g.label && <div>{g.label}</div>}
+                  <button type="button" className="sortbtn" onClick={() => clickSort(c)}>
+                    {c.label}
+                    {sort.key === c.key ? (sort.dir === 'desc' ? ' ▾' : ' ▴') : ''}
+                  </button>
                 </th>
               ))}
             </tr>
-          )}
-          <tr>
-            {columns.map((c) => (
-              <th
-                key={c.key}
-                title={c.title}
-                onClick={() => clickSort(c)}
-                className={[c.left && 'l', c.sticky != null && 'st', sort.key === c.key && 'on'].filter(Boolean).join(' ')}
-                style={stickyStyle(c)}
-              >
-                {c.label}
-                {sort.key === c.key ? (sort.dir === 'desc' ? ' ▾' : ' ▴') : ''}
-              </th>
-            ))}
-          </tr>
-          {topRow && (
-            <tr className="pin">
-              {columns.map((c) => (
-                <td key={c.key} className={cellClass(c, topRow)} style={stickyStyle(c)}>
-                  {c.render ? c.render(topRow) : c.value(topRow)}
-                </td>
-              ))}
-            </tr>
-          )}
-        </thead>
-        <tbody>
-          {sorted.map((r) => (
-            <tr key={rowKey(r)} className={rowClass ? rowClass(r) : undefined}>
-              {columns.map((c) => {
-                const rk = c.rank ? ranks[c.key].get(rankKey(r)) : null;
-                return (
-                  <td key={c.key} className={cellClass(c, r)} style={stickyStyle(c)}>
-                    {c.render ? c.render(r) : c.value(r)}
-                    {rk != null && <span className="rk">{rk}</span>}
+            {topRow && (
+              <tr className="pin">
+                {columns.map((c) => (
+                  <td key={c.key} className={cellClass(c, topRow)} style={stickyStyle(c)}>
+                    {c.render ? c.render(topRow) : c.value(topRow)}
                   </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                ))}
+              </tr>
+            )}
+          </thead>
+          <tbody>
+            {sorted.map((r) => (
+              <tr key={rowKey(r)} className={rowClass ? rowClass(r) : undefined}>
+                {columns.map((c) => {
+                  const rk = c.rank ? ranks[c.key].get(rankKey(r)) : null;
+                  return (
+                    <td key={c.key} className={cellClass(c, r)} style={stickyStyle(c)}>
+                      {c.render ? c.render(r) : c.value(r)}
+                      {rk != null && <span className="rk">{rk}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {guide.length > 0 && (
+        <details className="col-guide">
+          <summary>Column guide</summary>
+          <dl>
+            {guide.map((g, i) => (
+              <div key={i}>
+                <dt>{g.name}</dt>
+                <dd>{g.title}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </>
   );
 }

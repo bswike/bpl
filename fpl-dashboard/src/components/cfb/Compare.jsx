@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { pct, rec, signed } from './data';
+import { typicalGames } from './resumeModel';
 
 const MAX = 4;
 
@@ -60,6 +61,7 @@ export default function Compare({ ranked, teamsById, fpiAsOf }) {
   const remove = (id) => setIds(ids.filter((x) => x !== id));
   const bubble = ranked.slice(11, 13).map((r) => r.id);
   const picked = ids.map((id) => byId.get(id));
+  const typical = typicalGames(ranked);
 
   const bestOf = (row) => {
     if (!row.better || picked.length < 2) return new Set();
@@ -86,6 +88,12 @@ export default function Compare({ ranked, teamsById, fpiAsOf }) {
         )}
         {' '}
         <button type="button" className="linkbtn" onClick={() => setIds(bubble)}>Compare your #12 and #13</button>
+        {picked.length === 2 && (
+          <>
+            {' | '}
+            <Link to={`/cfb/matchups?a=${picked[0].id}&b=${picked[1].id}`}>Season matchup</Link>
+          </>
+        )}
         {ids.length > 0 && <>{' | '}<button type="button" className="linkbtn" onClick={() => setIds([])}>Clear</button></>}
       </p>
 
@@ -141,7 +149,7 @@ export default function Compare({ ranked, teamsById, fpiAsOf }) {
                         </tr>
                       );
                     })}
-                    <tr className="totrow"><td className="l" colSpan={2}>Score (11-game scale)</td><td>{r.score.toFixed(1)}</td></tr>
+                    <tr className="totrow"><td className="l" colSpan={2}>Score ({typical}-game scale)</td><td>{r.score.toFixed(1)}</td></tr>
                   </tbody>
                 </table>
               </div>

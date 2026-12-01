@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fmtDate, rec, useCfb } from './data';
 import { DEFAULT, PLAYOFF, QUESTIONS, SCALE, answersToParam, migrateOldAnswers, parseAnswers, rankTeams } from './resumeModel';
@@ -7,38 +7,105 @@ import { CONF_GROUPS, makeFast, searchAgenda } from './resumeFast';
 import { barSpiel } from './spiel';
 import { Status } from './ui';
 
+const DEFAULT_PARAM = answersToParam(DEFAULT);
+const EMPTY_GOALS = { love: '', hate: '', loveConf: '', hateConf: '' };
+const GOAL_PARAMS = [['love', 'love'], ['hate', 'hate'], ['loveConf', 'lc'], ['hateConf', 'hc']];
+
+const goalsFromParams = (p) => ({
+  love: p.get('love') || '',
+  hate: p.get('hate') || '',
+  loveConf: p.get('lc') || '',
+  hateConf: p.get('hc') || '',
+});
+const hasGoals = (g) => Object.values(g).some(Boolean);
+const answersFromParams = (p) => (p.get('s') ? parseAnswers(p.get('s')) : migrateOldAnswers(p.get('r')) ?? [...DEFAULT]);
+
 export default function Resume() {
   const { data, error } = useCfb('resume', 'teams', 'resume_agendas');
-  const [goals, setGoals] = useState({ love: '', hate: '', loveConf: '', hateConf: '' }); // agenda dropdowns
+  const [params, setParams] = useSearchParams();
+  const [goals, setGoals] = useState(() => goalsFromParams(params)); // agenda dropdowns
   const [agenda, setAgenda] = useState(null); // { s, parts, working } for the agenda last applied
   const [showSpiel, setShowSpiel] = useState(false); // the narrative is hidden until asked for
-  const [params, setParams] = useSearchParams();
   const [showAll, setShowAll] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedSpiel, setCopiedSpiel] = useState(false);
+  const timerRef = useRef(null);
+  const searchSeq = useRef(0);
   // answers live in state (so quick clicks never drop one) and are mirrored to ?s= for sharing;
   // an older three-option link (?r=) is converted once
-  const [answers, setAnswers] = useState(() =>
-    params.get('s') ? parseAnswers(params.get('s')) : migrateOldAnswers(params.get('r')) ?? [...DEFAULT]);
-  useEffect(() => {
+  const [answers, setAnswers] = useState(() => answersFromParams(params));
+  const answersKey = answersToParam(answers);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  // Write non-default answers and agenda goals to the URL without polluting clean /cfb/resume.
+  const writeUrl = (nextAnswers, nextGoals) => {
+    const s = answersToParam(nextAnswers);
     setParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('r');
-      next.set('s', answersToParam(answers));
-      return next;
+      if (s === DEFAULT_PARAM && !hasGoals(nextGoals)) next.delete('s');
+      else next.set('s', s);
+      for (const [key, param] of GOAL_PARAMS) {
+        if (nextGoals[key]) next.set(param, nextGoals[key]);
+        else next.delete(param);
+      }
+      return next.toString() === prev.toString() ? prev : next;
     }, { replace: true });
-  }, [answers, setParams]);
+  };
+
+  // Migrate legacy ?r= links once and keep state in sync on browser Back/Forward.
+  const paramStr = params.toString();
+  useEffect(() => {
+    const p = new URLSearchParams(paramStr);
+    if (p.get('r')) {
+      const migrated = answersFromParams(p);
+      setAnswers(migrated);
+      writeUrl(migrated, goalsFromParams(p));
+      return;
+    }
+    const urlAnswers = answersFromParams(p);
+    const urlGoals = goalsFromParams(p);
+    setAnswers((cur) => (answersToParam(cur) === answersToParam(urlAnswers) ? cur : urlAnswers));
+    setGoals((cur) => (GOAL_PARAMS.every(([k]) => cur[k] === urlGoals[k]) ? cur : urlGoals));
+  }, [paramStr]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fast = useMemo(() => (data ? makeFast(data.resume.teams) : null), [data]);
 
   const ranked = useMemo(() => {
     if (!data) return [];
     return rankTeams(data.resume.teams, answers);
-  }, [data, answers.join('')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, answersKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hydrate agenda summary when opening a shared agenda link (?love=...&s=...).
+  useEffect(() => {
+    if (!data || agenda || !hasGoals(goals)) return;
+    const rankById = new Map(ranked.map((r) => [r.id, r.rank]));
+    const nameOf = new Map(data.resume.teams.map((t) => [t.id, t.team]));
+    const countConf = (label) => {
+      const confs = CONF_GROUPS[label] || [];
+      const members = data.resume.teams.filter((t) => confs.includes(t.conf));
+      return { top12: members.filter((t) => rankById.get(t.id) <= PLAYOFF).length, teams: members.length };
+    };
+    const parts = [
+      goals.love && nameOf.has(Number(goals.love)) && `${nameOf.get(Number(goals.love))} #${rankById.get(Number(goals.love))}`,
+      goals.hate && nameOf.has(Number(goals.hate)) && `${nameOf.get(Number(goals.hate))} #${rankById.get(Number(goals.hate))}`,
+      goals.loveConf && CONF_GROUPS[goals.loveConf] && (() => { const c = countConf(goals.loveConf); return `${goals.loveConf}: ${c.top12} of ${c.teams} in the top ${PLAYOFF}`; })(),
+      goals.hateConf && CONF_GROUPS[goals.hateConf] && (() => { const c = countConf(goals.hateConf); return `${goals.hateConf}: ${c.top12 ? `only ${c.top12} of ${c.teams}` : 'none'} in the top ${PLAYOFF}`; })(),
+    ].filter(Boolean);
+    if (parts.length) setAgenda({ s: answersKey, parts });
+  }, [data, agenda, goals, ranked, answersKey]);
 
   if (!data) return <Status error={error} />;
   const d = data.resume;
   const teamsById = new Map(data.teams.map((t) => [t.team_id, t]));
   const fpiAsOf = d.fpi_as_of ? fmtDate(d.fpi_as_of) : null;
 
-  const choose = (qi, oi) => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)));
+  const choose = (qi, oi) => {
+    const next = answers.map((x, i) => (i === qi ? oi : x));
+    setAnswers(next);
+    writeUrl(next, goals);
+  };
 
   // ---- agendas: four dropdowns that can be combined. One goal uses its precomputed answers
   // (scripts/cfb-agendas.mjs); several are searched live, starting from each goal's precomputed answers.
@@ -55,35 +122,49 @@ export default function Resume() {
     g.love && ag.team[g.love], g.hate && ag.hate[g.hate], g.loveConf && ag.conf[g.loveConf], g.hateConf && ag.hateConf[g.hateConf],
   ].filter(Boolean);
   const runAgenda = (g) => {
+    clearTimeout(timerRef.current);
+    const seq = ++searchSeq.current;
     setGoals(g);
     setShowSpiel(false);
     const chosen = precomputed(g);
-    if (!chosen.length) { setAgenda(null); return; }
+    if (!chosen.length) {
+      setAgenda(null);
+      writeUrl(answers, g);
+      return;
+    }
     if (chosen.length === 1) {
       const e = chosen[0];
       const r = { love: e.rank, hate: e.rank, loveConf: e, hateConf: e };
-      setAnswers(parseAnswers(e.s));
+      const next = parseAnswers(e.s);
+      setAnswers(next);
       setAgenda({ s: e.s, parts: describe(g, r) });
+      writeUrl(next, g);
       return;
     }
     setAgenda({ working: true, parts: [] });
-    setTimeout(() => { // let "Working…" paint first; the search takes a fraction of a second
-      const F = makeFast(d.teams);
-      const { answers: best, result } = searchAgenda(F, {
+    timerRef.current = setTimeout(() => { // let "Working…" paint first; the search takes a fraction of a second
+      if (seq !== searchSeq.current) return;
+      const { answers: best, result } = searchAgenda(fast, {
         love: g.love ? Number(g.love) : null, hate: g.hate ? Number(g.hate) : null,
         loveConf: g.loveConf ? CONF_GROUPS[g.loveConf] : null, hateConf: g.hateConf ? CONF_GROUPS[g.hateConf] : null,
       }, { starts: 20, kicks: 40, seeds: chosen.map((e) => parseAnswers(e.s)) });
+      if (seq !== searchSeq.current) return;
       setAnswers(best);
       setAgenda({ s: answersToParam(best), parts: describe(g, result) });
+      writeUrl(best, g);
     }, 20);
   };
   const pickGoal = (key, value) => runAgenda({ ...goals, [key]: value });
-  const agendaEdited = agenda && !agenda.working && answersToParam(answers) !== agenda.s;
+  const agendaEdited = agenda && !agenda.working && answersKey !== agenda.s;
   const resetAll = () => {
-    setAnswers([...DEFAULT]);
+    clearTimeout(timerRef.current);
+    searchSeq.current += 1;
+    const def = [...DEFAULT];
+    setAnswers(def);
     setAgenda(null);
     setShowSpiel(false);
-    setGoals({ love: '', hate: '', loveConf: '', hateConf: '' });
+    setGoals(EMPTY_GOALS);
+    writeUrl(def, EMPTY_GOALS);
   };
   const copyLink = async () => {
     try {
@@ -91,6 +172,15 @@ export default function Resume() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch { /* clipboard unavailable; the address bar has the link */ }
+  };
+  const narrative = agenda && !agenda.working ? barSpiel({ goals, answers, ranked, teams: d.teams, groups: CONF_GROUPS }) : '';
+  const copyNarrative = async () => {
+    if (!narrative) return;
+    try {
+      await navigator.clipboard.writeText(narrative);
+      setCopiedSpiel(true);
+      setTimeout(() => setCopiedSpiel(false), 1500);
+    } catch { /* clipboard unavailable */ }
   };
   const shown = showAll ? ranked : ranked.slice(0, 25);
 
@@ -142,7 +232,15 @@ export default function Resume() {
                 <button type="button" className="linkbtn" onClick={() => setShowSpiel((x) => !x)} aria-expanded={showSpiel}>
                   {showSpiel ? 'Your narrative ▾' : 'Your narrative ▸'}
                 </button>
-                {showSpiel && <p>{barSpiel({ goals, answers, ranked, teams: d.teams, groups: CONF_GROUPS })}</p>}
+                {showSpiel && narrative && (
+                  <>
+                    {' · '}
+                    <button type="button" className="linkbtn" onClick={copyNarrative}>
+                      {copiedSpiel ? 'Copied' : 'Copy narrative'}
+                    </button>
+                  </>
+                )}
+                {showSpiel && <p>{narrative}</p>}
               </div>
             )}
           </div>
