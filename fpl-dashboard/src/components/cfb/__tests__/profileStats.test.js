@@ -1,0 +1,117 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { PROFILE, PROFILE_TABLES, betterEnd, markColor, series, standing } from '../profileStats.js';
+
+const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
+const contrastWithWhite = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+};
+
+describe('standing', () => {
+  it('ranks 1 as best in either direction', () => {
+    const v = [5, 3, 9, 1];
+    expect(standing(v, 9, 'high')).toEqual({ rank: 1, of: 4 });
+    expect(standing(v, 1, 'high')).toEqual({ rank: 4, of: 4 });
+    expect(standing(v, 1, 'low')).toEqual({ rank: 1, of: 4 });
+    expect(standing(v, 5, 'low')).toEqual({ rank: 3, of: 4 });
+  });
+  it('gives ties the same rank and skips missing values', () => {
+    const v = [7, 7, null, 4, undefined, 2];
+    expect(standing(v, 7, 'high')).toEqual({ rank: 1, of: 4 });
+    expect(standing(v, 4, 'high')).toEqual({ rank: 3, of: 4 });
+    expect(standing(v, null, 'high')).toBe(null);
+  });
+});
+
+describe('betterEnd', () => {
+  it('flips for a defense and treats style stats as low to high', () => {
+    expect(betterEnd({ good: 'high' }, {})).toBe('high');
+    expect(betterEnd({ good: 'high' }, { flip: true })).toBe('low');
+    expect(betterEnd({ good: 'low' }, { flip: true })).toBe('high');
+    expect(betterEnd({ good: null }, { flip: true })).toBe('high');
+  });
+});
+
+describe('series', () => {
+  const rows = [
+    { team_id: 1, team: 'A', x: 10, n: 50 },
+    { team_id: 2, team: 'B', x: 20, n: 4 },
+    { team_id: 3, team: 'C', x: 40, n: 50 },
+    { team_id: 4, team: 'D', x: null, n: 0 },
+  ];
+  const s = { key: 'x', fmt: (v) => String(v), good: 'high', n: 'n' };
+  it('puts the better end on the right and leaves out teams with no value', () => {
+    const off = series(rows, s, {});
+    expect(off.of).toBe(3);
+    expect(off.byId.get(3)).toMatchObject({ f: 1, rank: 1, text: '40', thin: false });
+    expect(off.byId.get(1)).toMatchObject({ f: 0, rank: 3 });
+    expect(off.byId.has(4)).toBe(false);
+    expect(off.byId.get(2).thin).toBe(true);
+    expect(off.median).toBeCloseTo(1 / 3); // the median value, 20, a third of the way from 10 to 40
+    expect(off.points.map((p) => p.f)).toEqual([...off.points.map((p) => p.f)].sort((a, b) => a - b));
+  });
+  it('mirrors the line for a defense, where less is better', () => {
+    const def = series(rows, s, { flip: true });
+    expect(def.byId.get(1)).toMatchObject({ f: 1, rank: 1 });
+    expect(def.byId.get(3)).toMatchObject({ f: 0, rank: 3 });
+    expect(def.median).toBeCloseTo(2 / 3);
+  });
+  it('centres everyone when every team has the same value', () => {
+    const flat = series(rows.slice(0, 2).map((r) => ({ ...r, x: 5 })), s, {});
+    expect(flat.points.every((p) => p.f === 0.5 && p.rank === 1)).toBe(true);
+  });
+});
+
+describe('markColor', () => {
+  it('keeps a colour that already shows on white', () => {
+    expect(markColor('ba0c2f')).toBe('#ba0c2f');
+    expect(markColor('000000')).toBe('#000000');
+  });
+  it('darkens pale colours until they stand 3:1 against white', () => {
+    for (const hex of ['ffc72c', '7bafd4', 'ff8200', 'ffffff', 'ceb888']) {
+      const out = markColor(hex);
+      expect(out).toMatch(/^#[0-9a-f]{6}$/);
+      expect(contrastWithWhite(out)).toBeGreaterThanOrEqual(3);
+      expect(contrastWithWhite(out)).toBeLessThan(3.6); // darkened no further than needed
+    }
+  });
+  it('falls back to navy for a missing or malformed colour', () => {
+    expect(markColor(undefined)).toBe('#0b2545');
+    expect(markColor('red')).toBe('#0b2545');
+  });
+});
+
+describe('profile against the data', () => {
+  const tables = Object.fromEntries(['teams', ...PROFILE_TABLES].map((t) => [t, read(t)]));
+  const ids = tables.teams.map((t) => t.team_id).sort();
+
+  it('charts only columns that exist, for every FBS team', () => {
+    for (const g of PROFILE) {
+      for (const side of g.sides) {
+        const rows = tables[side.table];
+        expect(rows.map((r) => r.team_id).sort(), side.table).toEqual(ids);
+        for (const s of g.stats) {
+          expect(rows.some((r) => typeof r[s.key] === 'number'), `${side.table}.${s.key}`).toBe(true);
+          if (s.n) expect(rows.every((r) => Number.isInteger(r[s.n])), `${side.table}.${s.n}`).toBe(true);
+          const ser = series(rows, s, side);
+          expect(ser.points.every((p) => p.f >= 0 && p.f <= 1 && p.rank >= 1 && p.rank <= ser.of), `${side.table}.${s.key}`).toBe(true);
+          expect(ser.points.some((p) => p.rank === 1), `${side.table}.${s.key}`).toBe(true);
+        }
+      }
+    }
+  });
+  it('agrees with the list pages on which end is first', () => {
+    const rank = (table, key, side, team) => series(tables[table], PROFILE.flatMap((g) => g.stats).find((s) => s.key === key), side).byId.get(team).rank;
+    const best = (table, key, pick) => tables[table].reduce((a, b) => (pick(b[key], a[key]) ? b : a)).team_id;
+    // offense: most EPA per pass is first; defense: least allowed is first
+    expect(rank('passing_offense', 'epa', {}, best('passing_offense', 'epa', (x, y) => x > y))).toBe(1);
+    expect(rank('passing_defense', 'epa', { flip: true }, best('passing_defense', 'epa', (x, y) => x < y))).toBe(1);
+    // stuff rate: an offense wants few, a defense wants many
+    expect(rank('rushing_offense', 'stuff_pct', {}, best('rushing_offense', 'stuff_pct', (x, y) => x < y))).toBe(1);
+    expect(rank('rushing_defense', 'stuff_pct', { flip: true }, best('rushing_defense', 'stuff_pct', (x, y) => x > y))).toBe(1);
+  });
+  it('gives every team a marker colour that shows on white', () => {
+    for (const t of tables.teams) expect(contrastWithWhite(markColor(t.color)), t.team).toBeGreaterThanOrEqual(3);
+  });
+});

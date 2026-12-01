@@ -117,6 +117,12 @@ error if a computed record disagrees with the standings feed, and warns when a h
   invites the wrong reading.
 - Records are strings like `10-1` only for display. The data stores wins and losses as numbers.
 - The user read most of the chat on a phone, where wide tables were a problem. Check mobile layouts early.
+- **Team stat profile** (current-season team pages, `Profile.jsx`): one strip per stat with every FBS team as a tick,
+  the median as a dark line and the team as a dot in its own colour (darkened to 3:1 on white when pale). Strips run
+  worse to better, so defense tables are mirrored; stats with no better end run less to more. Rank 1 is best, or most
+  for those style stats. Which stats appear, their wording and their better end live in `profileStats.js`; add a
+  stat there and it is charted. The dot's colour never encodes good or bad. The profile is season-long, so it is
+  hidden on past seasons and when the page is narrowed to home, away or neutral games.
 
 ## Refreshing after new games or polls
 

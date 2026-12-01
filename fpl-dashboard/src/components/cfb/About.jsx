@@ -93,6 +93,15 @@ export default function About() {
           the share of fourth downs the offense went for instead of kicking. Shotgun is the stat crew’s tag on each play.
           Nothing is adjusted for opponent.
         </dd>
+        <dt>Stat profile (team pages)</dt>
+        <dd>
+          One strip per stat. Every tick is an FBS team placed by its value, the dark line is the median team and the dot is
+          the team whose page it is, in its own colour (darkened where the colour is too pale to see). Strips run from worse
+          to better, so on defense, where the numbers are what opponents did, the low values sit on the right. Stats with no
+          better end, such as how deep a team throws or how often it passes, run from less to more. The rank counts 1 as
+          best, or as most for those style stats; ties share a rank. The numbers are the same ones as on the Game Control,
+          Passing, Rushing and Tendencies pages.
+        </dd>
       </dl>
 
       <h3>Past seasons (team pages)</h3>

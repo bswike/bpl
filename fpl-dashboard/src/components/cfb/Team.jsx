@@ -1,6 +1,7 @@
 import { Fragment, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fmtDate, pct, rec, signed, useCfb } from './data';
+import Profile from './Profile';
 import SortTable from './SortTable';
 import { colT50, colTeam, teamStatCols } from './columns';
 import { ConfCell, SeasonStrip, Status } from './ui';
@@ -411,6 +412,9 @@ export default function Team() {
           <tr><th>Model*</th><td>{rk(t.model_rank)} of 138 <span className="muted">site estimate</span></td></tr>
         </tbody>
       </table>
+
+      {/* season-long numbers, so it steps aside when the page is narrowed to home, away or neutral games */}
+      {site === 'All' && <Profile team={t} teams={base.data.teams} />}
 
       <h3>Splits</h3>
       <SplitsTable all={t} sites={sites} site={site} />

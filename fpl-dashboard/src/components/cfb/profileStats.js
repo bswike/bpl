@@ -1,0 +1,143 @@
+import { fixed, pct, signed } from './data';
+
+// The stat profile on team pages (Profile.jsx): which numbers are charted, how they are worded and which end is better.
+//
+// good: 'high' | 'low' is the better end for an OFFENSE; a side marked flip (a defense table, whose numbers are what
+// opponents did) turns it around. good: null is a matter of style, with no better end.
+// n: the column holding the sample size, where a small one should be greyed.
+
+const stat = (key, label, fmt, good, title, n) => ({ key, label, fmt, good, title, n });
+const epa = (x) => signed(x, 2);
+const points = (x) => signed(x * 100);
+const two = (x) => fixed(x, 2);
+
+const OFF_DEF = (table) => [
+  { id: 'off', label: 'Offense', table: `${table}_offense` },
+  { id: 'def', label: 'Defense', table: `${table}_defense`, flip: true },
+];
+
+export const PROFILE = [
+  {
+    id: 'control', title: 'Game control', link: '/cfb/control',
+    sides: [{ id: 'team', table: 'teams' }],
+    stats: [
+      stat('lead_pct', 'Lead%', pct, 'high', 'Share of regulation time leading'),
+      stat('trail_pct', 'Trail%', pct, 'low', 'Share of regulation time trailing'),
+      stat('avg_lead', 'Avg lead', signed, 'high', 'Scoring margin averaged over every second of regulation, per game'),
+      stat('ng_margin_pg', 'NG margin', signed, 'high', 'Margin per game with garbage time removed'),
+    ],
+  },
+  {
+    id: 'tendencies', title: 'Run/pass tendencies', sub: 'neutral situations', link: '/cfb/tendencies',
+    sides: [{ id: 'off', table: 'tendencies_neutral' }],
+    stats: [
+      stat('pass_oe', 'Pass+/-', points, null, 'Pass rate above or below what FBS offenses do on the same downs and distances, in points'),
+      stat('d1_10_pass_pct', '1st & 10 pass%', pct, null, 'Pass rate on 1st down with 10 to go', 'd1_10_plays'),
+      stat('d2_short_pass_pct', '2nd & 1-3 pass%', pct, null, 'Pass rate on 2nd down with 1-3 to go', 'd2_short_plays'),
+      stat('d2_mid_pass_pct', '2nd & 4-6 pass%', pct, null, 'Pass rate on 2nd down with 4-6 to go', 'd2_mid_plays'),
+      stat('d2_long_pass_pct', '2nd & 7+ pass%', pct, null, 'Pass rate on 2nd down with 7 or more to go', 'd2_long_plays'),
+      stat('d3_short_pass_pct', '3rd & 1-2 pass%', pct, null, 'Pass rate on 3rd down with 1-2 to go', 'd3_short_plays'),
+      stat('d3_mid_pass_pct', '3rd & 3-6 pass%', pct, null, 'Pass rate on 3rd down with 3-6 to go', 'd3_mid_plays'),
+      stat('d3_long_pass_pct', '3rd & 7+ pass%', pct, null, 'Pass rate on 3rd down with 7 or more to go. Scrambles count as runs.', 'd3_long_plays'),
+      stat('d4_go_pct', '4th-down go%', pct, null, 'Share of 4th downs they went for instead of punting or kicking a field goal', 'd4_n'),
+      stat('gun_share', 'Shotgun share', pct, null, 'Share of plays the stat crew tagged Shotgun'),
+    ],
+  },
+  {
+    id: 'passing', title: 'Passing', link: '/cfb/passing',
+    sides: OFF_DEF('passing'),
+    stats: [
+      stat('epa', 'EPA/att', epa, 'high', 'Expected points added per pass attempt (sacks and scrambles not included)'),
+      stat('cmp_pct', 'Cmp%', pct, 'high', 'Completion rate'),
+      stat('ypa', 'Yds/att', fixed, 'high', 'Passing yards per attempt'),
+      stat('cmp_oe', 'Cmp+/-', points, 'high', 'Completion % above or below what an average FBS passer completes on throws of the same depth'),
+      stat('yac', 'YAC', fixed, 'high', 'Yards after the catch per completion'),
+      stat('behind_epa', 'Behind line EPA', epa, 'high', 'EPA per attempt on throws at or behind the line of scrimmage', 'behind_att'),
+      stat('short_epa', '1-9 yds EPA', epa, 'high', 'EPA per attempt on throws 1-9 yards past the line', 'short_att'),
+      stat('mid_epa', '10-19 yds EPA', epa, 'high', 'EPA per attempt on throws 10-19 yards past the line', 'mid_att'),
+      stat('deep_epa', '20+ yds EPA', epa, 'high', 'EPA per attempt on throws 20 or more yards past the line', 'deep_att'),
+      stat('adot', 'aDOT', fixed, null, 'Average depth of target: air yards per attempt'),
+      stat('air_share', 'Air%', pct, null, 'Share of passing yards gained in the air, before the catch'),
+      stat('behind_share', 'Behind line share', pct, null, 'Share of throws at or behind the line of scrimmage'),
+      stat('deep_share', '20+ yds share', pct, null, 'Share of throws 20 or more yards past the line'),
+    ],
+  },
+  {
+    id: 'rushing', title: 'Rushing', link: '/cfb/rushing',
+    sides: OFF_DEF('rushing'),
+    stats: [
+      stat('epa', 'EPA/carry', epa, 'high', 'Expected points added per run'),
+      stat('ypc', 'Yds/carry', fixed, 'high', 'Yards per carry (sacks and kneel-downs are not runs)'),
+      stat('succ_pct', 'Success%', pct, 'high', 'Runs that gained 50% of the yards to go on 1st down, 70% on 2nd, all of them on 3rd or 4th, or scored'),
+      stat('stuff_pct', 'Stuff%', pct, 'low', 'Share of runs stopped for no gain or a loss'),
+      stat('opp_pct', '4+ yds%', pct, 'high', 'Share of runs that gained 4 or more yards'),
+      stat('expl_pct', '10+ yds%', pct, 'high', 'Share of runs that gained 10 or more yards'),
+      stat('line_ypc', 'Line yds', two, 'high', 'Line yards per carry: the part of each run credited to the blocking'),
+      stat('hilite_ypo', 'Highlight yds', two, 'high', 'Highlight yards per run of 4 or more: what the runner added past the blocking'),
+      stat('short_conv_pct', 'Short-yardage conv%', pct, 'high', 'Share converted on 3rd or 4th down with 2 or fewer to go, or goal to go from the 2 or closer', 'short_att'),
+      stat('back_epa', 'Non-QB EPA/carry', epa, 'high', 'EPA per run by everyone except quarterbacks', 'back_att'),
+      stat('qb_epa', 'QB EPA/carry', epa, 'high', 'EPA per quarterback run (scrambles and designed runs together)', 'qb_att'),
+      stat('qb_share', 'QB run share', pct, null, 'Share of runs carried by quarterbacks'),
+    ],
+  },
+];
+
+/** The tables the profile needs beyond teams.json, which a team page has already loaded. */
+export const PROFILE_TABLES = [...new Set(PROFILE.flatMap((g) => g.sides.map((s) => s.table)))].filter((t) => t !== 'teams');
+
+/** Which end of a stat is better on this side: 'high' or 'low'. A style stat has none and reads low to high. */
+export const betterEnd = (s, side) => (s.good == null ? 'high' : side.flip ? (s.good === 'high' ? 'low' : 'high') : s.good);
+
+/** Rank of v among values, 1 = best (better: 'high' or 'low'). Ties share a rank; missing values are not ranked. */
+export function standing(values, v, better = 'high') {
+  if (v == null) return null;
+  let ahead = 0;
+  let of = 0;
+  for (const x of values) {
+    if (x == null) continue;
+    of += 1;
+    if (better === 'high' ? x > v : x < v) ahead += 1;
+  }
+  return { rank: ahead + 1, of };
+}
+
+/**
+ * One stat across every team: where each team sits on a 0-1 line (1 = the better end, or the high end for a style
+ * stat), its rank and its formatted value, plus where the median team sits.
+ */
+export function series(rows, s, side, thinBelow = 10) {
+  const better = betterEnd(s, side);
+  const have = rows.filter((r) => r[s.key] != null);
+  const values = have.map((r) => r[s.key]);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const at = (v) => {
+    const f = hi > lo ? (v - lo) / (hi - lo) : 0.5;
+    return better === 'low' ? 1 - f : f;
+  };
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const points = have
+    .map((r) => ({
+      id: r.team_id, team: r.team, f: at(r[s.key]), text: s.fmt(r[s.key]),
+      rank: standing(values, r[s.key], better).rank, thin: s.n ? r[s.n] < thinBelow : false, n: s.n ? r[s.n] : null,
+    }))
+    .sort((a, b) => a.f - b.f);
+  return { points, byId: new Map(points.map((p) => [p.id, p])), median: sorted.length ? at(median) : null, of: values.length, better };
+}
+
+/**
+ * A team's colour for its marker, as '#rrggbb': the feed's colour, darkened until it stands 3:1 against white
+ * (gold, sky blue and bright orange would otherwise fade into the page). Falls back to the site's navy.
+ */
+export function markColor(hex, fallback = '#0b2545') {
+  if (!/^[0-9a-f]{6}$/i.test(hex || '')) return fallback;
+  let rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const luminance = (c) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  while (1.05 / (luminance(rgb) + 0.05) < 3) rgb = rgb.map((v) => v * 0.94);
+  return `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+}

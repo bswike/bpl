@@ -160,6 +160,41 @@
 .cfb .sw { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; border: 1px solid #b8c0ca; background-color: #fff; }
 .cfb .key { white-space: nowrap; }   /* a legend swatch stays on the line with its word */
 
+/* team page stat profile: one strip per stat, every FBS team a tick, the median a dark line, this team the dot */
+.cfb .prof { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: flex-start; }
+.cfb .prof-g { flex: 1 1 440px; max-width: 760px; min-width: 0; }
+.cfb .prof-g.one { flex: 1 1 300px; max-width: 470px; }
+.cfb .prof h4 { font-size: 13px; font-weight: bold; margin: 10px 0 2px; }
+.cfb .prof h4 span, .cfb .prof h4 a { font-weight: normal; font-size: 12px; }
+.cfb .prof h4 a { margin-left: 8px; }
+.cfb .prof-grid { display: grid; column-gap: 6px; row-gap: 1px; align-items: center; font-size: 12px; }
+.cfb .prof-g.one .prof-grid { grid-template-columns: max-content max-content max-content minmax(64px, 1fr); }
+.cfb .prof-g.two .prof-grid { grid-template-columns: max-content repeat(2, max-content max-content minmax(56px, 1fr)); }
+.cfb .prof .lab { white-space: nowrap; }
+.cfb .prof .val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 4px; }
+.cfb .prof .rk { color: #888; font-size: 10px; text-align: right; min-width: 1.7em; font-variant-numeric: tabular-nums; }
+.cfb .prof .side { grid-column: span 3; text-align: center; font-size: 11px; color: #444; border-bottom: 1px solid #ccd2da; margin-left: 4px; }
+.cfb .prof .ends { display: flex; justify-content: space-between; padding: 0 7px; font-size: 10px; color: #777; line-height: 1.5; }
+.cfb .strip { padding: 0 7px; min-width: 0; }                      /* room for the dot at either end */
+.cfb .strip-in { position: relative; height: 18px; touch-action: pan-y; }
+.cfb .strip svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cfb .strip path { fill: none; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cfb .strip .axis { stroke: #e3e7ec; }
+.cfb .strip .ticks { stroke: #5f6b7a; stroke-opacity: 0.4; }          /* overlapping ticks darken, so crowding shows */
+.cfb .strip .mid, .cfb .key .mid { stroke: #2b3440; background: #2b3440; }
+.cfb .strip .dot, .cfb .key .dot { box-sizing: content-box; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; }
+.cfb .strip .dot { position: absolute; top: 50%; margin: -7px 0 0 -7px; pointer-events: none; }
+.cfb .strip .hov { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: #000; pointer-events: none; }
+.cfb .strip .tip { position: absolute; bottom: 100%; z-index: 5; margin: 0 0 2px 4px; padding: 1px 5px; background: #fff; border: 1px solid #b8c0ca; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); font-size: 11px; white-space: nowrap; pointer-events: none; }
+.cfb .strip .tip.flip { transform: translateX(-100%); margin-left: -4px; }
+.cfb .strip .tip .rk { display: inline; }
+.cfb .key .dot { display: inline-block; vertical-align: -3px; }
+.cfb .key .mid { display: inline-block; width: 1px; height: 12px; vertical-align: -2px; margin: 0 3px; }
+@media (max-width: 600px) {
+  .cfb .prof-grid { font-size: 11px; column-gap: 3px; }
+  .cfb .prof .side { margin-left: 2px; }
+}
+
 /* passing page: long player names would eat a phone screen, so the pinned name column is clipped there */
 @media (max-width: 600px) {
   .cfb-t a.pname { display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
