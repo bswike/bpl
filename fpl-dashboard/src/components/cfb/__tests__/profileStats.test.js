@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { PROFILE, PROFILE_TABLES, betterEnd, markColor, series, standing } from '../profileStats.js';
+import { PROFILE, PROFILE_TABLES, betterEnd, markColor, series, standing, tableFor } from '../profileStats.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
 const contrastWithWhite = (hex) => {
@@ -88,21 +88,33 @@ describe('profile against the data', () => {
 
   it('charts only columns that exist, for every FBS team', () => {
     for (const g of PROFILE) {
+      const stats = g.blocks.flatMap((b) => b.stats);
+      expect(new Set(stats.map((s) => s.id)).size, `${g.id}: stat ids are unique`).toBe(stats.length);
+      for (const b of g.blocks) expect(b.stats.every((s) => s.good) || b.stats.every((s) => !s.good), `${g.id}: a block is all quality or all style`).toBe(true);
       for (const side of g.sides) {
-        const rows = tables[side.table];
-        expect(rows.map((r) => r.team_id).sort(), side.table).toEqual(ids);
-        for (const s of g.stats) {
-          expect(rows.some((r) => typeof r[s.key] === 'number'), `${side.table}.${s.key}`).toBe(true);
-          if (s.n) expect(rows.every((r) => Number.isInteger(r[s.n])), `${side.table}.${s.n}`).toBe(true);
+        for (const s of stats) {
+          const table = tableFor(side, s);
+          const rows = tables[table];
+          expect(rows.map((r) => r.team_id).sort(), table).toEqual(ids);
+          expect(rows.some((r) => typeof r[s.key] === 'number'), `${table}.${s.key}`).toBe(true);
+          if (s.n) expect(rows.every((r) => Number.isInteger(r[s.n])), `${table}.${s.n}`).toBe(true);
           const ser = series(rows, s, side);
-          expect(ser.points.every((p) => p.f >= 0 && p.f <= 1 && p.rank >= 1 && p.rank <= ser.of), `${side.table}.${s.key}`).toBe(true);
-          expect(ser.points.some((p) => p.rank === 1), `${side.table}.${s.key}`).toBe(true);
+          expect(ser.points.every((p) => p.f >= 0 && p.f <= 1 && p.rank >= 1 && p.rank <= ser.of), `${table}.${s.key}`).toBe(true);
+          expect(ser.points.some((p) => p.rank === 1), `${table}.${s.key}`).toBe(true);
         }
       }
     }
   });
+  it('reads the success-by-down stats from the downs tables on both sides', () => {
+    const passing = PROFILE.find((g) => g.id === 'passing');
+    const s = passing.blocks.flatMap((b) => b.stats).find((x) => x.key === 'd3_long_pass_succ_pct');
+    expect(passing.sides.map((side) => tableFor(side, s))).toEqual(['downs_offense', 'downs_defense']);
+    expect(PROFILE_TABLES).toEqual(expect.arrayContaining(['downs_offense', 'downs_defense', 'passing_defense', 'tendencies_neutral']));
+    expect(PROFILE_TABLES).not.toContain('teams');
+  });
   it('agrees with the list pages on which end is first', () => {
-    const rank = (table, key, side, team) => series(tables[table], PROFILE.flatMap((g) => g.stats).find((s) => s.key === key), side).byId.get(team).rank;
+    const find = (group, key) => PROFILE.find((g) => g.id === group).blocks.flatMap((b) => b.stats).find((s) => s.key === key);
+    const rank = (table, key, side, team) => series(tables[table], find(table.split('_')[0], key), side).byId.get(team).rank;
     const best = (table, key, pick) => tables[table].reduce((a, b) => (pick(b[key], a[key]) ? b : a)).team_id;
     // offense: most EPA per pass is first; defense: least allowed is first
     expect(rank('passing_offense', 'epa', {}, best('passing_offense', 'epa', (x, y) => x > y))).toBe(1);

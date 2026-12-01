@@ -22,6 +22,9 @@ export const colTeam = {
   render: (r) => <TeamLink id={r.team_id}>{r.team}</TeamLink>,
 };
 
+/** The team column for a table with a pinned summary row (SortTable topRow), which has a label but no team page. */
+export const colTeamOrLabel = { ...colTeam, render: (r) => (r.team_id == null ? r.team : <TeamLink id={r.team_id}>{r.team}</TeamLink>) };
+
 /** Player name linking to the player page, pinned like the team column; rows flagged is_qb get a small "QB". */
 export const colPlayer = {
   key: 'player',

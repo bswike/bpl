@@ -129,6 +129,11 @@ export function SeasonStrip({ seasons, season, hrefFor, extra = null }) {
   );
 }
 
+/** A number with its sample size in the tooltip, greyed when the sample is under `thin`. */
+export function Counted({ n, what = 'plays', thin = 10, children }) {
+  return <span className={n < thin ? 'muted' : undefined} title={n < thin ? `${n} ${what}: small sample` : `${n} ${what}`}>{children}</span>;
+}
+
 /** Conference name with the conference record in small grey text (none for independents). */
 export function ConfCell({ conf, w, l }) {
   return (

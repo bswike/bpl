@@ -16,6 +16,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from downs import box_check as downs_box_check  # noqa: E402
+from downs import build_downs, downs_tables  # noqa: E402
 from game_control import build_game_control  # noqa: E402
 from passing import BUCKET_LABELS, MIN_ATT_PER_TEAM_GAME, box_check, build_passing, passing_tables  # noqa: E402
 from ratings import ratings  # noqa: E402
@@ -283,9 +285,30 @@ def main():
         warn(f"the Shotgun tag no longer follows the offense (home vs away {tend_gun['home_vs_away_correlation']}, "
              f"host vs visitors {tend_gun['host_vs_visitors_correlation']}); do not trust the shotgun columns")
     # a run here is the Rushing page's run (the caches come from the same file); the few snaps with no yards to go aside
-    runs_in_rushing = int(pd.read_csv(rush_cache, usecols=["att"]).att.sum())
+    rushing_in_file = pd.read_csv(rush_cache, usecols=["att", "succ"]).sum()
+    runs_in_rushing = int(rushing_in_file.att)
     if abs(tend_notes["runs_that_stood"] - runs_in_rushing) > 0.001 * runs_in_rushing:
         warn(f"tendencies counts {tend_notes['runs_that_stood']} runs where the rushing tables count {runs_in_rushing}; the two no longer define a run the same way")
+
+    # ---------------------------------------------------------------- success by down and distance, runs and pass plays (same pattern)
+    downs_cache = DERIVED / "downs_by_game.csv"
+    if pbp_path.exists():
+        down_sums, down_notes = build_downs(pbp_path)
+        down_sums.to_csv(downs_cache, index=False)
+        (DERIVED / "downs_notes.json").write_text(json.dumps(down_notes, indent=2))
+    down_sums = pd.read_csv(downs_cache)
+    down_notes = json.loads((DERIVED / "downs_notes.json").read_text())
+    missing = set(done.id.astype(int)) - set(down_sums.game_id.astype(int))
+    assert not missing, f"{len(missing)} completed games have no down-and-distance numbers; run pipeline/fetch_raw.sh and rebuild"
+    down_sums = down_sums[down_sums.game_id.isin(set(done.id.astype(int)))]
+    downs_offense, downs_defense, downs_fbs = downs_tables(down_sums, set(fbs), name)
+    downs_box = downs_box_check(down_sums, RAW / "box" / f"team_box_{SEASON}.parquet", set(fbs))
+    if downs_box and downs_box["conversions_within_one"] < 0.98:
+        warn(f"only {downs_box['conversions_within_one']:.1%} of team-games match the box score's third-down conversions within one; check the play-by-play feed")
+    # its runs, and which of them succeeded, are the Rushing page's
+    if abs(down_notes["runs"] - runs_in_rushing) > 0.001 * runs_in_rushing or abs(down_notes["run_successes"] - rushing_in_file.succ) > 0.001 * rushing_in_file.succ:
+        warn(f"down-and-distance counts {down_notes['runs']} runs and {down_notes['run_successes']} successes where the rushing tables count "
+             f"{runs_in_rushing} and {int(rushing_in_file.succ)}; the two no longer agree on a run or on success")
 
     # ---------------------------------------------------------------- records and the game log
     def blank():
@@ -457,7 +480,8 @@ def main():
               "ap_polls": ap_polls, "ap_receiving_votes": ap_receiving, "cfp_rankings": cfp_rankings, "upcoming": upcoming,
               "passing_offense": pass_offense, "passing_defense": pass_defense, "passing_players": pass_players,
               "rushing_offense": rush_offense, "rushing_defense": rush_defense, "rushing_players": rush_players,
-              "tendencies_neutral": tend_neutral, "tendencies_all": tend_all}
+              "tendencies_neutral": tend_neutral, "tendencies_all": tend_all,
+              "downs_offense": downs_offense, "downs_defense": downs_defense}
     nullable_ints = {"conf_w", "conf_l", "ap_rank", "ap_points", "ap_best_rank", "cfp_rank", "top50_rank", "biggest_deficit_overcome", "biggest_lead_lost",
                      "opp_talent_rank", "opp_cur_rank", "opp_id", "ap_rank_in", "cfp_rank_in", "points", "first_place_votes"}
     OUT_CSV.mkdir(parents=True, exist_ok=True)
@@ -510,6 +534,11 @@ def main():
                                "a designed run, so it counts as a run. Plays wiped out by a penalty count when the text still "
                                "describes them. The play counts above cover every game in the file; 'fbs' is FBS offenses only, "
                                "one row for neutral situations and one for all snaps, with the same columns as the tables."},
+        "downs": {**down_notes, "fbs": downs_fbs, "box_score_check": downs_box,
+                  "note": "Success by down and distance for runs and for pass plays (attempts and sacks; spikes left out), on plays "
+                          "that stood. Success is 50% of the yards to go on first down, 70% on second, all of them on third or "
+                          "fourth, or a touchdown; on third and fourth down that is a conversion. The play counts above cover every "
+                          "game in the file; 'fbs' has one row for FBS offenses and one for FBS defenses, with the tables' columns."},
         "sources": {
             "games_and_polls": "ESPN data via https://github.com/sportsdataverse/cfbfastR-cfb-raw and https://github.com/sportsdataverse/cfbfastR-cfb-data",
             "play_by_play": "ESPN play-by-play via https://github.com/sportsdataverse/cfbfastR-cfb-data",

@@ -1,7 +1,7 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCfb } from './data';
-import { PROFILE, PROFILE_TABLES, markColor, series } from './profileStats';
+import { PROFILE, PROFILE_TABLES, markColor, series, tableFor } from './profileStats';
 import { Status } from './ui';
 
 // Stat profile on a team page: one strip per stat with every FBS team as a tick, the median team as a dark line and
@@ -50,21 +50,25 @@ const Strip = memo(function Strip({ points, median, mine, color, label }) {
 });
 
 function Group({ g, teamId, team, color }) {
-  const rows = (stats, lowEnd, highEnd) => stats.length > 0 && (
-    <>
+  // a block is all quality stats (worse to better) or all style stats (less to more)
+  const block = (b, i) => {
+    const quality = b.stats.every((s) => s.good);
+    return (
+    <Fragment key={i}>
+      {b.title && <span className="sub">{b.title}</span>}
       <span />
       {g.sides.map((side) => (
         <Fragment key={side.id}>
           <span />
           <span />
-          <span className="ends"><span>{lowEnd}</span><span>{highEnd}</span></span>
+          <span className="ends"><span>{quality ? 'worse' : 'less'}</span><span>{quality ? 'better' : 'more'}</span></span>
         </Fragment>
       ))}
-      {stats.map((s) => (
-        <Fragment key={s.key}>
+      {b.stats.map((s) => (
+        <Fragment key={s.id}>
           <span className="lab" title={s.title}>{s.label}</span>
           {g.sides.map((side) => {
-            const ser = side.series.get(s.key);
+            const ser = side.series.get(s.id);
             const mine = ser.byId.get(teamId);
             const count = mine?.n == null ? '' : ` (${mine.n} plays${mine.thin ? ': small sample' : ''})`;
             return (
@@ -83,8 +87,9 @@ function Group({ g, teamId, team, color }) {
           })}
         </Fragment>
       ))}
-    </>
-  );
+    </Fragment>
+    );
+  };
   return (
     <div className={g.sides.length > 1 ? 'prof-g two' : 'prof-g one'}>
       <h4>
@@ -99,8 +104,7 @@ function Group({ g, teamId, team, color }) {
             {g.sides.map((side) => <span key={side.id} className="side">{side.label}</span>)}
           </>
         )}
-        {rows(g.stats.filter((s) => s.good), 'worse', 'better')}
-        {rows(g.stats.filter((s) => !s.good), 'less', 'more')}
+        {g.blocks.map(block)}
       </div>
     </div>
   );
@@ -115,7 +119,10 @@ export default function Profile({ team, teams }) {
     const tables = { ...data, teams };
     return PROFILE.map((g) => ({
       ...g,
-      sides: g.sides.map((side) => ({ ...side, series: new Map(g.stats.map((s) => [s.key, series(tables[side.table], s, side)])) })),
+      sides: g.sides.map((side) => ({
+        ...side,
+        series: new Map(g.blocks.flatMap((b) => b.stats).map((s) => [s.id, series(tables[tableFor(side, s)], s, side)])),
+      })),
     }));
   }, [data, teams]);
 
@@ -129,10 +136,10 @@ export default function Profile({ team, teams }) {
             <span className="key"><span className="mid" /> the median</span>. Grey number = rank. On defense, better means opponents
             did less. Hover or tap a strip to see who is where.
           </p>
-          {/* the two short groups side by side, then the two offense/defense groups */}
-          {[groups.filter((g) => g.sides.length === 1), groups.filter((g) => g.sides.length > 1)].map((row, i) => (
-            <div className="prof" key={i}>
-              {row.map((g) => <Group key={g.id} g={g} teamId={team.team_id} team={team.team} color={color} />)}
+          {/* overall first, then passing beside rushing, then how they call plays */}
+          {[...new Set(groups.map((g) => g.row))].sort().map((row) => (
+            <div className="prof" key={row}>
+              {groups.filter((g) => g.row === row).map((g) => <Group key={g.id} g={g} teamId={team.team_id} team={team.team} color={color} />)}
             </div>
           ))}
         </>

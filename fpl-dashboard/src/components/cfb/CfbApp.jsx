@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import About from './About';
+import Downs from './Downs';
 import Game from './Game';
 import Passing from './Passing';
 import Player from './Player';
@@ -18,6 +19,7 @@ const NAV = [
   ['/cfb/passing', 'Passing'],
   ['/cfb/rushing', 'Rushing'],
   ['/cfb/tendencies', 'Tendencies'],
+  ['/cfb/downs', 'Down & Distance'],
   ['/cfb/resume', 'Resume Builder'],
   // ['/cfb/about', 'About'], hidden from the nav for now; the page still works at /cfb/about
 ];
@@ -51,6 +53,7 @@ export default function CfbApp() {
           <Route path="passing" element={<Passing />} />
           <Route path="rushing" element={<Rushing />} />
           <Route path="tendencies" element={<Tendencies />} />
+          <Route path="downs" element={<Downs />} />
           <Route path="resume" element={<Resume />} />
           <Route path="team/:id" element={<Team />} />
           <Route path="game/:gameId" element={<Game />} />

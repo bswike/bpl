@@ -108,6 +108,37 @@ _TENDENCY_COLUMNS = {
     "nogun_pass_pct": "Share of the plays without the Shotgun tag that were passes (0-1). Empty for a team with none.",
 }
 
+def _downs_group(key, what):
+    out = {}
+    for kind, plays in (("run", "runs"), ("pass", "pass plays")):
+        out[f"{key}_{kind}_plays"] = f"The {plays} on {what}."
+        out[f"{key}_{kind}_succ_pct"] = f"Success rate of {plays} on {what} (0-1)."
+    return out
+
+
+_DOWNS_COLUMNS = {
+    "plays": "Runs and pass plays that stood. A pass play is a pass attempt or a sack; spikes, kneel-downs, snaps charged to the team and plays wiped out by a penalty are not counted.",
+    "succ_pct": "Success rate (0-1): the play gained 50% of the yards to go on first down, 70% on second, all of them on third or fourth, or scored a touchdown for the offense. A first down by penalty is not a success.",
+    "epa": "Expected points added per play (ESPN-derived EPA from cfbfastR).",
+    "run_plays": "Runs with a ball carrier (the Rushing tables' runs). A quarterback scramble is written like a designed run and counts here.",
+    "run_succ_pct": "Success rate of runs (0-1).",
+    "run_epa": "Expected points added per run.",
+    "pass_plays": "Pass plays: pass attempts and sacks.",
+    "pass_succ_pct": "Success rate of pass plays (0-1). A sack or an interception is a failure.",
+    "pass_epa": "Expected points added per pass play. Sacks are included, so this differs from the passing tables' EPA per attempt.",
+    **_downs_group("d1_10", "1st down with 10 to go"),
+    **_downs_group("d2_short", "2nd down with 1-3 to go"),
+    **_downs_group("d2_mid", "2nd down with 4-6 to go"),
+    **_downs_group("d2_long", "2nd down with 7 or more to go"),
+    **_downs_group("d3_short", "3rd down with 1-2 to go"),
+    **_downs_group("d3_mid", "3rd down with 3-6 to go"),
+    **_downs_group("d3_long", "3rd down with 7 or more to go"),
+    "d3_plays": "Third-down plays (runs and pass plays that stood).",
+    "d3_conv_pct": "Third-down conversion rate (0-1): the play gained the yards to go or scored.",
+    "d4_plays": "Fourth-down plays: the ones the offense went for.",
+    "d4_conv_pct": "Fourth-down conversion rate on those plays (0-1). Empty when there were none.",
+}
+
 SCHEMA = {
     "team_summary": {
         "_about": "One row per FBS team (138) with identity, rankings, every record split and game control. Start here.",
@@ -310,5 +341,17 @@ SCHEMA = {
         "team_id": "ESPN team id.",
         "team": "Short team name.",
         **_TENDENCY_COLUMNS,
+    },
+    "downs_offense": {
+        "_about": "Success by down and distance for each FBS offense, split into runs and pass plays (pipeline/downs.py). Every snap counts, whatever the score. Not adjusted for opponent.",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_DOWNS_COLUMNS,
+    },
+    "downs_defense": {
+        "_about": "The same columns as downs_offense for each FBS defense: every number is what opposing offenses did against this team (FCS opponents included), so lower is better.",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_DOWNS_COLUMNS,
     },
 }

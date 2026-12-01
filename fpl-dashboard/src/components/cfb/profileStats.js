@@ -2,11 +2,13 @@ import { fixed, pct, signed } from './data';
 
 // The stat profile on team pages (Profile.jsx): which numbers are charted, how they are worded and which end is better.
 //
+// A group is drawn as blocks of stats, each block all quality or all style:
 // good: 'high' | 'low' is the better end for an OFFENSE; a side marked flip (a defense table, whose numbers are what
 // opponents did) turns it around. good: null is a matter of style, with no better end.
 // n: the column holding the sample size, where a small one should be greyed.
+// from: the stat lives in another pair of tables (`${from}_offense` / `${from}_defense`) than the group's own.
 
-const stat = (key, label, fmt, good, title, n) => ({ key, label, fmt, good, title, n });
+const stat = (key, label, fmt, good, title, n, from) => ({ key, label, fmt, good, title, n, from, id: from ? `${from}.${key}` : key });
 const epa = (x) => signed(x, 2);
 const points = (x) => signed(x * 100);
 const two = (x) => fixed(x, 2);
@@ -16,21 +18,44 @@ const OFF_DEF = (table) => [
   { id: 'def', label: 'Defense', table: `${table}_defense`, flip: true },
 ];
 
+const SUCCESS = 'the play gained 50% of the yards to go on 1st down, 70% on 2nd, all of them on 3rd or 4th, or scored';
+const DOWNS = [
+  ['d1_10', '1st & 10', '1st down with 10 to go'],
+  ['d2_short', '2nd & 1-3', '2nd down with 1-3 to go'],
+  ['d2_mid', '2nd & 4-6', '2nd down with 4-6 to go'],
+  ['d2_long', '2nd & 7+', '2nd down with 7 or more to go'],
+  ['d3_short', '3rd & 1-2', '3rd down with 1-2 to go'],
+  ['d3_mid', '3rd & 3-6', '3rd down with 3-6 to go'],
+  ['d3_long', '3rd & 7+', '3rd down with 7 or more to go'],
+];
+/** Success rate in each down-and-distance spot for one kind of play ('run' or 'pass'), from the downs tables. */
+const byDown = (kind, plays) => DOWNS.map(([k, label, what]) => stat(`${k}_${kind}_succ_pct`, label, pct, 'high', `Success rate of ${plays} on ${what}`, `${k}_${kind}_plays`, 'downs'));
+
 export const PROFILE = [
   {
-    id: 'control', title: 'Game control', link: '/cfb/control',
+    id: 'control', title: 'Game control', link: '/cfb/control', row: 1,
     sides: [{ id: 'team', table: 'teams' }],
-    stats: [
+    blocks: [{ stats: [
       stat('lead_pct', 'Lead%', pct, 'high', 'Share of regulation time leading'),
       stat('trail_pct', 'Trail%', pct, 'low', 'Share of regulation time trailing'),
       stat('avg_lead', 'Avg lead', signed, 'high', 'Scoring margin averaged over every second of regulation, per game'),
       stat('ng_margin_pg', 'NG margin', signed, 'high', 'Margin per game with garbage time removed'),
-    ],
+    ] }],
   },
   {
-    id: 'tendencies', title: 'Run/pass tendencies', sub: 'neutral situations', link: '/cfb/tendencies',
+    id: 'downs', title: 'All plays', link: '/cfb/downs', row: 1,
+    sides: OFF_DEF('downs'),
+    blocks: [{ stats: [
+      stat('succ_pct', 'Success%', pct, 'high', `Success rate on runs and pass plays: ${SUCCESS}`),
+      stat('epa', 'EPA/play', epa, 'high', 'Expected points added per play, sacks included'),
+      stat('d3_conv_pct', '3rd-down conv%', pct, 'high', 'Third-down conversion rate: the play gained the yards to go or scored', 'd3_plays'),
+      stat('d4_conv_pct', '4th-down conv%', pct, 'high', 'Fourth-down conversion rate on the ones the offense went for', 'd4_plays'),
+    ] }],
+  },
+  {
+    id: 'tendencies', title: 'Run/pass tendencies', sub: 'neutral situations', link: '/cfb/tendencies', row: 3,
     sides: [{ id: 'off', table: 'tendencies_neutral' }],
-    stats: [
+    blocks: [{ stats: [
       stat('pass_oe', 'Pass+/-', points, null, 'Pass rate above or below what FBS offenses do on the same downs and distances, in points'),
       stat('d1_10_pass_pct', '1st & 10 pass%', pct, null, 'Pass rate on 1st down with 10 to go', 'd1_10_plays'),
       stat('d2_short_pass_pct', '2nd & 1-3 pass%', pct, null, 'Pass rate on 2nd down with 1-3 to go', 'd2_short_plays'),
@@ -41,12 +66,12 @@ export const PROFILE = [
       stat('d3_long_pass_pct', '3rd & 7+ pass%', pct, null, 'Pass rate on 3rd down with 7 or more to go. Scrambles count as runs.', 'd3_long_plays'),
       stat('d4_go_pct', '4th-down go%', pct, null, 'Share of 4th downs they went for instead of punting or kicking a field goal', 'd4_n'),
       stat('gun_share', 'Shotgun share', pct, null, 'Share of plays the stat crew tagged Shotgun'),
-    ],
+    ] }],
   },
   {
-    id: 'passing', title: 'Passing', link: '/cfb/passing',
+    id: 'passing', title: 'Passing', link: '/cfb/passing', row: 2,
     sides: OFF_DEF('passing'),
-    stats: [
+    blocks: [{ stats: [
       stat('epa', 'EPA/att', epa, 'high', 'Expected points added per pass attempt (sacks and scrambles not included)'),
       stat('cmp_pct', 'Cmp%', pct, 'high', 'Completion rate'),
       stat('ypa', 'Yds/att', fixed, 'high', 'Passing yards per attempt'),
@@ -56,16 +81,20 @@ export const PROFILE = [
       stat('short_epa', '1-9 yds EPA', epa, 'high', 'EPA per attempt on throws 1-9 yards past the line', 'short_att'),
       stat('mid_epa', '10-19 yds EPA', epa, 'high', 'EPA per attempt on throws 10-19 yards past the line', 'mid_att'),
       stat('deep_epa', '20+ yds EPA', epa, 'high', 'EPA per attempt on throws 20 or more yards past the line', 'deep_att'),
+    ] }, { title: 'Success% on pass plays, sacks included', stats: [
+      stat('pass_succ_pct', 'All downs', pct, 'high', `Success rate of pass plays (attempts and sacks): ${SUCCESS}`, 'pass_plays', 'downs'),
+      ...byDown('pass', 'pass plays'),
+    ] }, { stats: [
       stat('adot', 'aDOT', fixed, null, 'Average depth of target: air yards per attempt'),
       stat('air_share', 'Air%', pct, null, 'Share of passing yards gained in the air, before the catch'),
       stat('behind_share', 'Behind line share', pct, null, 'Share of throws at or behind the line of scrimmage'),
       stat('deep_share', '20+ yds share', pct, null, 'Share of throws 20 or more yards past the line'),
-    ],
+    ] }],
   },
   {
-    id: 'rushing', title: 'Rushing', link: '/cfb/rushing',
+    id: 'rushing', title: 'Rushing', link: '/cfb/rushing', row: 2,
     sides: OFF_DEF('rushing'),
-    stats: [
+    blocks: [{ stats: [
       stat('epa', 'EPA/carry', epa, 'high', 'Expected points added per run'),
       stat('ypc', 'Yds/carry', fixed, 'high', 'Yards per carry (sacks and kneel-downs are not runs)'),
       stat('succ_pct', 'Success%', pct, 'high', 'Runs that gained 50% of the yards to go on 1st down, 70% on 2nd, all of them on 3rd or 4th, or scored'),
@@ -77,13 +106,18 @@ export const PROFILE = [
       stat('short_conv_pct', 'Short-yardage conv%', pct, 'high', 'Share converted on 3rd or 4th down with 2 or fewer to go, or goal to go from the 2 or closer', 'short_att'),
       stat('back_epa', 'Non-QB EPA/carry', epa, 'high', 'EPA per run by everyone except quarterbacks', 'back_att'),
       stat('qb_epa', 'QB EPA/carry', epa, 'high', 'EPA per quarterback run (scrambles and designed runs together)', 'qb_att'),
+    ] }, { title: 'Success% on runs', stats: byDown('run', 'runs') }, { stats: [
       stat('qb_share', 'QB run share', pct, null, 'Share of runs carried by quarterbacks'),
-    ],
+    ] }],
   },
 ];
 
+/** The table a stat is read from on one side of a group. */
+export const tableFor = (side, s) => (s.from ? `${s.from}_${side.id === 'def' ? 'defense' : 'offense'}` : side.table);
+
 /** The tables the profile needs beyond teams.json, which a team page has already loaded. */
-export const PROFILE_TABLES = [...new Set(PROFILE.flatMap((g) => g.sides.map((s) => s.table)))].filter((t) => t !== 'teams');
+export const PROFILE_TABLES = [...new Set(PROFILE.flatMap((g) => g.sides.flatMap((side) => g.blocks.flatMap((b) => b.stats.map((s) => tableFor(side, s))))))]
+  .filter((t) => t !== 'teams');
 
 /** Which end of a stat is better on this side: 'high' or 'low'. A style stat has none and reads low to high. */
 export const betterEnd = (s, side) => (s.good == null ? 'high' : side.flip ? (s.good === 'high' ? 'low' : 'high') : s.good);

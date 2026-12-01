@@ -93,6 +93,16 @@ export default function About() {
           the share of fourth downs the offense went for instead of kicking. Shotgun is the stat crew’s tag on each play.
           Nothing is adjusted for opponent.
         </dd>
+        <dt>Down &amp; distance</dt>
+        <dd>
+          How often a play succeeds in each down-and-distance spot, for runs and for pass plays. A play succeeds when it
+          gains 50% of the yards to go on first down, 70% on second, all of them on third or fourth, or scores; on third and
+          fourth down that is a conversion. A pass play is a pass attempt or a sack, so sacks count against the offense here,
+          which they do not in the Passing page’s per-attempt numbers; a scramble counts as a run. Plays wiped out by a
+          penalty are not counted, and a first down handed over by a penalty is not a success. Fourth downs are only the
+          ones the offense went for. The defense table shows what opposing offenses did, so lower is better. Every snap
+          counts, whatever the score, and nothing is adjusted for opponent.
+        </dd>
         <dt>Stat profile (team pages)</dt>
         <dd>
           One strip per stat. Every tick is an FBS team placed by its value, the dark line is the median team and the dot is
@@ -100,7 +110,7 @@ export default function About() {
           to better, so on defense, where the numbers are what opponents did, the low values sit on the right. Stats with no
           better end, such as how deep a team throws or how often it passes, run from less to more. The rank counts 1 as
           best, or as most for those style stats; ties share a rank. The numbers are the same ones as on the Game Control,
-          Passing, Rushing and Tendencies pages.
+          Down &amp; Distance, Passing, Rushing and Tendencies pages.
         </dd>
       </dl>
 

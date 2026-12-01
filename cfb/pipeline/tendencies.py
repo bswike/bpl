@@ -58,14 +58,19 @@ _FIRST_ACTION = r"#\d+ ?\S[^#]{0,30}? (rush|pass|sacked|punt) "
 _NAMES_RUNNER = r"#\d+ ?\S[^#]{0,30}? rush"
 
 
-def build_tendencies(pbp_path):
-    """Return (per-game counts, notes).
+def dist_bin(dist):
+    """Yards to go as a distance bin: 1-10 as they are, then 11-15 and 16 or more."""
+    return np.where(dist <= 10, dist, np.where(dist <= 15, DIST_LONG, DIST_VERY_LONG)).astype(int)
 
-    One row per game, offense, defense, situation (neutral or not), down, distance bin and shotgun tag, with the
-    called plays, the passes among them, and the punts and field goal tries. Everything the tables need adds up
-    from these rows, so they are cached in data/derived and the build runs without the play-by-play file.
+
+def read_plays(pbp_path, extra_columns=()):
+    """Every snap on downs 1-4, with what it was. Shared with pipeline/downs.py so both count the same plays.
+
+    Returns (plays, flags, repeated plays dropped). `flags` has one row per play: wiped (by a penalty), is_pass,
+    is_run, is_punt, is_fg (each already clear of spikes, kneel-downs and team snaps), kneel, team_run, spiked,
+    no_play_text (a wiped snap whose text describes no play), crew_wording and shotgun.
     """
-    d = pd.read_parquet(pbp_path, columns=PBP_COLUMNS).sort_values(["game_id", "game_play_number"])
+    d = pd.read_parquet(pbp_path, columns=[*PBP_COLUMNS, *extra_columns]).sort_values(["game_id", "game_play_number"])
     same_play = ["game_id", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone", "pos_team_id", "type.text"]
     repeated = d.duplicated(same_play, keep="last")
     d = d[~repeated & d["start.down"].between(1, 4) & (d["start.distance"] > 0)]
@@ -89,31 +94,46 @@ def build_tendencies(pbp_path):
 
     is_punt = (~wiped & kind_of.str.contains("Punt", regex=False)) | (wiped & (said == "punt"))
     is_fg = ~is_punt & ((~wiped & kind_of.str.contains("Field Goal", regex=False)) | (wiped & said.isna() & play_text.str.contains("field goal attempt", regex=False)))
-    is_pass = ~is_punt & ~is_fg & (stood_pass | wiped_pass) & ~spike
-    is_run = ~is_punt & ~is_fg & ((stood_run & ~kneel & ~team_run) | wiped_run)
+    flags = pd.DataFrame({
+        "wiped": wiped, "is_punt": is_punt, "is_fg": is_fg,
+        "is_pass": ~is_punt & ~is_fg & (stood_pass | wiped_pass) & ~spike,
+        "is_run": ~is_punt & ~is_fg & ((stood_run & ~kneel & ~team_run) | wiped_run),
+        "kneel": kneel, "team_run": team_run, "spiked": (stood_pass | wiped_pass) & spike, "no_play_text": wiped & said.isna(),
+        "crew_wording": play_text.str.contains("#", regex=False), "shotgun": play_text.str.contains("Shotgun", regex=False),
+    }, index=d.index)
+    return d, flags, int(repeated.sum())
+
+
+def build_tendencies(pbp_path):
+    """Return (per-game counts, notes).
+
+    One row per game, offense, defense, situation (neutral or not), down, distance bin and shotgun tag, with the
+    called plays, the passes among them, and the punts and field goal tries. Everything the tables need adds up
+    from these rows, so they are cached in data/derived and the build runs without the play-by-play file.
+    """
+    d, f, repeated = read_plays(pbp_path)
+    is_pass, is_run, wiped = f.is_pass, f.is_run, f.wiped
     called = is_pass | is_run
     fourth = d["start.down"] == 4
-    keep = called | (fourth & (is_punt | is_fg))
+    keep = called | (fourth & (f.is_punt | f.is_fg))
 
     quarter, margin, left_in_half = d["period.number"], d["start.pos_score_diff"].abs(), d["start.TimeSecsRem"]
     neutral = (quarter <= 3) & (margin <= NEUTRAL_MAX_MARGIN) & ~((quarter == 2) & (left_in_half <= NEUTRAL_HALF_END_SECONDS))
-    dist = d["start.distance"]
-    crew_wording = play_text.str.contains("#", regex=False)
-    gun = np.where(called & crew_wording, play_text.str.contains("Shotgun", regex=False).astype(int), -1)   # -1: no reading
+    gun = np.where(called & f.crew_wording, f.shotgun.astype(int), -1)   # -1: no reading
 
     out = pd.DataFrame({
         "game_id": d.game_id.astype(int), "off_id": d.pos_team_id.astype(int), "def_id": d.def_pos_team_id.astype(int),
         "home": (d.pos_team_id == d.homeTeamId).astype(int), "neutral": neutral.astype(int), "down": d["start.down"].astype(int),
-        "dist": np.where(dist <= 10, dist, np.where(dist <= 15, DIST_LONG, DIST_VERY_LONG)).astype(int), "gun": gun,
-        "plays": called.astype(int), "passes": is_pass.astype(int), "punts": (fourth & is_punt).astype(int), "fgs": (fourth & is_fg).astype(int),
+        "dist": dist_bin(d["start.distance"]), "gun": gun,
+        "plays": called.astype(int), "passes": is_pass.astype(int), "punts": (fourth & f.is_punt).astype(int), "fgs": (fourth & f.is_fg).astype(int),
     })[keep]
     notes = {
         "games": int(out.game_id.nunique()), "plays": int(called.sum()), "passes": int(is_pass.sum()), "runs": int(is_run.sum()),
-        "runs_that_stood": int((stood_run & ~kneel & ~team_run & is_run).sum()),
-        "wiped_by_penalty_counted": int((called & wiped).sum()), "wiped_by_penalty_no_play_to_count": int((wiped & ~keep & said.isna()).sum()),
-        "spikes_left_out": int(((stood_pass | wiped_pass) & spike).sum()), "kneel_downs_left_out": int(kneel.sum()), "team_rushes_left_out": int(team_run.sum()),
-        "repeated_plays_dropped": int(repeated.sum()), "plays_in_neutral_situations": int((called & neutral).sum()),
-        "plays_without_shotgun_reading": int((called & ~crew_wording).sum()),
+        "runs_that_stood": int((is_run & ~wiped).sum()),
+        "wiped_by_penalty_counted": int((called & wiped).sum()), "wiped_by_penalty_no_play_to_count": int((wiped & ~keep & f.no_play_text).sum()),
+        "spikes_left_out": int(f.spiked.sum()), "kneel_downs_left_out": int(f.kneel.sum()), "team_rushes_left_out": int(f.team_run.sum()),
+        "repeated_plays_dropped": repeated, "plays_in_neutral_situations": int((called & neutral).sum()),
+        "plays_without_shotgun_reading": int((called & ~f.crew_wording).sum()),
         "fourth_downs": int((fourth & keep).sum()),
     }
     sums = out.groupby(["game_id", "off_id", "def_id", "home", "neutral", "down", "dist", "gun"], as_index=False)[COUNTS].sum()

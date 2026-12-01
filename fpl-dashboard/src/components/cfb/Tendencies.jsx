@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SortTable from './SortTable';
 import { filterTeams, lean, pct, signed, useCfb } from './data';
-import { colConf, colT50, colTeam } from './columns';
-import { ConfFilter, Status, TeamLink, ViewLinks } from './ui';
+import { colConf, colT50, colTeamOrLabel } from './columns';
+import { ConfFilter, Counted, Status, ViewLinks } from './ui';
 
 // Run/pass mix by down and distance (cfb/pipeline/tendencies.py). The play-by-play does not mark scrambles, so a
 // called pass that ended in a scramble is a run here: the split is what happened, not what was called.
@@ -15,10 +15,6 @@ const VIEWS = [
 const THIN = 10; // a cell with fewer plays than this is greyed and never shaded (the count is in the cell's tooltip)
 
 const basisOf = (r) => r.top50_basis;
-// the pinned FBS-average row has no team page to link to
-const teamCol = { ...colTeam, render: (r) => (r.team_id == null ? r.team : <TeamLink id={r.team_id}>{r.team}</TeamLink>) };
-
-const counted = (n, text, what) => <span className={n < THIN ? 'muted' : undefined} title={n < THIN ? `${n} ${what}: small sample` : `${n} ${what}`}>{text}</span>;
 
 function statCols(avg) {
   // a pass-rate column: shaded where it leans clearly away from the FBS average in the pinned row (see lean in data.js)
@@ -26,7 +22,7 @@ function statCols(avg) {
     key, label, group, desc: true,
     title: `Share of plays that were passes ${what}`,
     value: (r) => r[field],
-    render: (r) => counted(r[n], pct(r[field]), 'plays'),
+    render: (r) => <Counted n={r[n]} thin={THIN}>{pct(r[field])}</Counted>,
     cellClass: (r) => { const side = lean(r[field], r[n], avg[field], THIN); return side && `lean-${side}`; },
   });
   const all = 'All plays';
@@ -48,12 +44,12 @@ function statCols(avg) {
     {
       key: 'go', label: 'Go%', group: '4th down', desc: true, rank: true,
       title: 'Share of 4th downs they went for instead of punting or kicking a field goal',
-      value: (r) => r.d4_go_pct, render: (r) => counted(r.d4_n, pct(r.d4_go_pct), '4th downs'),
+      value: (r) => r.d4_go_pct, render: (r) => <Counted n={r.d4_n} what="4th downs" thin={THIN}>{pct(r.d4_go_pct)}</Counted>,
     },
     {
       key: 'gos', label: 'Go%', group: '4th & 1-2', desc: true,
       title: 'Share of 4th downs with 1-2 to go they went for',
-      value: (r) => r.d4_short_go_pct, render: (r) => counted(r.d4_short_n, pct(r.d4_short_go_pct), '4th downs'),
+      value: (r) => r.d4_short_go_pct, render: (r) => <Counted n={r.d4_short_n} what="4th downs" thin={THIN}>{pct(r.d4_short_go_pct)}</Counted>,
     },
     pass('d4s', 'Pass%', '4th & 1-2', 'd4_short_pass_pct', 'd4_short_plays', 'when they went for it on 4th down with 1-2 to go'),
     {
@@ -73,7 +69,7 @@ export default function Tendencies() {
   const { data, error } = useCfb('teams', 'meta', table);
 
   const avg = data?.meta.tendencies.fbs[view];
-  const columns = useMemo(() => (avg ? [colT50(basisOf), teamCol, colConf(), ...statCols(avg)] : []), [avg]);
+  const columns = useMemo(() => (avg ? [colT50(basisOf), colTeamOrLabel, colConf(), ...statCols(avg)] : []), [avg]);
   // each row carries its team's identity (rank, conference) so the shared columns and filters work
   const all = useMemo(() => {
     if (!data) return [];

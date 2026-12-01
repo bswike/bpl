@@ -247,6 +247,44 @@ page). Figures below are for FBS offenses in the 891 games through 2026-11-28 un
 - **Weak spots:** nothing is adjusted for opponent or field position. Neutral situations keep a little over half
   the plays. Past seasons are not built.
 
+## Success by down and distance
+
+Built by `pipeline/downs.py` from the play-by-play (`downs_offense`, `downs_defense`; the /cfb/downs page and the
+success rows in the team stat profile). It answers how good an offense is, and how good a defense is, running and
+passing in each down-and-distance spot.
+
+- **Plays:** the ones the tendencies tables count (`read_plays` in `tendencies.py`, shared so the two cannot drift),
+  minus the plays wiped out by a penalty, which have no result: 116,414 in the file, 59,408 runs and 57,006 pass
+  plays. A pass play is a pass attempt or a sack (3,472 sacks), so these numbers are per pass play, not per attempt
+  as in the passing tables. A quarterback scramble is written like a designed run and is a run here too.
+- **Success:** the play gained 50% of the yards to go on first down, 70% on second, all of them on third or fourth,
+  or scored a touchdown for the offense. Yards are rushing yards on a run, receiving yards on a completion, the loss
+  on a sack and nothing on an incompletion or an interception. A first down handed over by a penalty is not a
+  success. FBS offenses succeed on 43.4% of plays (44.7% of runs, 42.0% of pass plays); FBS defenses allow 41.6%,
+  lower because they also face FCS offenses.
+- **By down and distance** (FBS offenses, run / pass play): 1st and 10, 41.8% / 48.2%; 2nd and 1-3, 67.9% / 55.4%;
+  2nd and 4-6, 50.2% / 51.8%; 2nd and 7 or more, 30.4% / 37.1%; 3rd and 1-2, 72.5% / 57.4%; 3rd and 3-6, 49.1% /
+  43.4%; 3rd and 7 or more, 22.5% / 25.8%.
+- **Conversions:** on third and fourth down success is a conversion. FBS offenses convert 40.6% of third downs and
+  54.2% of the fourth downs they go for. Against the box scores: third-down attempts 21,999 against 22,112 (the box
+  also counts kneel-downs and spikes) and conversions 8,940 against 8,903, within one in 98.4% and 99.8% of 1,655
+  team-games. The feed's own first-down flag is not used: it leaves out touchdowns and marks only 34.5% of third
+  downs converted.
+- **Every snap counts**, as in the passing and rushing tables: there is no neutral-situations version. EPA is
+  cfbfastR's, per play.
+- **Small samples:** splitting a spot by run and pass leaves a few thin cells, greyed on the site. A typical defense
+  has faced 6 pass plays on 3rd and 1-2 (121 of 138 teams are under 10) and 12 on 2nd and 1-3 (49 teams under 10);
+  every other cell has 18 or more for the typical team.
+- **No shading on the table.** A green/red pair light enough to keep small text readable is only 1.7 to 3.7 apart
+  under simulated colour blindness (the target is 8), so the page relies on ranks and the team profile strips.
+- **Checked:** a play-by-play recount in plain Python for eight offenses and eight defenses (Georgia, Air Force,
+  Hawai'i, Notre Dame, Texas, Auburn, Colorado State, New Mexico) matches all 41 columns. Runs and their successes
+  equal the rushing tables' (59,408 against 59,411 runs, 26,062 against 26,064 successes; the difference is the
+  three rows described under tendencies), and no team's run success rate differs from the Rushing page's by more
+  than 0.15 points. The build gives identical tables from `data/derived/downs_by_game.csv` without the play-by-play
+  file, and the refactor that shares `read_plays` left the tendencies cache byte-for-byte unchanged.
+- **Weak spots:** nothing is adjusted for opponent, field position or score. Past seasons are not built.
+
 ## Home, away and neutral
 
 - Site comes from the feed's neutral-site flag. Ten games are neutral: North Carolina-TCU, Auburn-Baylor,
