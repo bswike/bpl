@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { CONFS, fmtDate } from './data';
 
 export const TeamLink = ({ id, children }) => <Link to={`/cfb/team/${id}`}>{children}</Link>;
@@ -39,6 +39,32 @@ function useScrollRow(key) {
     return () => { r.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
   }, [key]);
   return [row, on, more ? 'links scroll-row more' : 'links scroll-row'];
+}
+
+/**
+ * The section's page links on one line that scrolls sideways when it doesn't fit (phones), with the current page
+ * scrolled into view. pages: [[path, label, exact?], ...].
+ */
+export function PageNav({ pages }) {
+  const { pathname } = useLocation();
+  const [row, on, cls] = useScrollRow(pathname);
+  return (
+    <nav className={cls} ref={row}>
+      {pages.map(([to, label, exact], i) => (
+        <Fragment key={to}>
+          {i > 0 && ' | '}
+          <NavLink
+            to={to}
+            end={exact}
+            ref={(exact ? pathname === to : pathname.startsWith(to)) ? on : undefined}
+            className={({ isActive }) => (isActive ? 'on' : undefined)}
+          >
+            {label}
+          </NavLink>
+        </Fragment>
+      ))}
+    </nav>
+  );
 }
 
 /** "All FBS | Power conf + ND | ACC | ..." as plain links that keep the current page. */

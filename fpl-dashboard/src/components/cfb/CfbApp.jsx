@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { useEffect } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import About from './About';
 import Game from './Game';
@@ -7,7 +7,9 @@ import Player from './Player';
 import Resume from './Resume';
 import Rushing from './Rushing';
 import Team from './Team';
+import Tendencies from './Tendencies';
 import { Control, Ratings } from './pages';
+import { PageNav } from './ui';
 import './cfb.css';
 
 const NAV = [
@@ -15,6 +17,7 @@ const NAV = [
   ['/cfb/control', 'Game Control'],
   ['/cfb/passing', 'Passing'],
   ['/cfb/rushing', 'Rushing'],
+  ['/cfb/tendencies', 'Tendencies'],
   ['/cfb/resume', 'Resume Builder'],
   // ['/cfb/about', 'About'], hidden from the nav for now; the page still works at /cfb/about
 ];
@@ -39,16 +42,7 @@ export default function CfbApp() {
         <h1>
           <NavLink to="/cfb" end>CFB 2026 Team Metrics</NavLink>
         </h1>
-        <nav className="links">
-          {NAV.map(([to, label, end], i) => (
-            <Fragment key={to}>
-              {i > 0 && ' | '}
-              <NavLink to={to} end={end} className={({ isActive }) => (isActive ? 'on' : undefined)}>
-                {label}
-              </NavLink>
-            </Fragment>
-          ))}
-        </nav>
+        <PageNav pages={NAV} />
       </header>
       <main>
         <Routes>
@@ -56,6 +50,7 @@ export default function CfbApp() {
           <Route path="control" element={<Control />} />
           <Route path="passing" element={<Passing />} />
           <Route path="rushing" element={<Rushing />} />
+          <Route path="tendencies" element={<Tendencies />} />
           <Route path="resume" element={<Resume />} />
           <Route path="team/:id" element={<Team />} />
           <Route path="game/:gameId" element={<Game />} />

@@ -81,6 +81,18 @@ export default function About() {
           runs together. The play-by-play does not say what kind of run it was, and its left/middle/right mark follows the
           home stat crew more than the offense, so neither is shown. Nothing is adjusted for opponent.
         </dd>
+        <dt>Run/pass tendencies</dt>
+        <dd>
+          A called play is a pass attempt or a sack, or a run with a ball carrier; spikes and kneel-downs are left out. The
+          play-by-play does not mark scrambles, so a called pass that ended in a scramble counts as a run: the split is what
+          happened, not what was called. A play wiped out by a penalty counts when the play text still describes it. Neutral
+          situations are quarters 1-3 with the score within 14 and outside the last two minutes of the half, where the score
+          and the clock barely change the mix. Pass+/- compares the pass rate with what FBS offenses as a whole do on the same
+          downs and distances. A cell is shaded when it sits at least 5 points from the FBS average and further than chance
+          alone would put it (twice the sampling error); cells with fewer than 10 plays are greyed and never shaded. Go% is
+          the share of fourth downs the offense went for instead of kicking. Shotgun is the stat crew’s tag on each play.
+          Nothing is adjusted for opponent.
+        </dd>
       </dl>
 
       <h3>Past seasons (team pages)</h3>

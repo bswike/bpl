@@ -1,0 +1,16 @@
+{
+  "games": 899,
+  "plays": 120866,
+  "passes": 60110,
+  "runs": 60756,
+  "runs_that_stood": 59408,
+  "wiped_by_penalty_counted": 4452,
+  "wiped_by_penalty_no_play_to_count": 3655,
+  "spikes_left_out": 117,
+  "kneel_downs_left_out": 1030,
+  "team_rushes_left_out": 176,
+  "repeated_plays_dropped": 147,
+  "plays_in_neutral_situations": 66321,
+  "plays_without_shotgun_reading": 817,
+  "fourth_downs": 13722
+}

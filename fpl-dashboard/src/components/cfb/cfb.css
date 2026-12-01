@@ -149,6 +149,17 @@
 /* conference record beside the conference name */
 .cfb .conf-rec { font-size: 0.8em; color: #777; }
 
+/* a row pinned under the header (the FBS average on the tendencies page) */
+.cfb-t thead tr.pin td { background: #eef1f5; font-weight: bold; border-bottom: 1px solid #b8c0ca; }
+
+/* tendencies: a pass rate that leans clearly away from the FBS average. One tint per side, laid over the row's own
+   colour so the stripes and the hover still show. Both keep small black text at APCA 75+ on white and grey rows, and
+   they stay apart for colour-blind readers (checked with the dataviz palette validator). */
+.cfb .cfb-t td.lean-pass, .cfb .sw.lean-pass { background-image: linear-gradient(rgba(237, 150, 10, 0.52), rgba(237, 150, 10, 0.52)); }
+.cfb .cfb-t td.lean-run, .cfb .sw.lean-run { background-image: linear-gradient(rgba(57, 135, 229, 0.36), rgba(57, 135, 229, 0.36)); }
+.cfb .sw { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.1em; border: 1px solid #b8c0ca; background-color: #fff; }
+.cfb .key { white-space: nowrap; }   /* a legend swatch stays on the line with its word */
+
 /* passing page: long player names would eat a phone screen, so the pinned name column is clipped there */
 @media (max-width: 600px) {
   .cfb-t a.pname { display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

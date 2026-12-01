@@ -22,6 +22,7 @@ from ratings import ratings  # noqa: E402
 from rushing import MIN_CARRIES_PER_TEAM_GAME, QB_MIN_PASS_ATT, build_rushing, rushing_tables  # noqa: E402
 from rushing import box_check as rushing_box_check  # noqa: E402
 from schema import SCHEMA  # noqa: E402
+from tendencies import GROUP_LABELS, NEUTRAL_LABEL, build_tendencies, shotgun_check, tendency_tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW, MANUAL, DERIVED = ROOT / "data" / "raw", ROOT / "data" / "manual", ROOT / "data" / "derived"
@@ -265,6 +266,27 @@ def main():
     if rush_box and rush_box["player_games_within_one_carry"] < 0.98:
         warn(f"only {rush_box['player_games_within_one_carry']:.1%} of running backs' games match the box score within a carry; check the play-by-play feed")
 
+    # ---------------------------------------------------------------- run/pass tendencies by down and distance (same pattern)
+    tend_cache = DERIVED / "tendencies_by_game.csv"
+    if pbp_path.exists():
+        tend_sums, tend_notes = build_tendencies(pbp_path)
+        tend_sums.to_csv(tend_cache, index=False)
+        (DERIVED / "tendencies_notes.json").write_text(json.dumps(tend_notes, indent=2))
+    tend_sums = pd.read_csv(tend_cache)
+    tend_notes = json.loads((DERIVED / "tendencies_notes.json").read_text())
+    missing = set(done.id.astype(int)) - set(tend_sums.game_id.astype(int))
+    assert not missing, f"{len(missing)} completed games have no run/pass counts; run pipeline/fetch_raw.sh and rebuild"
+    tend_sums = tend_sums[tend_sums.game_id.isin(set(done.id.astype(int)))]
+    tend_neutral, tend_all, tend_fbs = tendency_tables(tend_sums, set(fbs), name)
+    tend_gun = shotgun_check(tend_sums, set(fbs))
+    if tend_gun["home_vs_away_correlation"] < 0.8 or tend_gun["host_vs_visitors_correlation"] > 0.4:
+        warn(f"the Shotgun tag no longer follows the offense (home vs away {tend_gun['home_vs_away_correlation']}, "
+             f"host vs visitors {tend_gun['host_vs_visitors_correlation']}); do not trust the shotgun columns")
+    # a run here is the Rushing page's run (the caches come from the same file); the few snaps with no yards to go aside
+    runs_in_rushing = int(pd.read_csv(rush_cache, usecols=["att"]).att.sum())
+    if abs(tend_notes["runs_that_stood"] - runs_in_rushing) > 0.001 * runs_in_rushing:
+        warn(f"tendencies counts {tend_notes['runs_that_stood']} runs where the rushing tables count {runs_in_rushing}; the two no longer define a run the same way")
+
     # ---------------------------------------------------------------- records and the game log
     def blank():
         return dict(n=0, w=0, l=0, fw=0, fl=0, rw=0, rl=0, uw=0, ul=0, cw=0, cl=0, t={1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0]},
@@ -434,7 +456,8 @@ def main():
     tables = {"team_summary": summary, "top50": top50, "home_away_splits": splits, "games": games,
               "ap_polls": ap_polls, "ap_receiving_votes": ap_receiving, "cfp_rankings": cfp_rankings, "upcoming": upcoming,
               "passing_offense": pass_offense, "passing_defense": pass_defense, "passing_players": pass_players,
-              "rushing_offense": rush_offense, "rushing_defense": rush_defense, "rushing_players": rush_players}
+              "rushing_offense": rush_offense, "rushing_defense": rush_defense, "rushing_players": rush_players,
+              "tendencies_neutral": tend_neutral, "tendencies_all": tend_all}
     nullable_ints = {"conf_w", "conf_l", "ap_rank", "ap_points", "ap_best_rank", "cfp_rank", "top50_rank", "biggest_deficit_overcome", "biggest_lead_lost",
                      "opp_talent_rank", "opp_cur_rank", "opp_id", "ap_rank_in", "cfp_rank_in", "points", "first_place_votes"}
     OUT_CSV.mkdir(parents=True, exist_ok=True)
@@ -481,6 +504,12 @@ def main():
                     "note": "Runs with a ball carrier: sacks, kneel-downs and snaps charged to the team are left out. The feed does not "
                             "label the kind of run, and a quarterback scramble is written like a designed run. 'overall' covers every "
                             "run in these games, FCS opponents' included."},
+        "tendencies": {**tend_notes, "fbs": tend_fbs, "neutral_situations": NEUTRAL_LABEL, "group_labels": GROUP_LABELS,
+                       "shotgun_check": tend_gun,
+                       "note": "Called plays: pass attempts and sacks against runs with a ball carrier. A scramble is written like "
+                               "a designed run, so it counts as a run. Plays wiped out by a penalty count when the text still "
+                               "describes them. The play counts above cover every game in the file; 'fbs' is FBS offenses only, "
+                               "one row for neutral situations and one for all snaps, with the same columns as the tables."},
         "sources": {
             "games_and_polls": "ESPN data via https://github.com/sportsdataverse/cfbfastR-cfb-raw and https://github.com/sportsdataverse/cfbfastR-cfb-data",
             "play_by_play": "ESPN play-by-play via https://github.com/sportsdataverse/cfbfastR-cfb-data",

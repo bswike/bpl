@@ -181,6 +181,72 @@ Built by `pipeline/rushing.py` from the play-by-play (`rushing_offense`, `rushin
 - **Weak spots:** nothing is adjusted for opponent. About 0.2% of runs are typed "Penalty" by the feed although the
   play stood, and are missed.
 
+## Run/pass tendencies
+
+Built by `pipeline/tendencies.py` from the play-by-play (`tendencies_neutral`, `tendencies_all`; the /cfb/tendencies
+page). Figures below are for FBS offenses in the 891 games through 2026-11-28 unless they say "in the file".
+
+- **What counts as a play:** a snap on which the offense ran or dropped back to pass. A pass is a pass attempt
+  (interceptions included) or a sack; a run is the Rushing section's run. Left out (counts for the whole file): 117
+  spikes, 1,030 kneel-downs, 176 snaps charged to the team and 147 plays a stat correction entered twice. FBS
+  offenses ran 112,085 such plays and passed on 49.5% of them.
+- **Scrambles count as runs.** The feed writes a scramble exactly like a designed quarterback run, so a called pass
+  that ended in a scramble is a run here. The split is what happened, not what was called. Quarterbacks carry on
+  about 22% of runs overall but 57% of the runs on third and 7-10, where the recorded pass rate (79%) would be 91%
+  if every one of those runs had been a scramble.
+- **Plays wiped out by a penalty count** when the text still describes the play ("... rush left for 7 yards ...
+  PENALTY ... Holding ... NO PLAY"): 4,452 in the file. The offense made the call, and leaving them out would drop
+  every pass that drew an interference flag; counting them moves the FBS pass rate from 48.7% to 49.5%. The other
+  3,655 wiped snaps are pre-snap fouls with no play to count. Play counts here are therefore higher than the Passing
+  page's attempts plus sacks plus the Rushing page's runs.
+- **Neutral situations** are quarters 1-3 with the margin within 14 at the snap, outside the last two minutes of
+  the second quarter. The score and the clock move the mix far more than preference does: on first and 10 in the
+  fourth quarter, teams ahead by 1-8 pass 24% of the time and teams behind by 1-8 pass 55%, and in the last two
+  minutes of a half the rate is 62% against 42% otherwise. In the first three quarters within 14 it barely moves
+  with the score (40% to 43% across score bands in the first quarter, 36% to 43% in the third). 56% of plays are
+  neutral: a typical team has 455 of its 809, and UTEP, the fewest, 287. A win-probability band was tried and
+  dropped: 10-90% kept only 78 of Georgia's first-and-10s against a median of 162.
+- **Groups shown:** 1st and 10; 2nd and 1-3, 4-6 and 7 or more; 3rd and 1-2, 3-6 and 7 or more. FBS pass rates in
+  neutral situations: 42.1%; 30.8%, 42.2%, 54.5%; 19.6%, 67.1%, 79.7%. A typical team has 182 neutral first-and-10s
+  but 17 third-and-1-2s.
+- **Pass+/- (`pass_oe`):** passes minus the passes FBS offenses as a whole would have thrown on the same downs and
+  distances in the same kind of situation, per play. Distance is taken yard by yard from 1 to 10, then 11-15 and 16
+  or more. In neutral situations it runs from -35.7 points (Air Force) to +15.1 (Hawai'i), with 90% of teams between
+  -9.6 and +9.0. Neutral and all-snaps values correlate 0.94; the largest moves are about 5 points (Texas +7.6
+  neutral and +2.4 over all snaps; California +6.5 and +12.2).
+- **Fourth downs:** the offense went for it when it ran a play instead of punting or trying a field goal. A fake
+  counts as going for it, and a kick wiped out by a penalty still counts as a decision to kick. FBS offenses went
+  for 26.5% of 12,399 fourth downs (20.3% in neutral situations) and 68.1% of the 2,557 with 1-2 to go. Go rates are
+  not adjusted for field position.
+- **Shotgun:** the stat crew's text starts a play with "Shotgun" when the quarterback was in the gun. Unlike run
+  direction, the tag follows the offense: a team's home and away shares correlate 0.91, and the share visitors show
+  in a stadium correlates only 0.16 with the host's (run direction: 0.43 and 0.61). The build recomputes both and
+  warns if they slip. 94.3% of plays carry the tag; the lowest shares are Air Force (43%), Navy (55%), Boise State
+  (59%), Iowa (63%) and Army (64%). FBS offenses pass on 50.9% of tagged plays and 25.7% of the rest. Not checked
+  against charting: whether pistol snaps get the tag is unknown, and 40 teams sit at 99% or more, so a crew that
+  tags everything cannot be ruled out. Plays in ESPN's own wording (817 in the file: some touchdowns and two whole
+  games) have no reading and are left out of these columns. The "No Huddle" tag is not used: visitors' shares track
+  the host's (0.59).
+- **Small samples and shading on the site:** a cell with fewer than 10 plays is greyed (11% of pass-rate cells in
+  neutral situations, 5% over all snaps, all but one of them in the fourth-and-1-2 and not-shotgun columns). A
+  pass-rate cell is tinted when it sits at least 5 points from the FBS average in the pinned row and further than
+  twice the sampling error of a rate over that many plays (`lean` in the site's `data.js`): 21% of cells in neutral
+  situations, 26% over all snaps. The sampling error treats plays as independent, which they are not, so a tint
+  marks a lean worth a look, not a proven one. The two tints (amber for pass, blue for run) keep small black text at
+  APCA 75 or better on both row colours and stay apart under simulated colour blindness (OKLab distance 15.6
+  protan/deutan, 16.0 unsimulated).
+- **Checked:** a play-by-play recount in plain Python for Georgia, Air Force, Hawai'i, Notre Dame, Alabama, Auburn,
+  Army and TCU matches both tables on plays, the pass rate overall and in all seven groups, the fourth-down go
+  rate, fourth-and-1-2 tries and their pass rate, and the shotgun columns. Runs that stood number 59,408 in the file
+  against the rushing tables' 59,411 (two snaps with no distance to go and one garbled row the feed types as a
+  punt). Passes that stood reconcile with the
+  Passing page: 53,552 attempts on downs 1-4, minus 116 spikes, plus 3,571 sacks and other dropbacks that ended
+  without an attempt, is 57,007. Pass+/- nets to zero across FBS (asserted in the build and in the site's tests).
+  The build gives identical tables from the cached counts in `data/derived/tendencies_by_game.csv` without the
+  play-by-play file.
+- **Weak spots:** nothing is adjusted for opponent or field position. Neutral situations keep a little over half
+  the plays. Past seasons are not built.
+
 ## Home, away and neutral
 
 - Site comes from the feed's neutral-site flag. Ten games are neutral: North Carolina-TCU, Auburn-Baylor,

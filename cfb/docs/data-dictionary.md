@@ -429,3 +429,83 @@ The same core columns for each ball carrier on an FBS team with at least 8 carri
 | `hilite_ypo` | Highlight yards per opportunity: on runs of 4 or more yards, the yards credited to the runner (half of yards 5-10, everything past 10), divided by the number of such runs. |
 | `short_att` | Short-yardage runs: third or fourth down with 2 or fewer yards to go, or first or second down with goal to go from the 2 or closer. |
 | `short_conv_pct` | Share of short-yardage runs that gained the yards to go or scored (0-1). |
+
+## tendencies_neutral
+
+Run/pass mix by down and distance for each FBS offense in neutral situations: quarters 1-3, score within 14 at the snap, not the last 2:00 of the second quarter (pipeline/tendencies.py). Not adjusted for opponent. The feed does not mark scrambles, play action or RPOs.
+
+138 rows.
+
+| Column | Meaning |
+|---|---|
+| `team_id` | ESPN team id. |
+| `team` | Short team name. |
+| `plays` | Called plays: pass attempts and sacks plus runs with a ball carrier. Spikes, kneel-downs and snaps charged to the team are left out. A play wiped out by a penalty counts when the play text still describes it. |
+| `pass_pct` | Share of called plays that were passes (0-1). A sack is a pass; a quarterback scramble is written like a designed run and counts as a run. |
+| `pass_oe` | Pass rate over expected (-1 to 1): the team's passes minus the passes FBS offenses as a whole would have thrown on the same downs and distances, per play. Distance is taken yard by yard from 1 to 10, then 11-15 and 16 or more. |
+| `d1_10_plays` | Called plays on 1st down with 10 to go. |
+| `d1_10_pass_pct` | Share of those plays that were passes (0-1): 1st down with 10 to go. |
+| `d2_short_plays` | Called plays on 2nd down with 1-3 to go. |
+| `d2_short_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 1-3 to go. |
+| `d2_mid_plays` | Called plays on 2nd down with 4-6 to go. |
+| `d2_mid_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 4-6 to go. |
+| `d2_long_plays` | Called plays on 2nd down with 7 or more to go. |
+| `d2_long_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 7 or more to go. |
+| `d3_short_plays` | Called plays on 3rd down with 1-2 to go. |
+| `d3_short_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 1-2 to go. |
+| `d3_mid_plays` | Called plays on 3rd down with 3-6 to go. |
+| `d3_mid_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 3-6 to go. |
+| `d3_long_plays` | Called plays on 3rd down with 7 or more to go. |
+| `d3_long_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 7 or more to go. |
+| `d4_n` | Fourth downs: the ones the offense went for plus punts and field goal tries (a kick wiped out by a penalty still counts). |
+| `d4_go_pct` | Share of fourth downs on which the offense ran a play instead of punting or trying a field goal (0-1). Fakes count as going for it. |
+| `d4_short_n` | Fourth downs with 1-2 to go. |
+| `d4_short_go_pct` | Share of fourth downs with 1-2 to go that the offense went for (0-1). |
+| `d4_short_plays` | Called plays on fourth down with 1-2 to go (the ones the offense went for). |
+| `d4_short_pass_pct` | Share of those plays that were passes (0-1). Empty when the offense never went for one. |
+| `gun_read_plays` | Called plays whose text is in the stat crew's wording, so it says whether the quarterback was in the shotgun. Plays in ESPN's own wording (some touchdowns, the odd whole game) are not in the shotgun columns. |
+| `gun_share` | Share of those plays tagged Shotgun by the stat crew (0-1). |
+| `gun_plays` | Called plays tagged Shotgun. |
+| `gun_pass_pct` | Share of the Shotgun plays that were passes (0-1). |
+| `nogun_plays` | Called plays in the stat crew's wording without the Shotgun tag. |
+| `nogun_pass_pct` | Share of the plays without the Shotgun tag that were passes (0-1). Empty for a team with none. |
+
+## tendencies_all
+
+The same columns as tendencies_neutral over every snap, whatever the score and the clock. Late leads, late deficits and two-minute drills are in here, so this is what happened more than what the offense prefers.
+
+138 rows.
+
+| Column | Meaning |
+|---|---|
+| `team_id` | ESPN team id. |
+| `team` | Short team name. |
+| `plays` | Called plays: pass attempts and sacks plus runs with a ball carrier. Spikes, kneel-downs and snaps charged to the team are left out. A play wiped out by a penalty counts when the play text still describes it. |
+| `pass_pct` | Share of called plays that were passes (0-1). A sack is a pass; a quarterback scramble is written like a designed run and counts as a run. |
+| `pass_oe` | Pass rate over expected (-1 to 1): the team's passes minus the passes FBS offenses as a whole would have thrown on the same downs and distances, per play. Distance is taken yard by yard from 1 to 10, then 11-15 and 16 or more. |
+| `d1_10_plays` | Called plays on 1st down with 10 to go. |
+| `d1_10_pass_pct` | Share of those plays that were passes (0-1): 1st down with 10 to go. |
+| `d2_short_plays` | Called plays on 2nd down with 1-3 to go. |
+| `d2_short_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 1-3 to go. |
+| `d2_mid_plays` | Called plays on 2nd down with 4-6 to go. |
+| `d2_mid_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 4-6 to go. |
+| `d2_long_plays` | Called plays on 2nd down with 7 or more to go. |
+| `d2_long_pass_pct` | Share of those plays that were passes (0-1): 2nd down with 7 or more to go. |
+| `d3_short_plays` | Called plays on 3rd down with 1-2 to go. |
+| `d3_short_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 1-2 to go. |
+| `d3_mid_plays` | Called plays on 3rd down with 3-6 to go. |
+| `d3_mid_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 3-6 to go. |
+| `d3_long_plays` | Called plays on 3rd down with 7 or more to go. |
+| `d3_long_pass_pct` | Share of those plays that were passes (0-1): 3rd down with 7 or more to go. |
+| `d4_n` | Fourth downs: the ones the offense went for plus punts and field goal tries (a kick wiped out by a penalty still counts). |
+| `d4_go_pct` | Share of fourth downs on which the offense ran a play instead of punting or trying a field goal (0-1). Fakes count as going for it. |
+| `d4_short_n` | Fourth downs with 1-2 to go. |
+| `d4_short_go_pct` | Share of fourth downs with 1-2 to go that the offense went for (0-1). |
+| `d4_short_plays` | Called plays on fourth down with 1-2 to go (the ones the offense went for). |
+| `d4_short_pass_pct` | Share of those plays that were passes (0-1). Empty when the offense never went for one. |
+| `gun_read_plays` | Called plays whose text is in the stat crew's wording, so it says whether the quarterback was in the shotgun. Plays in ESPN's own wording (some touchdowns, the odd whole game) are not in the shotgun columns. |
+| `gun_share` | Share of those plays tagged Shotgun by the stat crew (0-1). |
+| `gun_plays` | Called plays tagged Shotgun. |
+| `gun_pass_pct` | Share of the Shotgun plays that were passes (0-1). |
+| `nogun_plays` | Called plays in the stat crew's wording without the Shotgun tag. |
+| `nogun_pass_pct` | Share of the plays without the Shotgun tag that were passes (0-1). Empty for a team with none. |

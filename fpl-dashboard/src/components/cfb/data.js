@@ -46,6 +46,19 @@ export const signed = (x, digits = 1) => (x == null ? '' : `${x > 0 ? '+' : ''}$
 export const num = (x) => (x == null ? '' : String(x));
 export const fixed = (x, digits = 1) => (x == null ? '' : x.toFixed(digits));
 
+/**
+ * Which way a pass rate leans against the FBS average: 'pass', 'run' or null (no clear lean).
+ * Clear means at least 5 points from the average and more than twice the sampling error of a rate over n plays.
+ * Fewer than minPlays plays never count.
+ */
+export function lean(rate, n, avg, minPlays = 10) {
+  if (rate == null || avg == null || !(n >= minPlays)) return null;
+  const gap = rate - avg;
+  const noise = 2 * Math.sqrt((avg * (1 - avg)) / n);
+  if (Math.abs(gap) < Math.max(0.05, noise)) return null;
+  return gap > 0 ? 'pass' : 'run';
+}
+
 /** Sort key for a W-L split: win pct, then more wins; null (no games) sorts last. */
 export const recKey = (w, l) => (w + l === 0 ? null : w / (w + l) + w * 1e-4);
 

@@ -12,10 +12,12 @@ import { useMemo, useState } from 'react';
  *   rank?: true,               show the row's rank among rankRows in small type after the value
  *   left?: true,               left-align
  *   sticky?: '0' | '2.6em',    pin the column at this left offset when scrolling sideways
+ *   cellClass?: row => string, extra class for that row's cell (shading)
  * }
  * rowKey identifies rows; rankKey (default rowKey) matches a row to its rankRows entry for the small ranks.
+ * topRow, if given, is a row drawn under the header that stays put: it is not sorted, ranked or filtered.
  */
-export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.team_id, rankKey = rowKey, defaultSort, rowClass }) {
+export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.team_id, rankKey = rowKey, defaultSort, rowClass, topRow }) {
   const [sort, setSort] = useState(defaultSort);
 
   const ranks = useMemo(() => {
@@ -63,6 +65,7 @@ export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.t
   }
 
   const stickyStyle = (c) => (c.sticky != null ? { left: c.sticky } : undefined);
+  const cellClass = (c, r) => [c.left && 'l', c.sticky != null && 'st', c.cellClass && c.cellClass(r)].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="cfb-scroll">
@@ -96,6 +99,15 @@ export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.t
               </th>
             ))}
           </tr>
+          {topRow && (
+            <tr className="pin">
+              {columns.map((c) => (
+                <td key={c.key} className={cellClass(c, topRow)} style={stickyStyle(c)}>
+                  {c.render ? c.render(topRow) : c.value(topRow)}
+                </td>
+              ))}
+            </tr>
+          )}
         </thead>
         <tbody>
           {sorted.map((r) => (
@@ -103,7 +115,7 @@ export default function SortTable({ columns, rows, rankRows, rowKey = (r) => r.t
               {columns.map((c) => {
                 const rk = c.rank ? ranks[c.key].get(rankKey(r)) : null;
                 return (
-                  <td key={c.key} className={[c.left && 'l', c.sticky != null && 'st'].filter(Boolean).join(' ') || undefined} style={stickyStyle(c)}>
+                  <td key={c.key} className={cellClass(c, r)} style={stickyStyle(c)}>
                     {c.render ? c.render(r) : c.value(r)}
                     {rk != null && <span className="rk">{rk}</span>}
                   </td>

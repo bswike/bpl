@@ -76,6 +76,38 @@ _RUSHING_SPLIT_COLUMNS = {
     "qb_share": "Share of the team's runs carried by quarterbacks (0-1).",
 }
 
+def _group(key, what):
+    return {
+        f"{key}_plays": f"Called plays on {what}.",
+        f"{key}_pass_pct": f"Share of those plays that were passes (0-1): {what}.",
+    }
+
+
+_TENDENCY_COLUMNS = {
+    "plays": "Called plays: pass attempts and sacks plus runs with a ball carrier. Spikes, kneel-downs and snaps charged to the team are left out. A play wiped out by a penalty counts when the play text still describes it.",
+    "pass_pct": "Share of called plays that were passes (0-1). A sack is a pass; a quarterback scramble is written like a designed run and counts as a run.",
+    "pass_oe": "Pass rate over expected (-1 to 1): the team's passes minus the passes FBS offenses as a whole would have thrown on the same downs and distances, per play. Distance is taken yard by yard from 1 to 10, then 11-15 and 16 or more.",
+    **_group("d1_10", "1st down with 10 to go"),
+    **_group("d2_short", "2nd down with 1-3 to go"),
+    **_group("d2_mid", "2nd down with 4-6 to go"),
+    **_group("d2_long", "2nd down with 7 or more to go"),
+    **_group("d3_short", "3rd down with 1-2 to go"),
+    **_group("d3_mid", "3rd down with 3-6 to go"),
+    **_group("d3_long", "3rd down with 7 or more to go"),
+    "d4_n": "Fourth downs: the ones the offense went for plus punts and field goal tries (a kick wiped out by a penalty still counts).",
+    "d4_go_pct": "Share of fourth downs on which the offense ran a play instead of punting or trying a field goal (0-1). Fakes count as going for it.",
+    "d4_short_n": "Fourth downs with 1-2 to go.",
+    "d4_short_go_pct": "Share of fourth downs with 1-2 to go that the offense went for (0-1).",
+    "d4_short_plays": "Called plays on fourth down with 1-2 to go (the ones the offense went for).",
+    "d4_short_pass_pct": "Share of those plays that were passes (0-1). Empty when the offense never went for one.",
+    "gun_read_plays": "Called plays whose text is in the stat crew's wording, so it says whether the quarterback was in the shotgun. Plays in ESPN's own wording (some touchdowns, the odd whole game) are not in the shotgun columns.",
+    "gun_share": "Share of those plays tagged Shotgun by the stat crew (0-1).",
+    "gun_plays": "Called plays tagged Shotgun.",
+    "gun_pass_pct": "Share of the Shotgun plays that were passes (0-1).",
+    "nogun_plays": "Called plays in the stat crew's wording without the Shotgun tag.",
+    "nogun_pass_pct": "Share of the plays without the Shotgun tag that were passes (0-1). Empty for a team with none.",
+}
+
 SCHEMA = {
     "team_summary": {
         "_about": "One row per FBS team (138) with identity, rankings, every record split and game control. Start here.",
@@ -266,5 +298,17 @@ SCHEMA = {
         "team": "Short team name.",
         "is_qb": "True for a quarterback (at least 10 pass attempts this season). His runs are scrambles and designed runs together.",
         **_RUSHING_COLUMNS,
+    },
+    "tendencies_neutral": {
+        "_about": "Run/pass mix by down and distance for each FBS offense in neutral situations: quarters 1-3, score within 14 at the snap, not the last 2:00 of the second quarter (pipeline/tendencies.py). Not adjusted for opponent. The feed does not mark scrambles, play action or RPOs.",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_TENDENCY_COLUMNS,
+    },
+    "tendencies_all": {
+        "_about": "The same columns as tendencies_neutral over every snap, whatever the score and the clock. Late leads, late deficits and two-minute drills are in here, so this is what happened more than what the offense prefers.",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_TENDENCY_COLUMNS,
     },
 }
