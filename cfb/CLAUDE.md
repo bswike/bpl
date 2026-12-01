@@ -143,7 +143,8 @@ error if a computed record disagrees with the standings feed, and warns when a h
   the median as a dark line and the team as a dot in its own colour (darkened to 3:1 on white when pale). Strips run
   worse to better, so defense tables are mirrored; stats with no better end run less to more. Rank 1 is best, or most
   for those style stats. Which stats appear, their wording and their better end live in `profileStats.js`; add a
-  stat there and it is charted. The dot's colour never encodes good or bad. The profile is season-long, so it is
+  stat there, re-run the export, and it is charted (the pages read the merged `profile.json` the export writes, and a
+  test fails when that file is stale). The dot's colour never encodes good or bad. The profile is season-long, so it is
   hidden on past seasons and when the page is narrowed to home, away or neutral games. A Signals section under it
   charts the team's signals the same way (`SIGNALS` in `profileStats.js`, four groups matching the Signals page's
   views); they are offense or whole-team numbers with no defensive side, and luck-like ones run less to more.
@@ -153,6 +154,16 @@ error if a computed record disagrees with the standings feed, and warns when a h
   projected spread or the "matchup" link on a team page. The numbers are season to date, so on a played game say
   they include that game. No matchup when the opponent is TBD or FCS. Record against play (played like, luck) sits
   beside game control at the top, and the two offenses' other signals are side by side at the end.
+
+- **No cache headers on the data files.** `/data/cfb/*.json` keeps Vercel's default (`max-age=0, must-revalidate`),
+  which is one cheap check per file. Do not add `max-age` or `stale-while-revalidate` for them in `vercel.json`: a
+  deploy changes code and data together, and a browser holding an old file shows old tables beside new ones or a
+  blank page. Headers of that kind were added on 2026-12-01 and removed before they were pushed.
+- **Resume Builder address.** The page mirrors its answers (`?s=`) and agenda picks (`love`, `hate`, `lc`, `hc`) to
+  the address by replacing it, and never reads its own writes back; it reads the address only when the reader
+  arrives at one (a link, Back, Forward). Reading every address change back into state drops quick clicks. Picks
+  taken from an address go through `cleanGoals` first, because a link can name a team or conference the dropdowns
+  no longer offer and the narrative cannot be written for one.
 
 ## Refreshing after new games or polls
 

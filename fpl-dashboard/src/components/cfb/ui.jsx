@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { CONFS, fmtDate, useCfb } from './data';
+import { CONFS, fmtDate, jumpOnInput, useCfb } from './data';
 
 export const TeamLink = ({ id, children }) => <Link to={`/cfb/team/${id}`}>{children}</Link>;
 
@@ -197,8 +197,10 @@ export function TeamJump() {
   const onChange = (e) => {
     const val = e.target.value;
     setQuery(val);
-    const exact = teams.find((t) => t.team.toLowerCase() === val.trim().toLowerCase());
-    if (exact) go(exact);
+    // choosing from the suggestion list arrives as a replacement (or, in Chrome, as a plain event); typing does not
+    const native = e.nativeEvent;
+    const picked = !(native instanceof InputEvent) || native.inputType === 'insertReplacementText';
+    go(jumpOnInput(teams, val, picked));
   };
   const onSubmit = (e) => {
     e.preventDefault();

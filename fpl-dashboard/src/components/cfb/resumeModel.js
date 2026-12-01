@@ -118,6 +118,26 @@ export function weightsFor(answers) {
   return Object.fromEntries(QUESTIONS.map((q, i) => [q.key, q.vals[answers[i]] ?? q.vals[DEFAULT[i]]]));
 }
 
+/** The agenda dropdowns with nothing picked. */
+export const NO_GOALS = { love: '', hate: '', loveConf: '', hateConf: '' };
+
+/**
+ * Agenda picks with everything the dropdowns do not offer dropped. A shared link carries the picks in its address, so
+ * they can be mistyped, cut short, or name a team or conference that has since left the lists.
+ * agendas: resume_agendas.json, whose keys are what each dropdown offers; teams: resume.json teams;
+ * groups: conference group name -> conferences.
+ */
+export function cleanGoals(goals, agendas, teams, groups) {
+  const own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
+  const ids = new Set(teams.map((t) => String(t.id)));
+  const team = (value, offered) => (value && own(offered, value) && ids.has(value) ? value : '');
+  const conf = (value, offered) => (value && own(offered, value) && own(groups, value) ? value : '');
+  return {
+    love: team(goals.love, agendas.team), hate: team(goals.hate, agendas.hate),
+    loveConf: conf(goals.loveConf, agendas.conf), hateConf: conf(goals.hateConf, agendas.hateConf),
+  };
+}
+
 /** Median game count across FBS teams, used to put every resume score on a common scale. */
 export function typicalGames(teams) {
   const counts = teams.map((t) => t.games.length).sort((a, b) => a - b);

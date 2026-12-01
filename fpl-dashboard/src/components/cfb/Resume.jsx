@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom';
 import { fmtDate, rec, useCfb } from './data';
-import { DEFAULT, PLAYOFF, QUESTIONS, SCALE, answersToParam, migrateOldAnswers, parseAnswers, rankTeams } from './resumeModel';
+import { DEFAULT, NO_GOALS, PLAYOFF, QUESTIONS, SCALE, answersToParam, cleanGoals, migrateOldAnswers, parseAnswers, rankTeams } from './resumeModel';
 import Compare from './Compare';
 import { CONF_GROUPS, makeFast, searchAgenda } from './resumeFast';
 import { barSpiel } from './spiel';
 import { Status } from './ui';
 
 const DEFAULT_PARAM = answersToParam(DEFAULT);
-const EMPTY_GOALS = { love: '', hate: '', loveConf: '', hateConf: '' };
 const GOAL_PARAMS = [['love', 'love'], ['hate', 'hate'], ['loveConf', 'lc'], ['hateConf', 'hc']];
 
 const goalsFromParams = (p) => ({
@@ -19,11 +18,19 @@ const goalsFromParams = (p) => ({
 });
 const hasGoals = (g) => Object.values(g).some(Boolean);
 const answersFromParams = (p) => (p.get('s') ? parseAnswers(p.get('s')) : migrateOldAnswers(p.get('r')) ?? [...DEFAULT]);
+/** What this page keeps in the address, as [param, value] pairs: ?s= unless everything is at its default, and the picks. */
+const addressFor = (answers, goals) => {
+  const s = answersToParam(answers);
+  return [['r', ''], ['s', s === DEFAULT_PARAM && !hasGoals(goals) ? '' : s], ...GOAL_PARAMS.map(([key, param]) => [param, goals[key]])];
+};
+const addressIn = (p) => ['r', 's', ...GOAL_PARAMS.map(([, param]) => param)].map((param) => [param, p.get(param) || '']);
+const asKey = (pairs) => pairs.map(([, value]) => value).join('|');
 
 export default function Resume() {
   const { data, error } = useCfb('resume', 'teams', 'resume_agendas');
   const [params, setParams] = useSearchParams();
-  const [goals, setGoals] = useState(() => goalsFromParams(params)); // agenda dropdowns
+  const navType = useNavigationType();
+  const [pickedGoals, setGoals] = useState(() => goalsFromParams(params)); // agenda dropdowns, as picked or as linked
   const [agenda, setAgenda] = useState(null); // { s, parts, working } for the agenda last applied
   const [showSpiel, setShowSpiel] = useState(false); // the narrative is hidden until asked for
   const [showAll, setShowAll] = useState(false);
@@ -31,44 +38,51 @@ export default function Resume() {
   const [copiedSpiel, setCopiedSpiel] = useState(false);
   const timerRef = useRef(null);
   const searchSeq = useRef(0);
-  // answers live in state (so quick clicks never drop one) and are mirrored to ?s= for sharing;
-  // an older three-option link (?r=) is converted once
+  // Answers and agenda picks live in state, so quick clicks never drop one, and the address mirrors them for sharing.
+  // An older three-option link (?r=) is read once and rewritten as ?s=.
   const [answers, setAnswers] = useState(() => answersFromParams(params));
   const answersKey = answersToParam(answers);
+  // A link can carry picks the dropdowns do not offer. They are dropped as soon as the lists are in.
+  const goals = useMemo(
+    () => (data ? cleanGoals(pickedGoals, data.resume_agendas, data.resume.teams, CONF_GROUPS) : pickedGoals),
+    [data, pickedGoals],
+  );
+  const goalsKey = asKey(GOAL_PARAMS.map(([key]) => [key, goals[key]]));
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  // Write non-default answers and agenda goals to the URL without polluting clean /cfb/resume.
-  const writeUrl = (nextAnswers, nextGoals) => {
-    const s = answersToParam(nextAnswers);
+  // State -> address. Each write replaces the address (no history entry per click). `written` is this page's part of
+  // the address as last written, or as found on arrival, so nothing is written when nothing changed.
+  const written = useRef(asKey(addressIn(params)));
+  useEffect(() => {
+    const mine = addressFor(answers, goals);
+    if (asKey(mine) === written.current) return;
+    written.current = asKey(mine);
     setParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.delete('r');
-      if (s === DEFAULT_PARAM && !hasGoals(nextGoals)) next.delete('s');
-      else next.set('s', s);
-      for (const [key, param] of GOAL_PARAMS) {
-        if (nextGoals[key]) next.set(param, nextGoals[key]);
+      for (const [param, value] of mine) {
+        if (value) next.set(param, value);
         else next.delete(param);
       }
-      return next.toString() === prev.toString() ? prev : next;
+      return next;
     }, { replace: true });
-  };
+  }, [answersKey, goalsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Migrate legacy ?r= links once and keep state in sync on browser Back/Forward.
+  // Address -> state, only for an address the reader arrived at (a link, Back, Forward). The writes above are
+  // replacements and are never read back, so one that lands late cannot undo a newer click.
   const paramStr = params.toString();
   useEffect(() => {
+    if (navType === 'REPLACE') return;
     const p = new URLSearchParams(paramStr);
-    if (p.get('r')) {
-      const migrated = answersFromParams(p);
-      setAnswers(migrated);
-      writeUrl(migrated, goalsFromParams(p));
-      return;
-    }
-    const urlAnswers = answersFromParams(p);
-    const urlGoals = goalsFromParams(p);
-    setAnswers((cur) => (answersToParam(cur) === answersToParam(urlAnswers) ? cur : urlAnswers));
-    setGoals((cur) => (GOAL_PARAMS.every(([k]) => cur[k] === urlGoals[k]) ? cur : urlGoals));
-  }, [paramStr]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (asKey(addressIn(p)) === written.current) return;
+    written.current = asKey(addressIn(p));
+    clearTimeout(timerRef.current);
+    searchSeq.current += 1;
+    setAnswers(answersFromParams(p));
+    setGoals(goalsFromParams(p));
+    setAgenda(null);
+    setShowSpiel(false);
+  }, [paramStr, navType]);
 
   const fast = useMemo(() => (data ? makeFast(data.resume.teams) : null), [data]);
 
@@ -87,13 +101,15 @@ export default function Resume() {
       const members = data.resume.teams.filter((t) => confs.includes(t.conf));
       return { top12: members.filter((t) => rankById.get(t.id) <= PLAYOFF).length, teams: members.length };
     };
+    const pushed = goals.loveConf && countConf(goals.loveConf);
+    const hated = goals.hateConf && countConf(goals.hateConf);
     const parts = [
-      goals.love && nameOf.has(Number(goals.love)) && `${nameOf.get(Number(goals.love))} #${rankById.get(Number(goals.love))}`,
-      goals.hate && nameOf.has(Number(goals.hate)) && `${nameOf.get(Number(goals.hate))} #${rankById.get(Number(goals.hate))}`,
-      goals.loveConf && CONF_GROUPS[goals.loveConf] && (() => { const c = countConf(goals.loveConf); return `${goals.loveConf}: ${c.top12} of ${c.teams} in the top ${PLAYOFF}`; })(),
-      goals.hateConf && CONF_GROUPS[goals.hateConf] && (() => { const c = countConf(goals.hateConf); return `${goals.hateConf}: ${c.top12 ? `only ${c.top12} of ${c.teams}` : 'none'} in the top ${PLAYOFF}`; })(),
+      goals.love && `${nameOf.get(Number(goals.love))} #${rankById.get(Number(goals.love))}`,
+      goals.hate && `${nameOf.get(Number(goals.hate))} #${rankById.get(Number(goals.hate))}`,
+      pushed && `${goals.loveConf}: ${pushed.top12} of ${pushed.teams} in the top ${PLAYOFF}`,
+      hated && `${goals.hateConf}: ${hated.top12 ? `only ${hated.top12} of ${hated.teams}` : 'none'} in the top ${PLAYOFF}`,
     ].filter(Boolean);
-    if (parts.length) setAgenda({ s: answersKey, parts });
+    setAgenda({ s: answersKey, parts });
   }, [data, agenda, goals, ranked, answersKey]);
 
   if (!data) return <Status error={error} />;
@@ -101,11 +117,7 @@ export default function Resume() {
   const teamsById = new Map(data.teams.map((t) => [t.team_id, t]));
   const fpiAsOf = d.fpi_as_of ? fmtDate(d.fpi_as_of) : null;
 
-  const choose = (qi, oi) => {
-    const next = answers.map((x, i) => (i === qi ? oi : x));
-    setAnswers(next);
-    writeUrl(next, goals);
-  };
+  const choose = (qi, oi) => setAnswers((a) => a.map((x, i) => (i === qi ? oi : x)));
 
   // ---- agendas: four dropdowns that can be combined. One goal uses its precomputed answers
   // (scripts/cfb-agendas.mjs); several are searched live, starting from each goal's precomputed answers.
@@ -127,18 +139,12 @@ export default function Resume() {
     setGoals(g);
     setShowSpiel(false);
     const chosen = precomputed(g);
-    if (!chosen.length) {
-      setAgenda(null);
-      writeUrl(answers, g);
-      return;
-    }
+    if (!chosen.length) { setAgenda(null); return; }
     if (chosen.length === 1) {
       const e = chosen[0];
       const r = { love: e.rank, hate: e.rank, loveConf: e, hateConf: e };
-      const next = parseAnswers(e.s);
-      setAnswers(next);
+      setAnswers(parseAnswers(e.s));
       setAgenda({ s: e.s, parts: describe(g, r) });
-      writeUrl(next, g);
       return;
     }
     setAgenda({ working: true, parts: [] });
@@ -151,7 +157,6 @@ export default function Resume() {
       if (seq !== searchSeq.current) return;
       setAnswers(best);
       setAgenda({ s: answersToParam(best), parts: describe(g, result) });
-      writeUrl(best, g);
     }, 20);
   };
   const pickGoal = (key, value) => runAgenda({ ...goals, [key]: value });
@@ -159,12 +164,10 @@ export default function Resume() {
   const resetAll = () => {
     clearTimeout(timerRef.current);
     searchSeq.current += 1;
-    const def = [...DEFAULT];
-    setAnswers(def);
+    setAnswers([...DEFAULT]);
     setAgenda(null);
     setShowSpiel(false);
-    setGoals(EMPTY_GOALS);
-    writeUrl(def, EMPTY_GOALS);
+    setGoals(NO_GOALS);
   };
   const copyLink = async () => {
     try {

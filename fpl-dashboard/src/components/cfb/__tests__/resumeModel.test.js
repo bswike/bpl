@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT, QUESTIONS, SCALE, answersToParam, gameValue, marginBand, migrateOldAnswers, parseAnswers, rankTeams, typicalGames, weightsFor } from '../resumeModel.js';
+import { readFileSync } from 'node:fs';
+import { DEFAULT, NO_GOALS, QUESTIONS, SCALE, answersToParam, cleanGoals, gameValue, marginBand, migrateOldAnswers, parseAnswers, rankTeams, typicalGames, weightsFor } from '../resumeModel.js';
+import { CONF_GROUPS } from '../resumeFast.js';
+import { barSpiel } from '../spiel.js';
 
 // game: [opp_id, opp, result, margin, site, opp_ap_then, opp_qb_out, own_qb_out]
 const team = (id, pct, ap, tal, games) => ({ id, team: `T${id}`, w: 0, l: 0, pct, ap, cfp: null, tal, games });
@@ -80,5 +83,43 @@ describe('resume model', () => {
     expect(answersToParam(parseAnswers('512345123451'))).toBe('512334513323451');
     expect(answersToParam(parseAnswers('11111111111111'))).toBe('111111111311111');
     expect(migrateOldAnswers('11')).toBeNull();
+  });
+});
+
+describe('agenda picks from a shared link', () => {
+  const read = (name) => JSON.parse(readFileSync(new URL(`../../../../public/data/cfb/${name}.json`, import.meta.url), 'utf8'));
+  const agendas = read('resume_agendas');
+  const { teams } = read('resume');
+  const clean = (g) => cleanGoals({ ...NO_GOALS, ...g }, agendas, teams, CONF_GROUPS);
+  const love = Object.keys(agendas.team)[0];
+  const hate = Object.keys(agendas.hate)[0];
+  const conf = Object.keys(agendas.conf)[0];
+
+  it('keeps every pick the dropdowns offer', () => {
+    const g = { love, hate, loveConf: conf, hateConf: Object.keys(agendas.hateConf)[1] };
+    expect(clean(g)).toEqual(g);
+    expect(clean({})).toEqual(NO_GOALS);
+    for (const id of Object.keys(agendas.team)) expect(clean({ love: id }).love).toBe(id);
+    for (const c of Object.keys(agendas.conf)) expect(clean({ loveConf: c, hateConf: c })).toMatchObject({ loveConf: c, hateConf: c });
+  });
+  it('drops a team or conference that is not on its list, and leaves the other picks alone', () => {
+    expect(clean({ love, hate: '999999' })).toEqual({ ...NO_GOALS, love });
+    expect(clean({ love: 'abc', hateConf: 'Not a conference', loveConf: conf })).toEqual({ ...NO_GOALS, loveConf: conf });
+    // a real team that the "team you hate" list does not offer
+    const notOffered = Object.keys(agendas.team).find((id) => !(id in agendas.hate));
+    expect(clean({ hate: notOffered }).hate).toBe('');
+    // names every object answers to must not pass as picks
+    for (const odd of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+      expect(clean({ love: odd, hate: odd, loveConf: odd, hateConf: odd })).toEqual(NO_GOALS);
+    }
+  });
+  it('leaves nothing that the narrative cannot be written for', () => {
+    const ranked = rankTeams(teams, DEFAULT);
+    const tell = (g) => barSpiel({ goals: clean(g), answers: DEFAULT, ranked, teams, groups: CONF_GROUPS });
+    // these crashed the page before the picks were checked
+    expect(tell({ love, hate: '999999' })).toMatch(/\.$/);
+    expect(tell({ love, hateConf: 'Not a conference' })).toMatch(/\.$/);
+    expect(tell({ hate: '999999', loveConf: 'nope' })).toBe('');
+    expect(tell({ love, hate, loveConf: conf, hateConf: conf }).length).toBeGreaterThan(40);
   });
 });

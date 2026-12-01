@@ -100,6 +100,20 @@ export const PLAYER_CATS = [
   ['punting', 'Punting'],
 ];
 
+/**
+ * The team the search box should jump to while the reader types or picks, or null to wait for Enter.
+ * A name picked from the suggestion list jumps at once. Typed text jumps only when it is one team's whole name and no
+ * other team's name starts with it: "Ohio" is also the start of "Ohio State", so it waits.
+ */
+export function jumpOnInput(teams, text, picked) {
+  const q = text.trim().toLowerCase();
+  if (!q) return null;
+  const exact = teams.find((t) => t.team.toLowerCase() === q);
+  if (!exact) return null;
+  if (picked) return exact;
+  return teams.some((t) => t !== exact && t.team.toLowerCase().startsWith(q)) ? null : exact;
+}
+
 export const teamHref = (id, season) => (season && season !== CURRENT_SEASON ? `/cfb/team/${id}?season=${season}` : `/cfb/team/${id}`);
 
 /**
