@@ -104,7 +104,7 @@
  {
   "game_id":401869535,
   "date":"2026-12-04",
-  "kickoff_utc":"2026-12-05T00:00Z",
+  "kickoff_utc":"2026-12-04T23:00Z",
   "week":14,
   "season_type":"Regular",
   "note":"Conference USA Championship",
@@ -121,7 +121,7 @@
  {
   "game_id":401869535,
   "date":"2026-12-04",
-  "kickoff_utc":"2026-12-05T00:00Z",
+  "kickoff_utc":"2026-12-04T23:00Z",
   "week":14,
   "season_type":"Regular",
   "note":"Conference USA Championship",
@@ -195,13 +195,30 @@
   "note":"Mountain West Championship",
   "team_id":167,
   "team":"New Mexico",
-  "opp_id":null,
-  "opp":"TBD",
-  "opp_is_fbs":false,
+  "opp_id":2449,
+  "opp":"North Dakota State",
+  "opp_is_fbs":true,
   "site":"Home",
   "venue":"University Stadium (NM)",
-  "proj_margin":null,
-  "proj_spread":null
+  "proj_margin":5.6,
+  "proj_spread":-5.5
+ },
+ {
+  "game_id":401874049,
+  "date":"2026-12-04",
+  "kickoff_utc":"2026-12-05T02:00Z",
+  "week":14,
+  "season_type":"Regular",
+  "note":"Mountain West Championship",
+  "team_id":2449,
+  "team":"North Dakota State",
+  "opp_id":167,
+  "opp":"New Mexico",
+  "opp_is_fbs":true,
+  "site":"Away",
+  "venue":"University Stadium (NM)",
+  "proj_margin":-5.6,
+  "proj_spread":5.5
  },
  {
   "game_id":401869532,

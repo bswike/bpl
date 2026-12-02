@@ -47,7 +47,7 @@
   "wins":11,
   "losses":1,
   "ap_points":1527,
-  "cfp_rank":7,
+  "cfp_rank":6,
   "model_rank":5,
   "talent_rank":12
  },
@@ -86,7 +86,7 @@
   "wins":11,
   "losses":1,
   "ap_points":1348,
-  "cfp_rank":8,
+  "cfp_rank":7,
   "model_rank":6,
   "talent_rank":63
  },
@@ -99,7 +99,7 @@
   "wins":11,
   "losses":1,
   "ap_points":1278,
-  "cfp_rank":11,
+  "cfp_rank":9,
   "model_rank":8,
   "talent_rank":29
  },
@@ -112,7 +112,7 @@
   "wins":10,
   "losses":2,
   "ap_points":1172,
-  "cfp_rank":10,
+  "cfp_rank":8,
   "model_rank":9,
   "talent_rank":59
  },
@@ -125,7 +125,7 @@
   "wins":10,
   "losses":2,
   "ap_points":1124,
-  "cfp_rank":14,
+  "cfp_rank":11,
   "model_rank":11,
   "talent_rank":37
  },
@@ -138,7 +138,7 @@
   "wins":10,
   "losses":2,
   "ap_points":1069,
-  "cfp_rank":13,
+  "cfp_rank":10,
   "model_rank":13,
   "talent_rank":44
  },
@@ -151,7 +151,7 @@
   "wins":9,
   "losses":3,
   "ap_points":942,
-  "cfp_rank":15,
+  "cfp_rank":12,
   "model_rank":14,
   "talent_rank":9
  },
@@ -164,7 +164,7 @@
   "wins":9,
   "losses":3,
   "ap_points":899,
-  "cfp_rank":6,
+  "cfp_rank":13,
   "model_rank":10,
   "talent_rank":4
  },
@@ -190,7 +190,7 @@
   "wins":10,
   "losses":2,
   "ap_points":771,
-  "cfp_rank":9,
+  "cfp_rank":14,
   "model_rank":12,
   "talent_rank":25
  },
@@ -216,7 +216,7 @@
   "wins":8,
   "losses":4,
   "ap_points":554,
-  "cfp_rank":17,
+  "cfp_rank":15,
   "model_rank":19,
   "talent_rank":17
  },
@@ -229,7 +229,7 @@
   "wins":8,
   "losses":4,
   "ap_points":450,
-  "cfp_rank":20,
+  "cfp_rank":19,
   "model_rank":20,
   "talent_rank":10
  },
@@ -242,7 +242,7 @@
   "wins":8,
   "losses":4,
   "ap_points":313,
-  "cfp_rank":24,
+  "cfp_rank":22,
   "model_rank":32,
   "talent_rank":24
  },
@@ -255,7 +255,7 @@
   "wins":8,
   "losses":4,
   "ap_points":303,
-  "cfp_rank":21,
+  "cfp_rank":20,
   "model_rank":15,
   "talent_rank":5
  },
@@ -268,7 +268,7 @@
   "wins":8,
   "losses":4,
   "ap_points":299,
-  "cfp_rank":12,
+  "cfp_rank":17,
   "model_rank":16,
   "talent_rank":3
  },
@@ -307,7 +307,7 @@
   "wins":8,
   "losses":4,
   "ap_points":252,
-  "cfp_rank":22,
+  "cfp_rank":21,
   "model_rank":18,
   "talent_rank":14
  },
@@ -320,7 +320,7 @@
   "wins":8,
   "losses":4,
   "ap_points":247,
-  "cfp_rank":null,
+  "cfp_rank":23,
   "model_rank":24,
   "talent_rank":18
  },
@@ -333,7 +333,7 @@
   "wins":8,
   "losses":4,
   "ap_points":118,
-  "cfp_rank":null,
+  "cfp_rank":24,
   "model_rank":25,
   "talent_rank":23
  },
@@ -411,7 +411,7 @@
   "wins":8,
   "losses":4,
   "ap_points":8,
-  "cfp_rank":19,
+  "cfp_rank":null,
   "model_rank":27,
   "talent_rank":41
  },
@@ -424,7 +424,7 @@
   "wins":8,
   "losses":4,
   "ap_points":5,
-  "cfp_rank":null,
+  "cfp_rank":25,
   "model_rank":29,
   "talent_rank":30
  },
@@ -463,7 +463,7 @@
   "wins":7,
   "losses":5,
   "ap_points":2,
-  "cfp_rank":23,
+  "cfp_rank":null,
   "model_rank":33,
   "talent_rank":19
  },
@@ -515,7 +515,7 @@
   "wins":7,
   "losses":5,
   "ap_points":null,
-  "cfp_rank":25,
+  "cfp_rank":null,
   "model_rank":37,
   "talent_rank":22
  },

@@ -201,7 +201,7 @@ Teams outside the Top 25 that received votes in the latest AP poll. Hand-entered
 
 Every College Football Playoff committee Top 25 released so far.
 
-100 rows.
+125 rows.
 
 | Column | Meaning |
 |---|---|
@@ -214,7 +214,7 @@ Every College Football Playoff committee Top 25 released so far.
 
 Scheduled games not yet played, one row per FBS team per game, with this project's projected spread. Projections are this site's model, not a betting line.
 
-21 rows.
+22 rows.
 
 | Column | Meaning |
 |---|---|

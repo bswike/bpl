@@ -5,12 +5,13 @@ game_id,date,kickoff_utc,week,season_type,note,team_id,team,opp_id,opp,opp_is_fb
 401869545,2026-12-05,2026-12-05T21:00Z,14,Regular,SEC Championship,61,Georgia,251,Texas,True,Neutral,Mercedes-Benz Stadium,3.8,-4.0
 401869546,2026-12-04,2026-12-05T00:00Z,14,Regular,Sun Belt Championship,290,Georgia Southern,2348,Louisiana Tech,True,Home,Allen E. Paulson Stadium,3.8,-4.0
 401869534,2026-12-05,2026-12-06T01:00Z,14,Regular,Big Ten Championship,84,Indiana,26,UCLA,True,Neutral,Lucas Oil Stadium,1.7,-1.5
-401869535,2026-12-04,2026-12-05T00:00Z,14,Regular,Conference USA Championship,55,Jacksonville State,2335,Liberty,True,Away,Williams Stadium (VA),-10.9,11.0
-401869535,2026-12-04,2026-12-05T00:00Z,14,Regular,Conference USA Championship,2335,Liberty,55,Jacksonville State,True,Home,Williams Stadium (VA),10.9,-11.0
+401869535,2026-12-04,2026-12-04T23:00Z,14,Regular,Conference USA Championship,55,Jacksonville State,2335,Liberty,True,Away,Williams Stadium (VA),-10.9,11.0
+401869535,2026-12-04,2026-12-04T23:00Z,14,Regular,Conference USA Championship,2335,Liberty,55,Jacksonville State,True,Home,Williams Stadium (VA),10.9,-11.0
 401869546,2026-12-04,2026-12-05T00:00Z,14,Regular,Sun Belt Championship,2348,Louisiana Tech,290,Georgia Southern,True,Away,Allen E. Paulson Stadium,-3.8,4.0
 401858318,2026-12-05,2026-12-05T17:00Z,14,Regular,ACC Championship,2390,Miami,154,Wake Forest,True,Neutral,Bank of America Stadium,0.2,0.0
 401862844,2026-12-12,2026-12-12T20:00Z,15,Regular,,2426,Navy,349,Army,True,Neutral,MetLife Stadium,-1.7,1.5
-401874049,2026-12-04,2026-12-05T02:00Z,14,Regular,Mountain West Championship,167,New Mexico,,TBD,False,Home,University Stadium (NM),,
+401874049,2026-12-04,2026-12-05T02:00Z,14,Regular,Mountain West Championship,167,New Mexico,2449,North Dakota State,True,Home,University Stadium (NM),5.6,-5.5
+401874049,2026-12-04,2026-12-05T02:00Z,14,Regular,Mountain West Championship,2449,North Dakota State,167,New Mexico,True,Away,University Stadium (NM),-5.6,5.5
 401869532,2026-12-05,2026-12-06T01:00Z,14,Regular,American Championship,249,North Texas,2636,UTSA,True,Away,Alamodome,-2.5,2.5
 401869542,2026-12-04,2026-12-05T01:00Z,14,Regular,Pac-12 Championship,21,San Diego State,68,Boise State,True,Away,Albertsons Stadium,-16.3,16.5
 401869545,2026-12-05,2026-12-05T21:00Z,14,Regular,SEC Championship,251,Texas,61,Georgia,True,Neutral,Mercedes-Benz Stadium,-3.8,4.0

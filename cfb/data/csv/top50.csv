@@ -2,43 +2,43 @@ rank,basis,team_id,team,conference,wins,losses,ap_points,cfp_rank,model_rank,tal
 1,AP Top 25,61,Georgia,SEC,11,1,1738,1,2,1
 2,AP Top 25,254,Utah,Big 12,12,0,1686,2,1,58
 3,AP Top 25,87,Notre Dame,Ind,11,1,1612,4,4,6
-4,AP Top 25,2390,Miami,ACC,11,1,1527,7,5,12
+4,AP Top 25,2390,Miami,ACC,11,1,1527,6,5,12
 5,AP Top 25,251,Texas,SEC,10,2,1462,3,3,2
 6,AP Top 25,2633,Tennessee,SEC,10,2,1367,5,7,13
-7,AP Top 25,154,Wake Forest,ACC,11,1,1348,8,6,63
-8,AP Top 25,2641,Texas Tech,Big 12,11,1,1278,11,8,29
-9,AP Top 25,252,BYU,Big 12,10,2,1172,10,9,59
-10,AP Top 25,84,Indiana,Big Ten,10,2,1124,14,11,37
-11,AP Top 25,2294,Iowa,Big Ten,10,2,1069,13,13,44
-12,AP Top 25,30,USC,Big Ten,9,3,942,15,14,9
-13,AP Top 25,333,Alabama,SEC,9,3,899,6,10,4
+7,AP Top 25,154,Wake Forest,ACC,11,1,1348,7,6,63
+8,AP Top 25,2641,Texas Tech,Big 12,11,1,1278,9,8,29
+9,AP Top 25,252,BYU,Big 12,10,2,1172,8,9,59
+10,AP Top 25,84,Indiana,Big Ten,10,2,1124,11,11,37
+11,AP Top 25,2294,Iowa,Big Ten,10,2,1069,10,13,44
+12,AP Top 25,30,USC,Big Ten,9,3,942,12,14,9
+13,AP Top 25,333,Alabama,SEC,9,3,899,13,10,4
 14,AP Top 25,12,Arizona,Big 12,9,3,788,16,22,54
-15,AP Top 25,26,UCLA,Big Ten,10,2,771,9,12,25
+15,AP Top 25,26,UCLA,Big Ten,10,2,771,14,12,25
 16,AP Top 25,248,Houston,Big 12,9,3,649,18,17,57
-17,AP Top 25,201,Oklahoma,SEC,8,4,554,17,19,17
-18,AP Top 25,57,Florida,SEC,8,4,450,20,20,10
-19,AP Top 25,264,Washington,Big Ten,8,4,313,24,32,24
-20,AP Top 25,194,Ohio State,Big Ten,8,4,303,21,15,5
-21,AP Top 25,2483,Oregon,Big Ten,8,4,299,12,16,3
+17,AP Top 25,201,Oklahoma,SEC,8,4,554,15,19,17
+18,AP Top 25,57,Florida,SEC,8,4,450,19,20,10
+19,AP Top 25,264,Washington,Big Ten,8,4,313,22,32,24
+20,AP Top 25,194,Ohio State,Big Ten,8,4,303,20,15,5
+21,AP Top 25,2483,Oregon,Big Ten,8,4,299,17,16,3
 22,AP Top 25,2335,Liberty,C-USA,11,1,281,,30,79
 23,AP Top 25,68,Boise State,Pac-12,10,2,276,,21,74
-24,AP Top 25,145,Ole Miss,SEC,8,4,252,22,18,14
-25,AP Top 25,2,Auburn,SEC,8,4,247,,24,18
-26,AP receiving votes,96,Kentucky,SEC,8,4,118,,25,23
+24,AP Top 25,145,Ole Miss,SEC,8,4,252,21,18,14
+25,AP Top 25,2,Auburn,SEC,8,4,247,23,24,18
+26,AP receiving votes,96,Kentucky,SEC,8,4,118,24,25,23
 27,AP receiving votes,167,New Mexico,Mountain West,10,2,107,,28,112
 28,AP receiving votes,2636,UTSA,American,10,2,48,,26,72
 29,AP receiving votes,2649,Toledo,MAC,10,2,27,,41,116
 30,AP receiving votes,2449,North Dakota State,Mountain West,10,2,14,,34,131
 31,AP receiving votes,197,Oklahoma State,Big 12,8,4,9,,31,65
-32,AP receiving votes,97,Louisville,ACC,8,4,8,19,27,41
-33,AP receiving votes,275,Wisconsin,Big Ten,8,4,5,,29,30
+32,AP receiving votes,97,Louisville,ACC,8,4,8,,27,41
+33,AP receiving votes,275,Wisconsin,Big Ten,8,4,5,25,29,30
 34,AP receiving votes,55,Jacksonville State,C-USA,9,3,3,,57,93
 35,AP receiving votes,2084,Buffalo,MAC,9,3,2,,63,120
-36,AP receiving votes,142,Missouri,SEC,7,5,2,23,33,19
+36,AP receiving votes,142,Missouri,SEC,7,5,2,,33,19
 37,Projected,99,LSU,SEC,7,5,,,23,8
 38,Projected,228,Clemson,ACC,8,4,,,35,16
 39,Projected,77,Northwestern,Big Ten,7,5,,,36,60
-40,Projected,158,Nebraska,Big Ten,7,5,,25,37,22
+40,Projected,158,Nebraska,Big Ten,7,5,,,37,22
 41,Projected,256,James Madison,Sun Belt,9,3,,,38,101
 42,Projected,150,Duke,ACC,7,5,,,39,69
 43,Projected,2348,Louisiana Tech,Sun Belt,9,3,,,40,124

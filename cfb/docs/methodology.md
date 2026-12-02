@@ -342,7 +342,7 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
     but give up nothing in expected points (+0.04 EPA per play either way), because a miss leaves third and short.
 - **Third-down luck.** Conversion rate minus 6.9 + 0.756 x the mean of run and pass success on 1st and 10, a line
   refitted across FBS each build. Chance alone is 42% of the spread in third-down rates.
-- **Boom.** EPA per play minus (0.0203 x success % - 0.813), also refitted each build.
+- **Boom.** EPA per play minus (0.0201 x success % - 0.808), also refitted each build.
 - **Mix and execution.** Against the average FBS team's share and EPA at each of the four throw depths: mix =
   sum of (share - league share) x league EPA, execution = sum of share x (EPA - league EPA). They add up to the
   team's edge on charted throws (asserted). The write-up used the 76 power-set teams as the league because that
@@ -388,17 +388,26 @@ that sits exactly on a rounding boundary can differ by one unit in the last plac
 
 ## Timing caveats
 
-- As of the 2026-11-29 refresh: games through Saturday Nov 28 (the regular season is complete apart from the
-  conference championship games and Army-Navy), AP poll of Nov 29, CFP ranking of Nov 24 (which covers games through
-  Nov 21), ESPN FPI as ESPN updated it on Nov 29. The AP poll is the newest poll again, so "currently ranked" uses it.
+- As of the 2026-12-01 refresh: games through Saturday Nov 28 (the regular season is complete apart from the
+  conference championship games and Army-Navy), AP poll of Nov 29, CFP ranking of Dec 1 (which covers games through
+  Nov 28), ESPN FPI as ESPN updated it on Dec 1. The CFP ranking is the newest poll again, so "currently ranked"
+  uses it.
 - A committee ranking never reflects games played after its cutoff. The Nov 17 ranking, for example, had UCLA
   fourth at 10-0 while the data already showed 10-1.
-- The next CFP ranking is due Dec 1. A new AP poll follows each weekend.
+- The final CFP ranking and the bracket are due on Selection Day, Sunday Dec 6. A new AP poll follows each weekend.
 - **When the poll feed trails a release**, the committee's ranking is entered by hand in
   `data/manual/published.json` from collegefootballplayoff.com and checked against ESPN's rankings data; the build
   uses it until the feed has that week and then compares the two. The Nov 24 ranking was entered this way, and the
-  feed's copy, when it arrived, matched. The AP poll works the same way (the Nov 29 poll was entered by hand from
+  feed's copy, when it arrived, matched. The Dec 1 ranking was written by `pipeline/fetch_polls.py` from ESPN's
+  rankings data on the night of the release and checked against the committee's article: the same 25 teams in the
+  same order, covering games through Nov 28. The AP poll works the same way (the Nov 29 poll was entered by hand from
   ESPN's rankings data and checked against the AP's own article).
+- **EPA is revised upstream.** cfbfastR recomputes expected points as the season goes, so a refresh can change the
+  EPA of plays from months ago. The 2026-12-01 refresh changed nearly every play's EPA a little while the play
+  counts barely moved (none in the down-and-distance tables, two more pass attempts and one more run in the passing
+  and rushing tables). Across FBS offenses, EPA per play moved by
+  at most 0.011 (average 0.064 to 0.062), the old and new values correlate 0.999, and no team moved more than 8
+  places by it. EPA figures quoted in this document date from the build they were written for.
 - **ESPN FPI, strength of record and strength of schedule** come from the newer of two copies of ESPN's data: the
   weekly snapshot in cfbfastR-cfb-data and ESPN's own FPI page data, which is refreshed daily. `resume.json` records
   the date (`fpi_as_of`) and which copy was used (`fpi_source`).
