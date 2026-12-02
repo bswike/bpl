@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { CURRENT_SEASON, fmtDate, isValidId, pct, rec, signed, teamHref, useCfb } from './data';
+import { CURRENT_SEASON, fmtDate, isValidId, pct, pollTrail, pollWeeks, rec, signed, teamHref, useCfb } from './data';
 import Profile from './Profile';
 import SortTable from './SortTable';
 import { colT50, colTeam, teamStatCols } from './columns';
@@ -295,6 +295,7 @@ export default function Team() {
 
   const { meta, ap_polls, home_away_splits } = base.data;
   const ap = ap_polls.filter((p) => p.team_id === teamId).sort((a, b) => a.poll_week - b.poll_week);
+  const trail = pollTrail(ap, [...new Set(ap_polls.map((p) => p.poll_week))].sort((a, b) => a - b));
   const histLoading = !hist.data && !hist.error;
 
   // The current season as a history row, so it sits on top of the past ones.
@@ -413,16 +414,18 @@ export default function Team() {
         <tbody>
           <tr><th>Record</th><td>{rec(t.wins, t.losses)}</td></tr>
           <tr><th>AP</th><td>{t.ap_rank ? `#${t.ap_rank}` : t.ap_status || 'Unranked'}{t.ap_points ? ` (${t.ap_points} pts)` : ''} <span className="muted">{fmtDate(meta.ap_poll.released)}</span></td></tr>
-          {ap.length > 0 && (
+          {trail.length > 0 && (
             <tr>
               <th>AP by week</th>
               <td className="poll-trail">
-                {ap.map((p, i) => (
-                  <Fragment key={p.poll_week}>
+                {trail.map((p, i) => (
+                  <Fragment key={p.unranked ? `nr${p.from}` : p.week}>
                     {i > 0 && <span className="muted"> → </span>}
-                    <span title={p.label}>
-                      <span className="muted">{p.poll_week === 1 ? 'Pre' : `W${p.poll_week}`}</span> <b>#{p.rank}</b>
-                    </span>
+                    {p.unranked ? (
+                      <span className="muted" title="Not ranked">{pollWeeks(p.from, p.to)} NR</span>
+                    ) : (
+                      <span title={p.label}><span className="muted">{pollWeeks(p.week)}</span> <b>#{p.rank}</b></span>
+                    )}
                   </Fragment>
                 ))}
               </td>

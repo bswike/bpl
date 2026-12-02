@@ -1,4 +1,4 @@
-import { fixed, num, pct, signed } from './data.js';
+import { describeForPage, fixed, num, pct, signed } from './data.js';
 
 // The stat profile on team pages (Profile.jsx): which numbers are charted, how they are worded and which end is better.
 //
@@ -170,7 +170,7 @@ export const SIGNALS = [
 /** A group with each stat's tooltip taken from columns (key -> description), as the Signals page takes them. */
 export const described = (g, columns) => ({
   ...g,
-  blocks: g.blocks.map((b) => ({ ...b, stats: b.stats.map((s) => ({ ...s, title: columns[s.key] ?? s.title })) })),
+  blocks: g.blocks.map((b) => ({ ...b, stats: b.stats.map((s) => ({ ...s, title: describeForPage(columns[s.key]) ?? s.title })) })),
 });
 
 // ---- which team each side of a group shows -------------------------------------------------------------

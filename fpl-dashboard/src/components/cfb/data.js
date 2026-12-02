@@ -101,6 +101,37 @@ export const PLAYER_CATS = [
 ];
 
 /**
+ * A column description from the data files as the page shows it: without the note on how the value is stored
+ * ("(0-1)"), since the page prints it as a percentage or in points.
+ */
+export const describeForPage = (text) => (text == null ? text : text.replace(/ \((?:0-1|-1 to 1)\)/g, ''));
+
+/**
+ * A team's AP poll history with the unranked stretches kept: { week, rank, label } for a ranked week and
+ * { unranked: true, from, to } for a run of weeks out of the poll. rows: the team's rows of ap_polls.json (ranked
+ * weeks only); weeks: every poll week of the season so far, in order. Empty for a team that was never ranked.
+ */
+export function pollTrail(rows, weeks) {
+  const byWeek = new Map(rows.map((r) => [r.poll_week, r]));
+  if (!byWeek.size) return [];
+  const out = [];
+  for (const week of weeks) {
+    const r = byWeek.get(week);
+    const last = out[out.length - 1];
+    if (r) out.push({ week, rank: r.rank, label: r.label });
+    else if (last?.unranked) last.to = week;
+    else out.push({ unranked: true, from: week, to: week });
+  }
+  return out;
+}
+
+/** Poll weeks as the trail prints them: "Pre", "W5", "W4–12", "Pre–W3". Week 1 is the preseason poll. */
+export function pollWeeks(from, to = from) {
+  const one = (w) => (w === 1 ? 'Pre' : `W${w}`);
+  return from === to ? one(from) : `${one(from)}–${from === 1 ? one(to) : to}`;
+}
+
+/**
  * The team the search box should jump to while the reader types or picks, or null to wait for Enter.
  * A name picked from the suggestion list jumps at once. Typed text jumps only when it is one team's whole name and no
  * other team's name starts with it: "Ohio" is also the start of "Ohio State", so it waits.

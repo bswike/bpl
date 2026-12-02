@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SortTable from './SortTable';
-import { filterTeams, fixed, num, pct, signed, useCfb } from './data';
+import { describeForPage, filterTeams, fixed, num, pct, signed, useCfb } from './data';
 import { colConf, colNg, colRecord, colT50, colTeam } from './columns';
 import { ConfFilter, Counted, Status, ViewLinks } from './ui';
 
@@ -124,7 +124,7 @@ function viewCols(view, tip) {
 
 const NOTES = {
   luck: (s) => `Played like = the wins a team's non-garbage margin and its time in the lead predict. Luck = wins minus that; one standard deviation is ${s.constants.luck_sd} wins, and it has not carried into the next season. Garbage = garbage-time points per game. Net = comeback wins from 10+ down minus blown leads of 10+.`,
-  resume: () => 'Par = the wins rosters of this talent tier usually get against the same tiers of opponent this season. Expired = wins over teams that have since dropped out of the AP poll. FPI−SOR: positive means the record is ahead of the team.',
+  resume: () => 'Par = the wins rosters of this talent tier usually get against the same tiers of opponent this season. Expired = wins over teams that were AP-ranked at some point but are not in the latest poll. FPI−SOR: positive means the record is ahead of the team.',
   calls: () => 'Leak = the gap between pass and run success on 1st & 10, times how often the offense calls the worse one: passing too little, or running too little where marked “run”. Tax = the conversion rate given up by passing on 3rd or 4th & 1-2, at the FBS rates below. 3rd-down luck = conversion rate against what 1st-down success predicts. Boom = EPA per play beyond what the success rate predicts.',
   pass: () => 'Mix = what the choice of throw depths is worth; Execution = what the results at each depth are worth. Cost = what throws at or behind the line (screens, swing passes and checkdowns together) give up against the team’s other throws, per attempt. Padded = deep completion rate with league-average throws added.',
   run: () => 'Runner−line = highlight yards minus line yards, each in standard deviations: positive means the ground game leans on long runs, negative on the blocking. QB runs are scrambles and designed runs together.',
@@ -281,7 +281,7 @@ export default function Signals() {
   const s = data?.signals;
   const columns = useMemo(() => {
     if (!s || view === 'trust') return [];
-    return [colT50(basisOf), colTeam, colConf(), ...viewCols(view, (key) => s.columns[key])];
+    return [colT50(basisOf), colTeam, colConf(), ...viewCols(view, (key) => describeForPage(s.columns[key]))];
   }, [s, view]);
   // each row is the team's identity and season numbers (teams.json) with its signals laid over them
   const all = useMemo(() => {

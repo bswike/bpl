@@ -14,7 +14,7 @@ export default function About() {
       <ul>
         <li>Games: {m.completed_games} completed regular-season games through {fmtDate(m.games_through, true)}, {m.fbs_teams} FBS teams.</li>
         <li>AP poll: released {fmtDate(m.ap_poll.released, true)} ({m.ap_poll.polls_this_season} polls this season, preseason included).</li>
-        <li>CFP committee ranking: released {fmtDate(m.cfp.released, true)}. It was made before any later games. Next release {fmtDate(m.cfp.next_release, true)}.</li>
+        <li>CFP committee ranking: released {fmtDate(m.cfp.released, true)}. It was made before any later games.{m.cfp.next_release ? ` Next release ${fmtDate(m.cfp.next_release, true)}.` : ''}</li>
         <li>247Sports Team Talent Composite: last updated {fmtDate(m.talent.last_updated, true)}. It ranks roster talent before the season and does not change during it.</li>
       </ul>
 
@@ -36,7 +36,8 @@ export default function About() {
           Each game earns points: a win starts at +1, a loss at −1, and your answers add or take away from that. Ranked
           wins count more the higher the opponent was ranked; wins over bad teams count less the worse their record, and home losses and late-season losses cost extra. Margin is scored in bands (1-3 points, one score, two scores, 17+), so close losses hurt less and blowouts count more. Schedule credit rates opponents by SRS (margin adjusted for
           who they played), so a good record in a weak conference doesn’t pass for a strong opponent. A win is always worth at least +0.25 and a loss always costs
-          at least 0.5, so no loss outscores a win. Scores are scaled to 11 games. “Starting QB” is the passer who led a
+          at least 0.5, so no loss outscores a win. Scores are put on the number of games a typical team has played, so an extra game
+          neither helps nor hurts. “Starting QB” is the passer who led a
           team in attempts in most of its games.
         </dd>
         <dt>Talent tiers</dt>
@@ -129,6 +130,22 @@ export default function About() {
           at the end, the two offenses’ signals side by side. The numbers cover the
           whole season to date, so for a game already played they include that game. Nothing is adjusted for opponent, and
           the projected spread is this site’s model, not a betting line.
+        </dd>
+        <dt>Matchups</dt>
+        <dd>
+          The games still to be played, each with this site’s projected spread and a link to its matchup view, and a
+          builder that sets any two FBS teams against each other the same way. A matchup of two teams that are not
+          scheduled to meet is only their season numbers side by side: it is not a prediction.
+        </dd>
+        <dt>AP by week (team pages)</dt>
+        <dd>
+          The team’s rank in each AP poll of the season, from the preseason poll (Pre) to the latest. NR marks the
+          weeks it was not ranked. A team that was never ranked has no line.
+        </dd>
+        <dt>Column guide and stat guide</dt>
+        <dd>
+          Under each table and each group of strips, a list of what every column or stat means. It is the same wording
+          as the notes that appear when a mouse rests on a heading, for readers on a phone.
         </dd>
         <dt>Stat profile (team pages)</dt>
         <dd>

@@ -163,7 +163,10 @@ describe('profile against the data', () => {
     expect(rowsOf(tables.teams)).toBe(tables.teams);
     const stats = SIGNALS.flatMap((g) => described(g, tables.signals.columns).blocks.flatMap((b) => b.stats));
     expect(stats.length).toBeGreaterThanOrEqual(20);
-    for (const s of stats) expect(s.title, s.key).toBe(tables.signals.columns[s.key]);
+    // the same wording as the data file, minus its note on stored units, which the page does not show
+    for (const s of stats) expect(s.title, s.key).toBe(tables.signals.columns[s.key].replace(/ \((0-1|-1 to 1)\)/g, ''));
+    expect(stats.some((s) => /\(0-1\)|\(-1 to 1\)/.test(s.title))).toBe(false);
+    expect(stats.find((s) => s.key === 'first_down_leak').title.startsWith('First-down leak: the gap')).toBe(true);
     for (const s of stats) expect(s.title.length, s.key).toBeGreaterThan(10);
     expect(SIGNALS.flatMap((g) => g.blocks.flatMap((b) => b.stats)).every((s) => s.title === undefined)).toBe(true); // the shared list is untouched
   });

@@ -133,6 +133,18 @@ function Group({ g, lookup }) {
         )}
         {g.blocks.map(block)}
       </div>
+      {/* the labels' tooltips, listed, because a phone cannot hover */}
+      <details className="col-guide">
+        <summary>Stat guide</summary>
+        <dl>
+          {g.blocks.flatMap((b) => b.stats).filter((s) => s.title).map((s) => (
+            <div key={s.id}>
+              <dt>{s.label}</dt>
+              <dd>{s.title}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </div>
   );
 }
