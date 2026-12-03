@@ -9,6 +9,7 @@ import './cfb.css';
 const About = lazy(() => import('./About'));
 const Downs = lazy(() => import('./Downs'));
 const FcsTeam = lazy(() => import('./FcsTeam'));
+const FloridaPostmortem = lazy(() => import('./FloridaPostmortem'));
 const FunModel = lazy(() => import('./FunModel'));
 const Game = lazy(() => import('./Game'));
 const LsuPostmortem = lazy(() => import('./LsuPostmortem'));
@@ -67,6 +68,7 @@ export default function CfbApp() {
       && !pathname.startsWith('/cfb/matchups')
       && !pathname.startsWith('/cfb/model')
       && !pathname.startsWith('/cfb/lsu/')
+      && !pathname.startsWith('/cfb/florida/')
     ) {
       document.title = 'CFB 2026 Team Metrics';
     }
@@ -97,6 +99,8 @@ export default function CfbApp() {
             <Route path="model/fun" element={<FunModel />} />
             <Route path="lsu/postmortum" element={<LsuPostmortem />} />
             <Route path="lsu/postmortem" element={<LsuPostmortem />} />
+            <Route path="florida/postmortum" element={<FloridaPostmortem />} />
+            <Route path="florida/postmortem" element={<FloridaPostmortem />} />
             <Route path="matchups" element={<Matchups />} />
             <Route path="resume" element={<Resume />} />
             <Route path="team/:id" element={<TeamRoute />} />

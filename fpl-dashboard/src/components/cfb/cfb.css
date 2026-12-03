@@ -257,6 +257,8 @@
 .cfb .pm-article .pm-ol li { margin: 4px 0; }
 .cfb-t tbody tr.pm-loss-row td { background: #fdf0ef; }
 .cfb-t tbody tr.pm-loss-row:hover td { background: #e6eefb; }
+.cfb-t tbody tr.pm-win-row td { background: #eef7ec; }
+.cfb-t tbody tr.pm-win-row:hover td { background: #e6eefb; }
 .cfb .pm-dossier { border-top: 1px solid #d8dee6; padding-top: 8px; margin-top: 12px; }
 .cfb .pm-dossier h4 { font-size: 13px; font-weight: bold; margin: 0 0 3px; }
 .cfb .pm-dossier-head { margin: 2px 0; font-size: 12.5px; }

@@ -28,7 +28,7 @@ write('teams.json', teams);
 
 for (const name of ['meta', 'top50', 'home_away_splits', 'ap_polls', 'ap_receiving_votes', 'cfp_rankings', 'upcoming', 'resume',
   'passing_offense', 'passing_defense', 'passing_players', 'rushing_offense', 'rushing_defense', 'rushing_players',
-  'tendencies_neutral', 'tendencies_all', 'downs_offense', 'downs_defense', 'signals', 'power_model', 'eye_test', 'lsu_postmortem']) {
+  'tendencies_neutral', 'tendencies_all', 'downs_offense', 'downs_defense', 'signals', 'power_model', 'eye_test', 'lsu_postmortem', 'florida_postmortem']) {
   write(`${name}.json`, read(name));
 }
 
