@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BOX_SHARDS, CURRENT_SEASON, PLAYER_CATS, fmtDate, isValidId, rec, teamHref, useCfb } from './data';
 import { Matchup } from './Profile';
-import { Status, TeamLink, ViewLinks } from './ui';
+import { FcsName, Status, TeamLink, ViewLinks } from './ui';
 
 // A game page. A played game shows its box score, and for a current-season game between two FBS teams a second view
 // sets the teams' season numbers against each other. A game still to be played has only that matchup view.
@@ -10,7 +10,7 @@ import { Status, TeamLink, ViewLinks } from './ui';
 const VIEWS = [['box', 'Box score'], ['matchup', 'Season matchup']];
 
 function TeamName({ side, season }) {
-  return side.fbs ? <Link to={teamHref(side.id, season)}>{side.name}</Link> : <>{side.name} <span className="muted">(FCS)</span></>;
+  return side.fbs ? <Link to={teamHref(side.id, season)}>{side.name}</Link> : <FcsName id={side.id} name={side.name} />;
 }
 
 function PlayerTable({ title, cols, rows, season }) {

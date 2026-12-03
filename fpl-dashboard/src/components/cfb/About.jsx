@@ -131,6 +131,13 @@ export default function About() {
           whole season to date, so for a game already played they include that game. Nothing is adjusted for opponent, and
           the projected spread is this site’s model, not a betting line.
         </dd>
+        <dt>FCS teams (Lamar)</dt>
+        <dd>
+          The site covers the FBS. An FCS team gets a page when there is a reason to look at it: Lamar is here because
+          Northern Illinois hired its head coach on Nov 30, 2026. Such a team is not rated or ranked against FBS teams. Its
+          page is built from ESPN’s box scores and play-by-play of its own games, with the same run/pass and success
+          definitions as the FBS pages and no EPA, plus facts about the coach from the sources listed on the page.
+        </dd>
         <dt>Matchups</dt>
         <dd>
           The games still to be played, each with this site’s projected spread and a link to its matchup view, and a

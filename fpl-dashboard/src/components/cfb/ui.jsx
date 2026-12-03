@@ -170,14 +170,37 @@ export function ViewLinks({ views, view }) {
   );
 }
 
-/** Compact header input to jump directly to any FBS team page using native datalist autocomplete. */
+/**
+ * An FCS team's name: a link when it is one of the few with a page here (fcs/index.json), plain text otherwise.
+ * note: also print "(FCS)" after it, as the game tables do.
+ */
+export function FcsName({ id, name, note = true }) {
+  const { data } = useCfb('fcs/index');
+  const page = data?.['fcs/index'].some((t) => t.team_id === id);
+  return <>{page ? <Link to={`/cfb/team/${id}`}>{name}</Link> : name}{note && <> <span className="muted">(FCS)</span></>}</>;
+}
+
+/** On an FBS team's page: why an FCS team is featured, when the reason is this team (NIU hired Lamar's coach). */
+export function FcsLinks({ teamId }) {
+  const { data } = useCfb('fcs/index');
+  const mine = (data?.['fcs/index'] || []).flatMap((t) => t.linked_fbs.filter((x) => x.team_id === teamId).map((x) => ({ ...x, fcs: t })));
+  return mine.map((x) => (
+    <p className="note" key={x.fcs.team_id}>
+      {x.note} <Link to={`/cfb/team/${x.fcs.team_id}`}>{x.fcs.team}’s page</Link>
+    </p>
+  ));
+}
+
+/** Compact header input to jump directly to a team page using native datalist autocomplete. */
 export function TeamJump() {
   const { data } = useCfb('teams');
+  const fcs = useCfb('fcs/index');
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  // the FBS teams, and the few FCS teams with a page
   const teams = useMemo(
-    () => (data?.teams ? [...data.teams].sort((a, b) => a.team.localeCompare(b.team)) : []),
-    [data],
+    () => (data?.teams ? [...data.teams, ...(fcs.data?.['fcs/index'] || [])].sort((a, b) => a.team.localeCompare(b.team)) : []),
+    [data, fcs.data],
   );
   const findTeam = (text) => {
     const q = text.trim().toLowerCase();
@@ -214,11 +237,11 @@ export function TeamJump() {
         value={query}
         onChange={onChange}
         placeholder="Jump to team…"
-        aria-label="Jump to an FBS team"
+        aria-label="Jump to a team"
         autoComplete="off"
       />
       <datalist id="cfb-teams-list">
-        {teams.map((t) => <option key={t.team_id} value={t.team} />)}
+        {teams.map((t) => <option key={t.team_id} value={t.team} label={t.level === 'FCS' ? `${t.team} (FCS)` : undefined} />)}
       </datalist>
     </form>
   );

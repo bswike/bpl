@@ -372,6 +372,46 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
   The write-up's guess that Colorado State's +0.26 EPA per play was a scoring error was checked and is wrong: that
   offense scored 33 points a game, and the figure is still +0.19 without its ten best plays.
 
+## Featured FCS teams
+
+The feeds behind the site hold FBS games only: of Lamar's twelve 2026 games they have one, the loss at Louisiana.
+`pipeline/fcs_fetch.py` downloads ESPN's own data for a team named in `data/manual/fcs_teams.json` (its schedule for
+each listed season, the box score and play-by-play of every game this season, and each week's polls), and
+`pipeline/fcs_team.py` builds its page from them. Lamar was added on 2026-12-03, three days after NIU named its
+head coach, Pete Rossomando, as its next coach.
+
+- **Records and results** come from ESPN's schedule. Past seasons' records are also entered by hand with their
+  sources and the build stops if the two disagree. Conference games are the ones ESPN marks as such.
+- **Box numbers** are ESPN's team box scores, summed, for the team and for its opponents. As in any college box
+  score, a sack is a rushing attempt and its yards come off the rushing total.
+- **Plays.** ESPN's play-by-play for these games is the stat crew's text with a play type, without the FBS feed's
+  ready-made flags. A play is classified from its type, and from the first thing the text says happened when the
+  type is ambiguous (a fumble, a play wiped out by a penalty). Kneel-downs, spikes and snaps charged to the team
+  are left out and penalty-wiped plays count for tendencies but not for success, as in the FBS tables. The
+  tendency and success columns are then produced by the same functions as the FBS tables (`tendencies._row`,
+  `downs._row`), so the definitions cannot drift apart. "Pass+/-" compares the team with what FBS offenses do on
+  the same downs and distances.
+- **Entries ESPN corrected and left in place.** When a stat crew fixes a play, ESPN keeps the old entry beside the
+  new one. The old one starts "0 yards from the end zone". Such an entry is dropped when a corrected twin sits
+  within two places of it (same quarter, offense, down, distance and player); one with no twin is kept as a real
+  play with a bad yard line. In Lamar's season this removes six entries: five in the Louisiana game (four passes and a
+  kickoff) and a kickoff at Nicholls. Only the four passes affect a number on the page.
+- **No EPA.** cfbfastR computes expected points only for the games in its feed.
+- **Poll.** The FCS Coaches Poll is the only FCS poll in ESPN's data. The Stats Perform poll and the playoff seed
+  are not in it; the seed is entered by hand.
+- **Checked:** against the box scores of all 24 team-games, pass attempts counted from the plays match exactly in
+  21 and are one short in three; third-down attempts are within one in all 24 and conversions in 23; runs plus
+  sacks are within three of the box's rushing attempts, which also count kneel-downs and team snaps. Season
+  records for 2023-2025 (6-5, 7-5, 8-5) match the hand-entered ones. Quarter scores add up to the finals.
+- **Against the FBS feed.** The Louisiana game is in both sources. Counted here it has 131 called plays and 66
+  pass plays; the site's own cache has 133 and 68. The difference is two of the corrected entries, which the FBS
+  feed keeps (it fills in their yard line, so they no longer look wrong) and this build drops. The box score sides
+  with this build: pass attempts match it exactly for both teams. So the FBS tables carry a few double-counted
+  plays in games whose play-by-play was corrected; how many across the season has not been measured.
+- **Weak spots:** an FCS schedule, so nothing here compares with the FBS numbers on the rest of the site. The
+  clock in this play-by-play is coarse, so "the last two minutes of the half" in the neutral-situation rule is
+  approximate. Drive results are ESPN's labels.
+
 ## Home, away and neutral
 
 - Site comes from the feed's neutral-site flag. Ten games are neutral: North Carolina-TCU, Auburn-Baylor,

@@ -4,7 +4,7 @@ import { CURRENT_SEASON, fmtDate, isValidId, pct, pollTrail, pollWeeks, rec, sig
 import Profile from './Profile';
 import SortTable from './SortTable';
 import { colT50, colTeam, teamStatCols } from './columns';
-import { ConfCell, SeasonStrip, Status } from './ui';
+import { ConfCell, FcsLinks, FcsName, SeasonStrip, Status } from './ui';
 
 const SPLIT_HEAD = ['', 'G', 'W-L', 'Vs. Currently\nRanked', 'Yes', 'No', '1-25', '26-50', '51-75', '76+', 'Lead%', 'Tied%', 'Trail%', 'AvgLead', 'NG Marg'];
 const AP_GROUP = 'Opp. AP-ranked at least\nonce this season';
@@ -101,7 +101,7 @@ function GameLog({ games, season, upcoming = [], rankNow = {} }) {
                 <td title={g.venue}>{siteMark[g.site]}</td>
                 <td className="l">
                   {g.opp_cur_rank != null && <span className="orank" title="Rank in the latest poll">{g.opp_cur_rank}</span>}
-                  {g.opp_is_fbs ? <Link to={teamHref(g.opp_id, season)}>{g.opp}</Link> : <>{g.opp} <span className="muted">(FCS)</span></>}
+                  {g.opp_is_fbs ? <Link to={teamHref(g.opp_id, season)}>{g.opp}</Link> : <FcsName id={g.opp_id} name={g.opp} />}
                   {g.opp_ever_ap_ranked && <span className="dag" title="AP-ranked at least once this season">†</span>}
                 </td>
                 {showTal && <td>{g.opp_talent_rank ?? ''}</td>}
@@ -129,7 +129,7 @@ function GameLog({ games, season, upcoming = [], rankNow = {} }) {
                 <td title={g.venue}>{siteMark[g.site]}</td>
                 <td className="l">
                   {g.opp_cur_rank != null && <span className="orank" title="Rank in the latest poll">{g.opp_cur_rank}</span>}
-                  {g.opp_id == null ? 'TBD' : g.opp_is_fbs ? <Link to={teamHref(g.opp_id)}>{g.opp}</Link> : <>{g.opp} <span className="muted">(FCS)</span></>}
+                  {g.opp_id == null ? 'TBD' : g.opp_is_fbs ? <Link to={teamHref(g.opp_id)}>{g.opp}</Link> : <FcsName id={g.opp_id} name={g.opp} />}
                   {g.opp_ever_ap_ranked && <span className="dag" title="AP-ranked at least once this season">†</span>}
                 </td>
                 {showTal && <td>{g.opp_talent_rank ?? ''}</td>}
@@ -437,6 +437,8 @@ export default function Team() {
           <tr><th>Model*</th><td>{rk(t.model_rank)} of {meta.fbs_teams} <span className="muted">site estimate</span></td></tr>
         </tbody>
       </table>
+
+      <FcsLinks teamId={teamId} />
 
       {/* season-long numbers, so it steps aside when the page is narrowed to home, away or neutral games */}
       {site === 'All' && <Profile team={t} teams={base.data.teams} />}

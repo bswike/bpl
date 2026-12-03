@@ -39,6 +39,12 @@ const { PROFILE_TABLES, buildProfileBundle } = await import(
 const profileBundle = buildProfileBundle(Object.fromEntries(PROFILE_TABLES.map((name) => [name, read(name)])));
 write('profile.json', profileBundle);
 
+// Featured FCS teams (pipeline/fcs_team.py): fcs/index.json for the search box and links, and one file per team.
+const fcsTeams = existsSync(join(SRC, 'fcs_index.json')) ? read('fcs_index') : [];
+mkdirSync(join(OUT, 'fcs'), { recursive: true });
+write(join('fcs', 'index.json'), fcsTeams);
+for (const t of fcsTeams) write(join('fcs', `${t.team_id}.json`), read(`fcs_${t.team_id}`));
+
 const byTeam = new Map();
 for (const g of read('games')) {
   if (!byTeam.has(g.team_id)) byTeam.set(g.team_id, []);

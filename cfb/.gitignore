@@ -12,3 +12,6 @@ data/raw/history/
 
 # box score feeds, re-downloaded by pipeline/fetch_box.sh
 data/raw/box/
+
+# ESPN downloads for the featured FCS teams, re-downloaded by pipeline/fcs_fetch.py
+data/raw/fcs/

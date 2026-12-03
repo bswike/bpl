@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { fmtDate, useCfb } from './data';
 import { Control, Ratings } from './pages';
 import { PageNav, Status, TeamJump } from './ui';
@@ -8,6 +8,7 @@ import './cfb.css';
 // Lazy-load secondary /cfb pages so the Ratings landing page stays lightweight.
 const About = lazy(() => import('./About'));
 const Downs = lazy(() => import('./Downs'));
+const FcsTeam = lazy(() => import('./FcsTeam'));
 const Game = lazy(() => import('./Game'));
 const Matchups = lazy(() => import('./Matchups'));
 const Passing = lazy(() => import('./Passing'));
@@ -17,6 +18,18 @@ const Rushing = lazy(() => import('./Rushing'));
 const Signals = lazy(() => import('./Signals'));
 const Team = lazy(() => import('./Team'));
 const Tendencies = lazy(() => import('./Tendencies'));
+
+/**
+ * A team page. The id is an FBS team's, or one of the few FCS teams with a page of their own (fcs/index.json). The
+ * list is tiny and the search box in the header has usually loaded it already; without it every id is an FBS team's.
+ */
+function TeamRoute() {
+  const { id } = useParams();
+  const { data, error } = useCfb('fcs/index');
+  useEffect(() => { import('./Team'); }, []); // fetch the usual page's script while the list loads
+  if (!data && !error) return <Status />;
+  return data?.['fcs/index'].some((t) => t.team_id === Number(id)) ? <FcsTeam /> : <Team />;
+}
 
 const NAV = [
   ['/cfb', 'Ratings', true],
@@ -76,7 +89,7 @@ export default function CfbApp() {
             <Route path="signals" element={<Signals />} />
             <Route path="matchups" element={<Matchups />} />
             <Route path="resume" element={<Resume />} />
-            <Route path="team/:id" element={<Team />} />
+            <Route path="team/:id" element={<TeamRoute />} />
             <Route path="game/:gameId" element={<Game />} />
             <Route path="player/:id" element={<Player />} />
             <Route path="about" element={<About />} />

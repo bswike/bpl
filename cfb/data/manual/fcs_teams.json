@@ -1,0 +1,69 @@
+{
+  "_comment": "FCS teams that get a page on the site, with the hand-entered facts about them and where each came from. Their games come from ESPN (pipeline/fcs_fetch.py, pipeline/fcs_team.py). Season records here are checked against ESPN's results by the build.",
+  "teams": [
+    {
+      "team_id": 2320,
+      "team": "Lamar",
+      "display_name": "Lamar Cardinals",
+      "conference": "Southland",
+      "seasons": [2023, 2024, 2025, 2026],
+      "why": "Northern Illinois named Lamar's head coach, Pete Rossomando, its next head coach on Nov 30, 2026.",
+      "linked_fbs": [
+        {
+          "team_id": 2459,
+          "note": "NIU named Lamar head coach Pete Rossomando its next head coach on Nov 30, 2026. He stays with Lamar through the FCS playoffs."
+        }
+      ],
+      "program": {
+        "stadium": "Provost Umphrey Stadium, Beaumont, Texas (16,000)",
+        "facts": [
+          "Football returned in 2010.",
+          "The 2026 Southland title, shared, is the program's first conference title since 1971.",
+          "2025 and 2026 are the first back-to-back FCS playoff seasons in program history. Lamar is the No. 4 seed in 2026.",
+          "In the three seasons before Rossomando arrived Lamar won five games in all, going 1-10 in 2022."
+        ]
+      },
+      "coach": {
+        "name": "Pete Rossomando",
+        "born": "April 7, 1972, Staten Island, New York",
+        "played": "Boston University, 1990-93 (offensive and defensive line)",
+        "hired": "Named Lamar's head coach on Dec 10, 2022.",
+        "next": "Named Northern Illinois head coach on Nov 30, 2026, succeeding interim coach Rob Harley. He remains Lamar's coach until its playoff run ends.",
+        "honors": [
+          "2026 Southland Coach of the Year",
+          "2026 Eddie Robinson Award finalist (FCS coach of the year)"
+        ],
+        "career": [
+          ["1994-98", "New Haven", "Offensive line, then defensive line and special teams"],
+          ["1999", "Northeastern", "Offensive line"],
+          ["2000", "Cortland", "Offensive coordinator, offensive line"],
+          ["2001-07", "Albany", "Offensive line; assistant head coach and offensive coordinator from 2005"],
+          ["2009-13", "New Haven", "Head coach (hired 2008)"],
+          ["2014-18", "Central Connecticut", "Head coach"],
+          ["2019", "Rutgers", "Offensive line"],
+          ["2020", "Vanderbilt", "Offensive line"],
+          ["2021-22", "Charlotte", "Offensive line; interim head coach for the last four games of 2022"],
+          ["2023-26", "Lamar", "Head coach"]
+        ],
+        "head_coach_before": [
+          {"school": "New Haven (Division II)", "years": "2009-13", "w": 42, "l": 13, "note": "Conference titles in 2010 (shared), 2011 and 2012; Division II playoffs in 2011 and 2012"},
+          {"school": "Central Connecticut (FCS)", "years": "2014-18", "w": 23, "l": 34, "note": "Conference champion at 6-0 in 2017, with an FCS playoff berth"},
+          {"school": "Charlotte (FBS, interim)", "years": "2022", "w": 2, "l": 2, "note": "Took over after Will Healy was fired on Oct 23, 2022"}
+        ]
+      },
+      "season_notes": {
+        "2023": {"w": 6, "l": 5, "conf": "5-2", "finish": "3rd", "note": "Picked seventh in the preseason poll. The five-win gain on 2022 was the fourth largest in FCS that season."},
+        "2024": {"w": 7, "l": 5, "conf": "4-3", "finish": "T-3rd", "note": "First appearance in the Stats Perform Top 25 (No. 22, after beating Weber State)."},
+        "2025": {"w": 8, "l": 5, "conf": "5-3", "finish": "2nd", "note": "First playoff berth since 2018 (lost 38-20 to Abilene Christian in the first round). Tied the school record for wins, with five of them by one possession."},
+        "2026": {"conf": "8-1", "finish": "T-1st", "note": "Southland co-champion and the No. 4 playoff seed, with a first-round bye."}
+      },
+      "sources": [
+        ["NIU's announcement of the hire, Nov 30, 2026", "https://niuhuskies.com/news/2026/11/30/pete-rossomando-named-niu-football-head-coach.aspx"],
+        ["WTVO Rockford via Yahoo Sports, Nov 30, 2026 (he stays through Lamar's playoff run)", "https://sports.yahoo.com/college-football/articles/niu-names-lamar-pete-rossomando-235609012.html"],
+        ["Lamar athletics, Sept 27, 2026: the program under Rossomando", "https://lamarcardinals.com/news/2026/9/27/lamar-footballs-prolific-rise-under-pete-rossomando.aspx"],
+        ["Wikipedia: Peter Rossomando (career and season records)", "https://en.wikipedia.org/wiki/Peter_Rossomando"],
+        ["Wikipedia: Lamar Cardinals football (stadium, titles, playoff appearances)", "https://en.wikipedia.org/wiki/Lamar_Cardinals_football"]
+      ]
+    }
+  ]
+}
