@@ -496,7 +496,8 @@ export default function FunModel() {
       <p className="asof">
         Companion model through {fmtDate(eye.games_through, true)} — quantifying <b>Fun Offenses</b>,{' '}
         <b>Strip-Sack / Havoc Defenses</b>, and <b>Final-4-Minutes Clutch DNA</b> separately from the{' '}
-        <Link to="/cfb/model">serious 4-layer Power Model →</Link>
+        <Link to="/cfb/model">serious 4-layer Power Model →</Link> ·{' '}
+        <Link to="/cfb/lsu/postmortum">Case study: How #1 Eye-Test LSU went 7–5 →</Link>
       </p>
       <ViewLinks views={VIEWS} view={view} />
 
