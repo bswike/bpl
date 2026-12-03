@@ -427,7 +427,8 @@ export default function PowerModel() {
         Opponent-adjusted, matchup-aware ratings through {fmtDate(model.games_through, true)} · Walk-forward W4–13 MAE{' '}
         <b>{fixed(w4.power.mae, 2)}</b> vs old SRS {fixed(w4.old_srs.mae, 2)} · Win Acc{' '}
         <b>{(w4.power.acc * 100).toFixed(1)}%</b> vs {(w4.old_srs.acc * 100).toFixed(1)}% ·{' '}
-        <Link to="/cfb/matchups">Run head-to-head matchup →</Link>
+        <Link to="/cfb/matchups">Run head-to-head matchup →</Link> ·{' '}
+        <Link to="/cfb/model/fun">Eye Test / Fun Model →</Link>
       </p>
       <ViewLinks views={VIEWS} view={view} />
 

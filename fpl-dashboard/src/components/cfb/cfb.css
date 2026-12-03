@@ -250,6 +250,7 @@
 .cfb .pm-battle h4 { font-size: 13px; font-weight: bold; margin: 8px 0 2px; }
 .cfb .pm-opp-pick { font-size: 12px; color: #444; }
 .cfb .pm-opp-pick select { font: inherit; font-size: 12px; }
+.cfb .et-badge { display: inline-block; padding: 0 5px; border: 1px solid #b8c0ca; border-radius: 2px; background: #eef1f5; font-size: 11px; color: #222; }
 
 /* passing page: long player names would eat a phone screen, so the pinned name column is clipped there */
 @media (max-width: 600px) {

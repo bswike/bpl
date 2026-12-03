@@ -9,6 +9,7 @@ import './cfb.css';
 const About = lazy(() => import('./About'));
 const Downs = lazy(() => import('./Downs'));
 const FcsTeam = lazy(() => import('./FcsTeam'));
+const FunModel = lazy(() => import('./FunModel'));
 const Game = lazy(() => import('./Game'));
 const Matchups = lazy(() => import('./Matchups'));
 const Passing = lazy(() => import('./Passing'));
@@ -91,6 +92,7 @@ export default function CfbApp() {
             <Route path="downs" element={<Downs />} />
             <Route path="signals" element={<Signals />} />
             <Route path="model" element={<PowerModel />} />
+            <Route path="model/fun" element={<FunModel />} />
             <Route path="matchups" element={<Matchups />} />
             <Route path="resume" element={<Resume />} />
             <Route path="team/:id" element={<TeamRoute />} />
