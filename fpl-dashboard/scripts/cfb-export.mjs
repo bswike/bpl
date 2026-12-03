@@ -28,8 +28,23 @@ write('teams.json', teams);
 
 for (const name of ['meta', 'top50', 'home_away_splits', 'ap_polls', 'ap_receiving_votes', 'cfp_rankings', 'upcoming', 'resume',
   'passing_offense', 'passing_defense', 'passing_players', 'rushing_offense', 'rushing_defense', 'rushing_players',
-  'tendencies_neutral', 'tendencies_all', 'downs_offense', 'downs_defense', 'signals']) {
+  'tendencies_neutral', 'tendencies_all', 'downs_offense', 'downs_defense', 'signals', 'power_model']) {
   write(`${name}.json`, read(name));
+}
+
+// Per-team situational game ledger (offense + defense across 8 down-and-distance x run/pass buckets)
+// split one file per team so matchup pages only download the two teams being compared (~4 KB each).
+if (existsSync(join(SRC, 'situational_games.json'))) {
+  const sit = read('situational_games');
+  mkdirSync(join(OUT, 'sit'), { recursive: true });
+  for (const [tid, games] of Object.entries(sit.teams)) {
+    write(join('sit', `${tid}.json`), {
+      season: sit.season,
+      games_through: sit.games_through,
+      buckets: sit.buckets,
+      games,
+    });
+  }
 }
 
 // Pre-merged stat-profile bundle so Team and Matchup pages fetch 1 compact file instead of 8 tables.

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BOX_SHARDS, CURRENT_SEASON, PLAYER_CATS, fmtDate, isValidId, rec, teamHref, useCfb } from './data';
+import MatchupModel from './MatchupModel';
 import { Matchup } from './Profile';
 import { FcsName, Status, TeamLink, ViewLinks } from './ui';
 
@@ -40,13 +41,13 @@ function PlayerTable({ title, cols, rows, season }) {
   );
 }
 
-/** Records and rankings of the two teams side by side, then the strips. a, b: rows of teams.json. */
-export function SeasonMatchup({ a, b, teams, meta }) {
+/** Records and rankings of the two teams side by side, then the Power Model & strips. a, b: rows of teams.json. */
+export function SeasonMatchup({ a, b, teams, meta, defaultSite = 'neutral' }) {
   const rows = [
     ['Record', (t) => `${rec(t.wins, t.losses)}${t.conf_w != null ? ` (${t.conf_w}-${t.conf_l} ${t.conference})` : ` (${t.conference})`}`],
     [`AP, ${fmtDate(meta.ap_poll.released)}`, (t) => (t.ap_rank ? `#${t.ap_rank}` : t.ap_status || 'Unranked')],
     [`CFP, ${fmtDate(meta.cfp.released)}`, (t) => (t.cfp_rank ? `#${t.cfp_rank}` : 'Unranked')],
-    ['Model (site estimate)', (t) => `#${t.model_rank}`],
+    ['Model* (Colley/SRS)', (t) => `#${t.model_rank}`],
     ['247 talent (preseason)', (t) => `#${t.talent_rank}`],
   ];
   return (
@@ -71,6 +72,7 @@ export function SeasonMatchup({ a, b, teams, meta }) {
           </tbody>
         </table>
       </div>
+      <MatchupModel key={`${a.team_id}-${b.team_id}-${defaultSite}`} a={a} b={b} defaultSite={defaultSite} />
       <Matchup a={a} b={b} teams={teams} />
     </>
   );
@@ -101,8 +103,16 @@ function Upcoming({ rows, teams, meta }) {
         {g.site === 'Neutral' ? ' · neutral site' : ''}
         {' · not yet played'}
       </p>
-      {spread && <p>Projected: <span className="proj">{spread}</span> <span className="muted">(this site’s model, not a betting line)</span></p>}
-      {opp ? <SeasonMatchup a={g.site === 'Home' ? opp : mine} b={g.site === 'Home' ? mine : opp} teams={teams} meta={meta} /> : (
+      {spread && <p>Colley/SRS baseline: <span className="proj">{spread}</span> <span className="muted">(see Power Model breakdown below; neither is a betting line)</span></p>}
+      {opp ? (
+        <SeasonMatchup
+          a={g.site === 'Home' ? opp : mine}
+          b={g.site === 'Home' ? mine : opp}
+          teams={teams}
+          meta={meta}
+          defaultSite={g.site === 'Neutral' ? 'neutral' : 'homeB'}
+        />
+      ) : (
         <p className="note">
           {g.opp_id == null ? 'The opponent is not set yet, so there is no matchup to show.' : `${g.opp} is an FCS team, so there are no season numbers to set against it.`}{' '}
           <TeamLink id={mine.team_id}>{mine.team}’s page</TeamLink> has that team’s numbers.
@@ -167,7 +177,13 @@ export default function Game() {
       {waiting ? <Status /> : view === 'matchup' ? (
         <>
           <p className="note">Season numbers through {fmtDate(season.data.meta.games_through)}, this game included.</p>
-          <SeasonMatchup a={pair[0]} b={pair[1]} teams={season.data.teams} meta={season.data.meta} />
+          <SeasonMatchup
+            a={pair[0]}
+            b={pair[1]}
+            teams={season.data.teams}
+            meta={season.data.meta}
+            defaultSite={b.neutral ? 'neutral' : 'homeB'}
+          />
         </>
       ) : (
         <>

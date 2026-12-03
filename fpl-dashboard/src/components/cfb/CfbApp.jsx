@@ -13,6 +13,7 @@ const Game = lazy(() => import('./Game'));
 const Matchups = lazy(() => import('./Matchups'));
 const Passing = lazy(() => import('./Passing'));
 const Player = lazy(() => import('./Player'));
+const PowerModel = lazy(() => import('./PowerModel'));
 const Resume = lazy(() => import('./Resume'));
 const Rushing = lazy(() => import('./Rushing'));
 const Signals = lazy(() => import('./Signals'));
@@ -39,6 +40,7 @@ const NAV = [
   ['/cfb/tendencies', 'Tendencies'],
   ['/cfb/downs', 'Down & Distance'],
   ['/cfb/signals', 'Signals'],
+  ['/cfb/model', 'Power Model'],
   ['/cfb/matchups', 'Matchups'],
   ['/cfb/resume', 'Resume Builder'],
 ];
@@ -61,6 +63,7 @@ export default function CfbApp() {
       && !pathname.startsWith('/cfb/game/')
       && !pathname.startsWith('/cfb/player/')
       && !pathname.startsWith('/cfb/matchups')
+      && !pathname.startsWith('/cfb/model')
     ) {
       document.title = 'CFB 2026 Team Metrics';
     }
@@ -87,6 +90,7 @@ export default function CfbApp() {
             <Route path="tendencies" element={<Tendencies />} />
             <Route path="downs" element={<Downs />} />
             <Route path="signals" element={<Signals />} />
+            <Route path="model" element={<PowerModel />} />
             <Route path="matchups" element={<Matchups />} />
             <Route path="resume" element={<Resume />} />
             <Route path="team/:id" element={<TeamRoute />} />

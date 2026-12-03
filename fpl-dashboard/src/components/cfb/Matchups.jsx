@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fmtDate, groupUpcomingGames, isValidId, rec, useCfb } from './data';
 import { SeasonMatchup } from './Game';
+import { formatModelSpread } from './powerModel';
 import { Status, TeamLink } from './ui';
 
 function SideLabel({ id, name, team, latestPoll }) {
@@ -15,7 +16,7 @@ function SideLabel({ id, name, team, latestPoll }) {
 }
 
 export default function Matchups() {
-  const { data, error } = useCfb('teams', 'upcoming', 'meta');
+  const { data, error } = useCfb('teams', 'upcoming', 'meta', 'power_model');
   const [params, setParams] = useSearchParams();
   const [copied, setCopied] = useState(false);
 
@@ -29,6 +30,10 @@ export default function Matchups() {
   const upcomingGames = useMemo(
     () => (data ? groupUpcomingGames(data.upcoming, teamsById) : []),
     [data, teamsById],
+  );
+  const powerByGame = useMemo(
+    () => (data?.power_model?.upcoming ? new Map(data.power_model.upcoming.map((u) => [u.game_id, u])) : new Map()),
+    [data],
   );
 
   const teamA = isValidId(aId) ? teamsById.get(aId) : null;
@@ -66,7 +71,11 @@ export default function Matchups() {
       <h2>Matchups</h2>
 
       <h3>Any two teams</h3>
-      <p className="note">Pick any two FBS teams to set each offense beside the other’s defense across every season stat and signal.</p>
+      <p className="note">
+        Pick any two FBS teams to run the live <Link to="/cfb/model">Power Model</Link> (spread, win probability,
+        8 situational down-and-distance × run/pass battlegrounds, passing depth clash, and Common Opponents situational
+        ledger) plus every season stat and signal side by side.
+      </p>
       <div className="matchup-pick">
         <label>
           Team A
@@ -117,31 +126,43 @@ export default function Matchups() {
                   <th className="l">Game</th>
                   <th className="l">Matchup</th>
                   <th className="l">Venue</th>
-                  <th title="Projected spread from this site's model. Not a betting line.">Model proj.</th>
+                  <th title="Projected spread from the 4-layer opponent-adjusted Power Model. Not a betting line.">Power Model</th>
+                  <th title="Projected win probability for the favored team from the Power Model">Win%</th>
+                  <th title="Baseline Colley/SRS spread (cap=24). Not a betting line.">Old SRS</th>
                   <th className="l" />
                 </tr>
               </thead>
               <tbody>
-                {upcomingGames.map((g) => (
-                  <tr key={g.game_id}>
-                    <td>{fmtDate(g.date)}</td>
-                    <td className="l">{g.note || ''}</td>
-                    <td className="l">
-                      <SideLabel id={g.aId} name={g.aName} team={g.aTeam} latestPoll={latestPoll} />
-                      {g.neutral ? ' vs ' : ' @ '}
-                      <SideLabel id={g.bId} name={g.bName} team={g.bTeam} latestPoll={latestPoll} />
-                    </td>
-                    <td className="l muted">{g.venue || ''}</td>
-                    <td className="proj">{g.spread || ''}</td>
-                    <td className="l">
-                      {g.bothFbs ? <Link to={`/cfb/game/${g.game_id}`}>Matchup →</Link> : <span className="muted">—</span>}
-                    </td>
-                  </tr>
-                ))}
+                {upcomingGames.map((g) => {
+                  const pm = powerByGame.get(g.game_id);
+                  const pmSpread = pm ? formatModelSpread(pm.spread, pm.a_team, pm.b_team) : '';
+                  const pmFavWp = pm ? Math.max(pm.win_prob, 1 - pm.win_prob) : null;
+                  return (
+                    <tr key={g.game_id}>
+                      <td>{fmtDate(g.date)}</td>
+                      <td className="l">{g.note || ''}</td>
+                      <td className="l">
+                        <SideLabel id={g.aId} name={g.aName} team={g.aTeam} latestPoll={latestPoll} />
+                        {g.neutral ? ' vs ' : ' @ '}
+                        <SideLabel id={g.bId} name={g.bName} team={g.bTeam} latestPoll={latestPoll} />
+                      </td>
+                      <td className="l muted">{g.venue || ''}</td>
+                      <td className="proj">{pmSpread}</td>
+                      <td>{pmFavWp != null ? `${(pmFavWp * 100).toFixed(1)}%` : ''}</td>
+                      <td className="muted">{g.spread || ''}</td>
+                      <td className="l">
+                        {g.bothFbs ? <Link to={`/cfb/game/${g.game_id}`}>Matchup →</Link> : <span className="muted">—</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-          <p className="note">Model proj. = this site’s model spread (SRS gap + fitted home edge), not a betting line.</p>
+          <p className="note">
+            Power Model = 4-layer opponent-adjusted situational model (<Link to="/cfb/model">details &amp; walk-forward backtest</Link>);
+            Old SRS = baseline 24-pt capped SRS spread. Neither is a betting line.
+          </p>
         </>
       )}
     </>

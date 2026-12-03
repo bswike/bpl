@@ -266,9 +266,11 @@ export default function Team() {
   const valid = isValidId(teamId);
   const [params] = useSearchParams();
   const base = useCfb(valid ? 'teams' : null, valid ? 'meta' : null, valid ? 'ap_polls' : null, valid ? 'home_away_splits' : null, valid ? 'upcoming' : null);
+  const pmData = useCfb(valid ? 'power_model' : null);
   const log = useCfb(valid ? `games/${teamId}` : null);
   const hist = useCfb(valid ? `history/${teamId}` : null, valid ? 'history/meta' : null);
   const t = valid ? base.data?.teams.find((x) => x.team_id === teamId) : null;
+  const pm = valid ? pmData.data?.power_model?.teams?.find((x) => x.team_id === teamId) : null;
 
   const h = valid ? hist.data?.[`history/${teamId}`] : null;
   const hmeta = hist.data?.['history/meta'];
@@ -434,7 +436,20 @@ export default function Team() {
           <tr><th>CFP</th><td>{t.cfp_rank ? `#${t.cfp_rank}` : 'Unranked'} <span className="muted">{fmtDate(meta.cfp.released)}</span></td></tr>
           <tr><th>Rank</th><td>{t.top50_rank ? <>#{t.top50_rank} <span className={t.top50_basis === 'Projected' ? 'proj' : 'muted'}>{basisLabel}</span></> : 'Not on the list'}</td></tr>
           <tr><th>247 talent</th><td>{rk(t.talent_rank)} of {meta.fbs_teams} <span className="muted">preseason</span></td></tr>
-          <tr><th>Model*</th><td>{rk(t.model_rank)} of {meta.fbs_teams} <span className="muted">site estimate</span></td></tr>
+          {pm && (
+            <tr>
+              <th>Power Model</th>
+              <td>
+                <Link to="/cfb/model"><b>#{pm.power_rank}</b></Link> ({signed(pm.power_rating, 1)})
+                {' · '}Off #{pm.off_rank} ({signed(pm.off_rating, 1)})
+                {' · '}Def #{pm.def_rank} ({signed(pm.def_rating, 1)})
+                {pm.active_qb && Math.abs(pm.qb_adj) >= 0.2 && (
+                  <span className="muted"> · QB {pm.active_qb} {signed(pm.qb_adj, 1)}</span>
+                )}
+              </td>
+            </tr>
+          )}
+          <tr><th>Model*</th><td>{rk(t.model_rank)} of {meta.fbs_teams} <span className="muted">Colley/SRS baseline</span></td></tr>
         </tbody>
       </table>
 
