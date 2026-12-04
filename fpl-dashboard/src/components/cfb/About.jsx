@@ -174,6 +174,17 @@ export default function About() {
           Down &amp; Distance, Passing, Rushing and Tendencies pages, and the Signals section under them charts the team’s
           numbers from the Signals page the same way.
         </dd>
+        <dt>Who played (team pages)</dt>
+        <dd>
+          The team’s regulars game by game, from box scores and the play-by-play. A player with no line in a box score and no
+          snap that names him is counted as out; neither source says why, so injuries, benchings and suspensions look alike.
+          Flagged are games without an established quarterback (he had led the team in passes two games running), lead runner
+          or lead receiver, and quarterback changes inside a game. The typical cost beside a flag is the average result against
+          this site’s projection in the first game without such a starter, 2015–2025: about 2 points for a quarterback (near 0
+          after two straight games led, about 4 after eight or more) and too close to zero to call for a runner or receiver.
+          It is an average over hundreds of teams, not a player’s value and not a betting line. Offensive linemen never appear,
+          and a defender without a tackle looks the same as one who did not play.
+        </dd>
       </dl>
 
       <h3>Past seasons (team pages)</h3>

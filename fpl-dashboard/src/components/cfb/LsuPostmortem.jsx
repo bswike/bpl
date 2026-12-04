@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fixed, fmtDate, pct, signed, useCfb } from './data';
 import { Status, TeamLink } from './ui';
+import WhoPlayed from './WhoPlayed';
 
 const SITE_TAG = { Home: 'vs', Away: '@', Neutral: 'n' };
 
@@ -150,6 +151,8 @@ export default function LsuPostmortem() {
           </tbody>
         </table>
       </div>
+
+      <WhoPlayed teamId={d.team_id} title="Who played, game by game" />
 
       <h3>2. What broke in the 5 losses (7 wins vs. 5 losses)</h3>
       <div className="cfb-scroll">

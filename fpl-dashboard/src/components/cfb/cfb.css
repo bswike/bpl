@@ -269,6 +269,18 @@
 .cfb .pm-tag-warn { background: #fdf1cc; color: #7a5200; border: 1px solid #e3cb7e; }
 .cfb .pm-tag-good { background: #dff0d8; color: #1d5b1d; border: 1px solid #b2d4a5; }
 
+/* who played: regulars by game, the name column pinned */
+.cfb .wp-grid th, .cfb .wp-flags th { cursor: default; }
+.cfb .wp-grid td.st, .cfb .wp-grid th.st { min-width: 8em; max-width: none; width: auto; box-shadow: 1px 0 0 #ccc; }
+.cfb .wp-grid th:not(.st), .cfb .wp-grid td:not(.st) { text-align: center; }
+.cfb .wp-grid td:not(.st) { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.cfb .wp-grid tr.secrow td { text-align: left; }
+.cfb .wp-grid tr.secrow td > span { position: sticky; left: 5px; display: inline-block; }
+.cfb-t tbody tr td.wp-out, .cfb .wp-key { background: #f9d7d4; color: #8a0c0c; }
+.cfb .wp-key { padding: 0 3px; border-radius: 2px; }
+.cfb-t td.wp-start { font-weight: bold; }
+.cfb .wp-flags td:last-child { white-space: normal; min-width: 15em; max-width: 36em; }
+
 /* passing page: long player names would eat a phone screen, so the pinned name column is clipped there */
 @media (max-width: 600px) {
   .cfb-t a.pname { display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

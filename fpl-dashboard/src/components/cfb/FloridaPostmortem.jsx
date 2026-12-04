@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fixed, fmtDate, pct, signed, useCfb } from './data';
 import { Status, TeamLink } from './ui';
+import WhoPlayed from './WhoPlayed';
 
 const SITE_TAG = { Home: 'vs', Away: '@', Neutral: 'n' };
 
@@ -277,6 +278,8 @@ export default function FloridaPostmortem() {
           </tbody>
         </table>
       </div>
+
+      <WhoPlayed teamId={d.team_id} title="Who played, game by game" />
 
       <h3>3. The midseason defensive rebirth (Weeks 1–6 vs. Weeks 7–13)</h3>
       <p className="note">

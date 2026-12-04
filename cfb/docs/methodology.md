@@ -372,6 +372,64 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
   The write-up's guess that Colorado State's +0.26 EPA per play was a scoring error was checked and is wrong: that
   offense scored 33 points a game, and the figure is still +0.19 without its ten best plays.
 
+## Who played, and what an absence costs
+
+Built by `pipeline/availability.py` for the "Who played" block on team pages and the two post-mortems.
+
+- **Played or out.** A player played a game when its box score has a passing, rushing, receiving or defensive
+  line for him, or when the play-by-play names him as passer, runner or receiver on a snap. Otherwise he was out.
+  The second test matters: of the lead receivers with no box-score line in 2025-26, 38% were on the field and held
+  without a catch. Offensive linemen never have a line, a defender without a tackle looks absent, and defensive
+  lines are complete only from 2024, so only quarterbacks, runners and receivers are flagged. Neither source says
+  why a player was out: injury, benching and suspension look alike.
+- **Established starters.** Quarterback: the same player led the team in pass attempts, with at least half of
+  them, in each of its two previous games; `led` counts the straight games he had led. Lead runner: the
+  season-to-date leader in carries among players with fewer than 10 pass attempts, with at least 30% of the
+  carries, after two games or more, who played the game before. Lead receiver: the season-to-date leader in
+  receiving yards with at least 20% of them, same conditions. The rules were written down on 2026-12-03 before any
+  result was looked at.
+- **The cost.** Every game between FBS teams in 2015-2025 (8,295 games) has the Power Model's projection as it
+  stood before kickoff, made with the published weights. The miss (final margin minus projection, standard
+  deviation 15.9 points) is regressed on an indicator for each kind of game, home side minus away side, in one
+  least-squares fit with robust standard errors, so a game without both the quarterback and the lead runner is not
+  charged twice. A quarterback's first game out gets a straight line in `led`, capped at 8, a form chosen
+  beforehand. Only finished seasons go in, as with the Power Model's weights, and it is refitted once a year.
+- **What it found** (points against the projection, ± one standard error, team-games in brackets):
+  - First game without the established quarterback, regular season (737): -0.2 ± 0.8 after two straight games
+    led, -1.6 ± 0.6 after four, -2.9 ± 0.7 after six, -4.3 ± 1.1 after eight or more. As one number -1.7 ± 0.6,
+    and the two halves of the seasons agree (2015-2021 -1.7 ± 0.8, 2022-2025 -1.8 ± 0.9). In bins, as a check:
+    -0.8 ± 0.8 (2-3 games led, 356), -0.8 ± 1.3 (4-5, 179), -3.9 ± 1.5 (6-7, 95), -4.4 ± 1.5 (8+, 107).
+  - The quarterback out of a bowl or playoff game: -8.3 ± 1.9 (71).
+  - Later games of the same absence: +0.5 ± 0.5 (1,219). By then the ratings have caught up.
+  - Lead runner, first game out: -0.6 ± 0.6 (741). Lead receiver, first game out: -0.2 ± 0.7 (608). Neither can
+    be told from zero.
+  - A lead receiver who plays and is held without a catch: -3.1 ± 1.1 (237), which says more about the game than
+    about him.
+- **Yardstick.** The same regression on the closing line's distance from the projection shows how much of an
+  absence the market had priced: -1.4 points for a quarterback's first game out after four games led, 0.3 more
+  for each further game, and -4.2 ± 0.7 for a bowl. The line in the feed may predate late news, so these are
+  floors. The line is never an input.
+- **Changes inside a game.** One of the team's quarterbacks took the game's first dropback and none in the later
+  half of the team's dropbacks (10 or more), in a game the team did not win by 21 or more. No cost is attached.
+  When a starter throws fewer than half his team's passes the game misses its projection by -7.1 ± 0.7 (607), but
+  starters are pulled because games are going badly, so that is not what the change cost. In 2026 the rule
+  flags 61 games; in 44 of the 58 that had a game after them, the quarterback was out of the next one.
+- **A correction.** After the first fit, "played" was made to mean what the first bullet says. Until then a runner
+  or receiver whose only line was a tackle counted as out, and one held without a catch or a line counted as not
+  having played the game before. The refit moved the quarterback line by at most 0.1 anywhere (two events
+  fewer) and the lead receiver's first game from -0.21 to -0.20 (601 events to 608), and left the lead runner's at
+  -0.62. In the 2026 file it removed one flag and added four.
+- **Checked against reports.** Florida 2026: the rules flag Aaron Philo out at Texas, a change inside the Georgia
+  game and Vernell Brown III out from the Missouri game on. The AP reported a throwing-shoulder injury for Philo
+  late against South Carolina, his benching in the second quarter against Georgia, and a knee sprain for Brown
+  against Ole Miss. The file's projections reproduce the published model: an average miss of 12.23 over the 607
+  FBS games of weeks 4-13, against 12.24 on the model page (the file rounds each game).
+- **Weak spots.** An average over hundreds of team-games says little about one player: a single game lands about
+  16 points from its projection on its own. Absences are not random. A quarterback is often lost in a game that
+  is already going badly (the game before a first absence averages about 6 points under its projection), and
+  benchings are mixed in with injuries. The outcomes of 2022-2025 used here are the Power Model's held-back
+  seasons; this was the third look at them, for measurement and not to tune the model.
+
 ## Featured FCS teams
 
 The feeds behind the site hold FBS games only: of Lamar's twelve 2026 games they have one, the loss at Louisiana.

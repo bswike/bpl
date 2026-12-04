@@ -1,0 +1,183 @@
+{
+ "for_season": 2026,
+ "fitted_on": [
+  2015,
+  2025
+ ],
+ "games": 8295,
+ "games_with_line": 8185,
+ "miss_sd": 15.9,
+ "qb_first": {
+  "games": 737,
+  "centre": 4,
+  "cap": 8,
+  "at_centre": -1.576,
+  "per_game": -0.669,
+  "var_at": 0.3477,
+  "var_slope": 0.0643,
+  "cov": -0.0186,
+  "line_at_centre": -1.35,
+  "line_per_game": -0.28
+ },
+ "costs": {
+  "qb_back": {
+   "games": 421,
+   "pts": -0.52,
+   "se": 0.84,
+   "line": -0.24,
+   "line_se": 0.16
+  },
+  "qb_bowl": {
+   "games": 71,
+   "pts": -8.25,
+   "se": 1.94,
+   "line": -4.19,
+   "line_se": 0.73
+  },
+  "qb_later": {
+   "games": 1219,
+   "pts": 0.5,
+   "se": 0.48,
+   "line": -0.6,
+   "line_se": 0.1
+  },
+  "qb_partial": {
+   "games": 607,
+   "pts": -7.08,
+   "se": 0.67,
+   "line": 0.08,
+   "line_se": 0.14
+  },
+  "rb_back": {
+   "games": 542,
+   "pts": 0.18,
+   "se": 0.65,
+   "line": -0.05,
+   "line_se": 0.13
+  },
+  "rb_bowl": {
+   "games": 109,
+   "pts": -1.54,
+   "se": 1.9,
+   "line": -1.26,
+   "line_se": 0.66
+  },
+  "rb_first": {
+   "games": 741,
+   "pts": -0.62,
+   "se": 0.56,
+   "line": -0.3,
+   "line_se": 0.13
+  },
+  "rb_later": {
+   "games": 912,
+   "pts": -0.93,
+   "se": 0.56,
+   "line": -0.29,
+   "line_se": 0.13
+  },
+  "rb_shut": {
+   "games": 4,
+   "pts": -1.9,
+   "se": 1.41,
+   "line": 0.18,
+   "line_se": 0.24
+  },
+  "wr_back": {
+   "games": 451,
+   "pts": -0.77,
+   "se": 0.77,
+   "line": -0.11,
+   "line_se": 0.15
+  },
+  "wr_bowl": {
+   "games": 88,
+   "pts": -1.31,
+   "se": 1.86,
+   "line": -2.1,
+   "line_se": 0.67
+  },
+  "wr_first": {
+   "games": 608,
+   "pts": -0.2,
+   "se": 0.66,
+   "line": -0.58,
+   "line_se": 0.15
+  },
+  "wr_later": {
+   "games": 696,
+   "pts": -1.09,
+   "se": 0.61,
+   "line": -0.53,
+   "line_se": 0.12
+  },
+  "wr_shut": {
+   "games": 237,
+   "pts": -3.11,
+   "se": 1.12,
+   "line": -0.09,
+   "line_se": 0.27
+  }
+ },
+ "checks": {
+  "qb_first_bins": [
+   {
+    "from": 2,
+    "to": 3,
+    "games": 356,
+    "pts": -0.83,
+    "se": 0.82
+   },
+   {
+    "from": 4,
+    "to": 5,
+    "games": 179,
+    "pts": -0.75,
+    "se": 1.26
+   },
+   {
+    "from": 6,
+    "to": 7,
+    "games": 95,
+    "pts": -3.93,
+    "se": 1.47
+   },
+   {
+    "from": 8,
+    "to": null,
+    "games": 107,
+    "pts": -4.44,
+    "se": 1.45
+   }
+  ],
+  "qb_first_one_number": {
+   "design": {
+    "seasons": [
+     2015,
+     2021
+    ],
+    "games": 5128,
+    "pts": -1.68,
+    "se": 0.75
+   },
+   "held_back": {
+    "seasons": [
+     2022,
+     2025
+    ],
+    "games": 3167,
+    "pts": -1.82,
+    "se": 0.93
+   },
+   "all": {
+    "seasons": [
+     2015,
+     2025
+    ],
+    "games": 8295,
+    "pts": -1.72,
+    "se": 0.59
+   }
+  }
+ }
+}

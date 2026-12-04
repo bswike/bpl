@@ -47,7 +47,7 @@ LOSS_DOSSIERS = {
             {"when": "Q2 3:29", "spot": "2nd & 6 · UF 44", "kind": "to", "text": "Aaron Philo is intercepted by V. Swain and returned 18 yards to the Florida 26; South Carolina punches in a touchdown four plays later (9–14)."},
             {"when": "Q2 0:03", "spot": "4th & 10 · SC 25", "kind": "bad", "text": "Patrick Durkin pushes a 43-yard field goal wide as the first half expires — his ONLY missed field goal in 19 attempts all season."},
             {"when": "Q4 12:58", "spot": "2nd & 1 · SC 17", "kind": "to", "text": "Down just 16–21 after driving 62 yards deep into the red zone, Philo scrambles and is stripped by F. Johnson (recovered by B. Kilgore at the SC 15)."},
-            {"when": "Q4 9:28", "spot": "4th & 3 · UF 27", "kind": "coach", "text": "Already down 16–24, Florida goes for it from its own 27; Philo’s pass to V. Brown III falls incomplete (turnover on downs). South Carolina scores a TD 3 plays later (16–31)."},
+            {"when": "Q4 9:28", "spot": "4th & 3 · UF 27", "kind": "coach", "text": "Already down 16–24, Florida goes for it from its own 27; Philo’s pass to T. Abrams falls incomplete (turnover on downs). South Carolina scores a TD 3 plays later (16–31)."},
             {"when": "Q4 6:49", "spot": "1st & 10 · SC 37", "kind": "to", "text": "Backup Tramell Jones Jr. enters and is intercepted at the SC 20 (returned 28 yards to the SC 48), sealing a 3–0 turnover rout."},
         ],
     },
@@ -91,7 +91,7 @@ ESCAPE_DOSSIERS = {
     },
     401856724: {
         "headline": "Down 3–17 at #4 Texas with a backup QB: 4th & 12 conversion, Arch Manning strip-sack at 1:58, and a 3rd & 7 ice",
-        "verdict": "The single wildest upset on Florida’s 2026 ledger — and the exact afternoon Florida’s defense was reborn. Starting backup Tramell Jones Jr. after back-to-back blowout losses, Florida trailed 0–10 and 3–17 (after a 63-yd punt return TD), led just 18% of the game, and stunned #4 Texas in Austin.",
+        "verdict": "The single wildest upset on Florida’s 2026 ledger — and the exact afternoon Florida’s defense was reborn. Starting backup Tramell Jones Jr. after back-to-back blowout losses (Aaron Philo was out with a throwing-shoulder injury from the South Carolina game, per the AP), Florida trailed 0–10 and 3–17 (after a 63-yd punt return TD), led just 18% of the game, and stunned #4 Texas in Austin.",
         "tags": ["Led only 18% of game", "5 sacks · Arch strip-sack @ 1:58", "Backup QB 2 TD / 0 INT"],
         "moments": [
             {"when": "Q2 2:44", "spot": "4th & 1 · UT 50", "kind": "good", "text": "Down 3–17 after giving up a 63-yard punt return TD, Florida’s defense stuffs Texas for −1 yd on 4th & 1 (T. Jackson) to spark the comeback."},
@@ -435,7 +435,7 @@ def main():
     # QB Carousel split: Aaron Philo vs Tramell Jones Jr.
     qb_rows = []
     for name, role_note in [
-        ("Aaron Philo", "Starter W1–6, benched mid-Georgia after 2 INTs, returned W11–13 with 0 TD & 0 INT across 3 straight wins."),
+        ("Aaron Philo", "Starter W1–6; hurt his throwing shoulder late vs. South Carolina and missed Texas (per the AP); benched mid-Georgia after 2 INTs; returned W11–13 with 0 TD & 0 INT across 3 straight wins."),
         ("Tramell Jones Jr.", "Miracle upset starter AT #4 Texas (22/35, 2 TD, 0 INT + game-icing 3rd & 7 scramble), then crushed by Georgia & Oklahoma (0 TD, 3 INT + scoop-and-score)."),
     ]:
         sub = passing[(passing.off_id == UF_ID) & (passing.passer == name)]

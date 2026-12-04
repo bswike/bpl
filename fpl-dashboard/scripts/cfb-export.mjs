@@ -47,6 +47,13 @@ if (existsSync(join(SRC, 'situational_games.json'))) {
   }
 }
 
+// Who played (pipeline/availability.py): one file per team, each with the season's as-of date and the cost table.
+if (existsSync(join(SRC, 'availability.json'))) {
+  const { teams: availTeams, ...shared } = read('availability');
+  mkdirSync(join(OUT, 'avail'), { recursive: true });
+  for (const [tid, team] of Object.entries(availTeams)) write(join('avail', `${tid}.json`), { ...shared, ...team });
+}
+
 // Pre-merged stat-profile bundle so Team and Matchup pages fetch 1 compact file instead of 8 tables.
 const { PROFILE_TABLES, buildProfileBundle } = await import(
   pathToFileURL(join(here, '..', 'src', 'components', 'cfb', 'profileStats.js')).href

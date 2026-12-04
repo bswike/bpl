@@ -5,6 +5,7 @@ import Profile from './Profile';
 import SortTable from './SortTable';
 import { colT50, colTeam, teamStatCols } from './columns';
 import { ConfCell, FcsLinks, FcsName, SeasonStrip, Status } from './ui';
+import WhoPlayed from './WhoPlayed';
 
 const SPLIT_HEAD = ['', 'G', 'W-L', 'Vs. Currently\nRanked', 'Yes', 'No', '1-25', '26-50', '51-75', '76+', 'Lead%', 'Tied%', 'Trail%', 'AvgLead', 'NG Marg'];
 const AP_GROUP = 'Opp. AP-ranked at least\nonce this season';
@@ -477,6 +478,9 @@ export default function Team() {
 
       <h3>Games</h3>
       {!log.data ? <Status error={log.error} /> : <GameLog games={log.data[`games/${teamId}`].filter(onSite)} season={CURRENT} upcoming={upcoming.filter(onSite)} rankNow={{ ap: t.ap_rank, cfp: t.cfp_rank }} />}
+
+      {/* the whole season game by game, so it too steps aside when the page is narrowed to one kind of site */}
+      {site === 'All' && <WhoPlayed teamId={teamId} />}
     </>
   );
 }
