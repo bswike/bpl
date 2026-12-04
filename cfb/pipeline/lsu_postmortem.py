@@ -81,7 +81,7 @@ LOSS_DOSSIERS = {
     },
     401856754: {
         "headline": "8 sacks, 13 TFLs, 16 penalties, 3 lost fumbles — and an illegal-snap strip-sack with 4:46 left",
-        "verdict": "LSU’s defense held #6 Tennessee to −0.12 EPA/play and entered the 4th quarter tied 13–13 despite two early fumbles and a 4th-down stuff. Then the #1 Havoc defense in FBS broke LSU’s O-line completely in the final 5 minutes.",
+        "verdict": "LSU’s defense held #6 Tennessee to −0.12 EPA/play, and LSU entered the 4th quarter tied 13–13 despite two early fumbles, a failed 4th down and six sacks allowed. Then the #1 Havoc defense in FBS added two more, the last a strip-sack with 4:46 left, in a 0–14 fourth quarter.",
         "tags": ["8 sacks / 13 TFLs allowed", "16 penalties (98 yds)", "3 lost fumbles · 0–14 Q4"],
         "moments": [
             {"when": "Q1 12:55", "spot": "1st & 10 · TENN 38", "kind": "to", "text": "Opening drive in Tennessee territory ends immediately on lost fumble #1 (recovered at TENN 41)."},

@@ -275,6 +275,10 @@ error if a computed record disagrees with the standings feed, and warns when a h
     lines are not checked, which is how Indiana's page showed "WASH 47" for a drive that began at the IU 47.
   - It cannot check words ("five plays later", "three-and-out", "benched", "walk-off"). Read the drive in the
     play-by-play before writing one, and say why a player left a game only with a source.
+  - It cannot tell who caused a sack or a stuffed run either. The feed counts sacks, tackles for loss and run
+    success; it has no pressure or blocking data. Write the count ("20 sacks in 5 losses"), not a cause ("O-line
+    collapse"), and place a game's sacks by quarter before saying when a team broke: LSU's Tennessee verdict said
+    "in the final 5 minutes" when six of the eight sacks came in the first three quarters.
   - `dossiers.test.js` repeats the score, EPA and share-led checks on the published JSON, from the `scoring`
     list each dossier game carries, because the raw play-by-play is not in the repository.
   - The rest of the pages' prose is typed and not checked by anything: the notes in the scripts (ledgers, audit

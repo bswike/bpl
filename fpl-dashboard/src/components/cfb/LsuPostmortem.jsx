@@ -69,7 +69,7 @@ export default function LsuPostmortem() {
         </p>
         <ol className="pm-ol">
           <li>
-            <b>O-line collapse against real SEC fronts (~45%):</b> Against its 7 wins, LSU allowed <b>{w.sacks_allowed_pg} sacks</b> and{' '}
+            <b>Sacks and a stalled run game against real SEC fronts (~45%):</b> Against its 7 wins, LSU allowed <b>{w.sacks_allowed_pg} sacks</b> and{' '}
             <b>{w.tfl_allowed_pg} TFLs</b> per game while rushing at a 52.9% success rate. Against its 5 losses (four of them Power Top-14
             teams), sacks allowed nearly tripled to <b>{l.sacks_allowed_pg}/game</b> (20 sacks in 5 games, peaking at <b>8 sacks / 13 TFLs</b> at
             Tennessee), run success crashed to <b>38.2%</b>, and stuff rate jumped to <b>21.7%</b>.
@@ -361,7 +361,7 @@ export default function LsuPostmortem() {
           way to predict <i>future</i> games — across 2026 Weeks 4–13, that approach cut MAE by 0.80 points over raw
           SRS. But LSU’s 2026 season is the ultimate reminder of the gap between <b>“who is better over 100 snaps”</b> and{' '}
           <b>“who survives a 12-game SEC schedule”</b>: an elite defense and top-20 passing efficiency can still go 7–5 when
-          the offensive line cracks under real pressure, there is no vertical passing threat to bail you out, and penalties,
+          sacks pile up and the run game stalls against real SEC fronts, there is no vertical passing threat to bail you out, and penalties,
           4th-down misfires, and red-zone interceptions arrive in the fourth quarter.
         </p>
         <p className="note">

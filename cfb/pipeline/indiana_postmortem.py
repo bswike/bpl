@@ -461,6 +461,11 @@ def main():
     pm_iu, pm_uf, pm_lsu = pm_by_id[IU_ID], pm_by_id[UF_ID], pm_by_id[LSU_ID]
     eye_iu, eye_uf, eye_lsu = eye_by_id[IU_ID], eye_by_id[UF_ID], eye_by_id[LSU_ID]
     rk_col = lambda col, team: int((sig_df[col] > float(team[col])).sum() + 1)
+    # LSU's flaw is counted from its own post-mortem: the sacks it allowed in its losses and the fourth-quarter
+    # score of its three November losses. The data shows the sacks, not whose fault they were.
+    lsu_lost = [g for g in lsu_doc["games"] if g["result"] == "L"]
+    lsu_flaw = (f"{sum(g['sacks_allowed'] for g in lsu_lost)} sacks in {len(lsu_lost)} losses + "
+                f"{lsu_doc['summary']['nov_q4_for']}–{lsu_doc['summary']['nov_q4_against']} Q4s in 3 Nov losses")
     tri_comparison = [
         {"metric": "Record (Power / Eye Rank)", "iu": f"10–2 (#{pm_iu['power_rank']} / #{eye_iu['eye_rank']})", "uf": f"8–4 (#{pm_uf['power_rank']} / #{eye_uf['eye_rank']})", "lsu": f"7–5 (#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']})"},
         {"metric": "Played-Like Wins (Luck)", "iu": f"{sig_iu['played_like']:.2f} ({sig_iu['luck']:+.2f})", "uf": f"{sig_uf['played_like']:.2f} ({sig_uf['luck']:+.2f})", "lsu": f"{sig_lsu['played_like']:.2f} ({sig_lsu['luck']:+.2f})"},
@@ -469,7 +474,7 @@ def main():
         {"metric": "Behind-LOS Throw Share", "iu": f"{sig_iu['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_iu)}!)", "uf": f"{sig_uf['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_uf)}!)", "lsu": f"{sig_lsu['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_lsu)})"},
         {"metric": "Deep 20+ Share / Pass Mix", "iu": f"{sig_iu['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_iu)} mix!)", "uf": f"{sig_uf['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_uf)} mix)", "lsu": f"{sig_lsu['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_lsu)} mix)"},
         {"metric": "Field Goal Kicking", "iu": f"{tot_fgm}/{tot_fga} ({tot_fgm/tot_fga*100:.1f}%)", "uf": f"{uf_doc['summary']['fg_str']} ({uf_doc['summary']['fg_pct']*100:.1f}%)", "lsu": f"{lsu_doc['summary']['fg_str']} ({lsu_doc['summary']['fg_pct']*100:.1f}%)"},
-        {"metric": "The One Fatal Flaw", "iu": "10 missed/blocked FGs & 3rd-down shortfall", "uf": "QB whiplash + 1st-down/behind-LOS handcuffs", "lsu": "O-line collapse + 0–37 Q4s in 3 Nov losses"},
+        {"metric": "The One Fatal Flaw", "iu": "10 missed/blocked FGs & 3rd-down shortfall", "uf": "QB whiplash + 1st-down/behind-LOS handcuffs", "lsu": lsu_flaw},
     ]
 
     # Key Indiana stars across offense & defense
