@@ -6,15 +6,18 @@
 Aggregates Florida's 2026 game-by-game forensic ledger, LSU mirror-image
 comparison, Three-Act breakdown, midseason defensive transformation (W1-6 vs
 W7-13), QB carousel split (Aaron Philo vs Tramell Jones Jr.), 8-win vs 4-loss
-splits, passing-depth & coaching audit, plus verified ESPN turning-point play
-logs for both Florida's 4 blowout losses AND its 4 cardiac 1-score wins into
-cfb/data/json/florida_postmortem.json.
+splits, passing-depth & coaching audit, plus hand-typed turning-point notes
+for both Florida's 4 blowout losses AND its 4 cardiac 1-score wins into
+cfb/data/json/florida_postmortem.json. The typed notes are checked against the
+play-by-play (dossier_check.py) and the build stops if they disagree with it.
 """
 import datetime as dt
 import json
 from pathlib import Path
 
 import pandas as pd
+
+import dossier_check
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"
@@ -25,30 +28,32 @@ UF_ID = 57
 LSU_ID = 99
 SEASON = 2026
 
-# Verified turning-point play sequences pulled directly from ESPN game summaries
-# for Florida's 4 blowout losses (401856708, 401856714, 401856734, 401856739).
+# Turning-point plays of Florida's 4 losses (401856708, 401856714, 401856734, 401856739), typed by hand from the
+# play-by-play. Nothing here is computed, so dossier_check.check() compares every score, spot, name, yardage and
+# clock with the feed before the JSON is written, and stops the build on a mismatch. A moment's `when` is the
+# feed's clock for its play; `also` lists the other plays its text cites (dropped from the JSON).
 LOSS_DOSSIERS = {
     401856708: {
         "headline": "Stuffed on 4th & 1 at their own 34, zero takeaways, and an 80-yard 1-play Q4 dagger",
         "verdict": "Fresh off hanging 52 on #11 Ole Miss, Florida’s Big-12 shootout defense finally hit a wall in Columbia. Missouri shredded the Gators for +0.29 EPA/play without turning the ball over once, while Aaron Philo was eventually pulled late for Tramell Jones Jr.",
         "tags": ["Def EPA +0.29", "0 takeaways forced", "80-yd 1-play Q4 TD"],
         "moments": [
-            {"when": "Q2 8:37", "spot": "4th & 1 · UF 34", "kind": "coach", "text": "Trailing 10–14, Florida gambles in its own territory and calls an Aaron Philo rush up the middle — stuffed for 0 yards (turnover on downs). Missouri cashes in 6 plays later (10–21)."},
-            {"when": "Q3 8:32", "spot": "3rd & 13 · UF 32", "kind": "bad", "text": "Down 10–28, Philo is sacked for −8 yards by D. Trotter, stalling Florida’s best response drive; Missouri adds another TD on the next possession (10–35)."},
-            {"when": "Q4 13:33", "spot": "1st & 10 · MIZ 20", "kind": "bad", "text": "Opening play of Q4: Jamal Roberts rips off an 80-yard rushing touchdown in 12 seconds to blow the game open to 10–42."},
-            {"when": "Q4 11:57", "spot": "2nd & 10 · UF 49", "kind": "bad", "text": "Philo takes an 11-yard sack (M. Littlejohn) on Florida’s ensuing drive before giving way to backup Tramell Jones Jr., who hits a garbage-time 42-yard TD to E. Singleton Jr. with 0:47 left."},
+            {"when": "Q2 8:37", "spot": "4th & 1 · UF 34", "kind": "coach", "also": ["Q2 7:49", "Q2 4:26"], "text": "Trailing 3–10, Florida gambles in its own territory and calls an Aaron Philo rush up the middle — stuffed for 0 yards by J. Beasley (turnover on downs). Missouri misses a 50-yard field goal four plays later, and Florida ties it 10–10 on its next drive."},
+            {"when": "Q3 9:35", "spot": "3rd & 14 · UF 38", "kind": "bad", "also": ["Q3 4:30"], "text": "Down 10–27, Philo is sacked for −9 yards by D. Simpson, ending Florida’s first drive of the second half; Missouri adds a 52-yard field goal on the next possession (10–30)."},
+            {"when": "Q4 13:33", "spot": "1st & 10 · MIZ 20", "kind": "bad", "also": ["Q4 14:55"], "text": "Five seconds into Q4, Jamal Roberts scores from a yard out (10–38). On Missouri’s next snap he rips off an 80-yard rushing touchdown (10–45)."},
+            {"when": "Q4 11:57", "spot": "2nd & 10 · UF 42", "kind": "bad", "also": ["Q4 0:47"], "text": "Philo takes an 11-yard sack (S. Webb) on Florida’s ensuing drive before giving way to backup Tramell Jones Jr., who hits a garbage-time 42-yard TD to T. Abrams with 0:47 left (17–45)."},
         ],
     },
     401856714: {
-        "headline": "Three turnovers, Patrick Durkin’s ONLY missed FG of 2026, and a 3–17 fourth-quarter avalanche",
-        "verdict": "Florida moved the ball well enough to stay within 16–21 after three quarters despite a first-half interception and a halftime missed field goal. Then a red-zone fumble on the opening Q4 drive triggered three straight empty possessions and a 19-point home loss.",
-        "tags": ["3–0 turnovers", "Only missed FG all year (43 yds)", "3–17 Q4 collapse"],
+        "headline": "Three turnovers, Patrick Durkin’s ONLY missed FG of 2026, and a 3–14 third quarter",
+        "verdict": "Florida was within 13–17 early in the third quarter despite a first-half interception and a missed field goal as the half expired. South Carolina answered with touchdowns on its next two drives (13–31), and a red-zone fumble two minutes into Q4 began three straight empty possessions in a 19-point home loss.",
+        "tags": ["3–0 turnovers", "Only missed FG all year (43 yds)", "3–14 third quarter"],
         "moments": [
-            {"when": "Q2 3:29", "spot": "2nd & 6 · UF 44", "kind": "to", "text": "Aaron Philo is intercepted by V. Swain and returned 18 yards to the Florida 26; South Carolina punches in a touchdown four plays later (9–14)."},
-            {"when": "Q2 0:03", "spot": "4th & 10 · SC 25", "kind": "bad", "text": "Patrick Durkin pushes a 43-yard field goal wide as the first half expires — his ONLY missed field goal in 19 attempts all season."},
-            {"when": "Q4 12:58", "spot": "2nd & 1 · SC 17", "kind": "to", "text": "Down just 16–21 after driving 62 yards deep into the red zone, Philo scrambles and is stripped by F. Johnson (recovered by B. Kilgore at the SC 15)."},
-            {"when": "Q4 9:28", "spot": "4th & 3 · UF 27", "kind": "coach", "text": "Already down 16–24, Florida goes for it from its own 27; Philo’s pass to T. Abrams falls incomplete (turnover on downs). South Carolina scores a TD 3 plays later (16–31)."},
-            {"when": "Q4 6:49", "spot": "1st & 10 · SC 37", "kind": "to", "text": "Backup Tramell Jones Jr. enters and is intercepted at the SC 20 (returned 28 yards to the SC 48), sealing a 3–0 turnover rout."},
+            {"when": "Q2 3:29", "spot": "2nd & 11 · UF 24", "kind": "to", "also": ["Q2 1:47"], "text": "Tied 10–10, Aaron Philo is intercepted by V. Swain at the UF 44 and returned 18 yards to the UF 26; South Carolina scores a touchdown five plays later (10–17)."},
+            {"when": "Q2 0:03", "spot": "2nd & 5 · SC 25", "kind": "bad", "text": "Patrick Durkin misses a 43-yard field goal as the first half expires — his ONLY missed field goal in 19 attempts all season."},
+            {"when": "Q4 12:58", "spot": "2nd & 1 · SC 17", "kind": "to", "text": "Down 13–31 after driving 62 yards into the red zone, Philo runs for 4 yards and is stripped by D. Stewart; S. Murphy recovers for South Carolina at the SC 13."},
+            {"when": "Q4 9:28", "spot": "4th & 3 · UF 27", "kind": "coach", "also": ["Q4 8:07"], "text": "Still down 13–31, Florida goes for it from its own 27; Philo’s pass to T. Abrams falls incomplete (turnover on downs). South Carolina scores a TD 3 plays later (13–38)."},
+            {"when": "Q4 6:49", "spot": "2nd & 1 · UF 48", "kind": "to", "text": "Backup Tramell Jones Jr., in for the drive, is intercepted by J. Okoronkwo at the SC 39 — Florida’s third giveaway against none for South Carolina."},
         ],
     },
     401856734: {
@@ -56,37 +61,37 @@ LOSS_DOSSIERS = {
         "verdict": "Florida’s reborn defense actually held #1 Georgia to −0.11 EPA/play! Yet Florida spotted the Bulldogs a 24–0 halftime lead through catastrophic self-destruction — four turnovers (three INTs + a strip-sack TD) and 30 yards of gift penalties.",
         "tags": ["Def held #1 UGA to −0.11 EPA", "4–1 turnovers", "66-yd scoop-and-score"],
         "moments": [
-            {"when": "Q1 6:02", "spot": "3rd & 6 · UF 42", "kind": "to", "text": "Philo throws interception #1 (E. Robinson IV, returned to the UF 41). Four plays later, Georgia faces 4th & 15 and punts — only for Florida to commit Roughing the Kicker (J. Edgecombe, 15 yds, automatic 1st down). Georgia scores a TD five plays later (0–7)."},
-            {"when": "Q2 10:59", "spot": "1st & 10 · UF 33", "kind": "to", "text": "Philo throws interception #2 (D. Jones, 23-yd return to UF 32) PLUS a 15-yard Florida unsportsmanlike conduct penalty putting Georgia at the UF 17 (0–10). Philo is benched for Tramell Jones Jr."},
+            {"when": "Q1 6:02", "spot": "3rd & 6 · UF 42", "kind": "to", "also": ["Q1 4:04", "Q1 1:50"], "text": "Philo throws interception #1 (E. Robinson IV, returned to the UF 41). Four plays later, Georgia faces 4th & 15 and punts — only for Florida to commit Roughing the Kicker (J. Edgecombe, 15 yds, automatic 1st down). Georgia scores a TD five plays later (0–7)."},
+            {"when": "Q2 10:59", "spot": "1st & 10 · UF 33", "kind": "to", "also": ["Q2 8:55", "Q2 8:41"], "text": "Philo throws interception #2 (D. Jones, 23-yd return to UF 32) PLUS a 15-yard Florida unsportsmanlike conduct penalty putting Georgia at the UF 17 (0–10). Tramell Jones Jr. replaces Philo on the next drive."},
             {"when": "Q2 0:29", "spot": "2nd & 5 · UGA 37", "kind": "to", "text": "Driving for points before halftime, Tramell Jones Jr. is strip-sacked by Q. Johnson; C. Cole scoops it at the UGA 34 and races 66 yards for a Georgia touchdown (0–24)."},
-            {"when": "Q3 4:50", "spot": "2nd & 3 · UGA 3", "kind": "to", "text": "Trailing 0–24 with a chance to make it a game, Jones throws an interception directly into the end zone (B. Conley, touchback) — Florida’s 4th giveaway."},
-            {"when": "Q4 11:11", "spot": "1st & 10 · UF 11", "kind": "good", "text": "Myles Graham recovers a forced fumble and returns it 42 yards to set up Florida’s lone TD (8–24), but a −3 yard stuff on 4th & 1 at 2:39 ends it."},
+            {"when": "Q3 4:50", "spot": "2nd & Goal · UGA 3", "kind": "to", "text": "Trailing 0–24 with a chance to make it a game, Jones throws an interception directly into the end zone (B. Conley, touchback) — Florida’s 4th giveaway."},
+            {"when": "Q4 11:11", "spot": "1st & 10 · UF 11", "kind": "good", "also": ["Q4 6:59", "Q4 2:39"], "text": "Myles Graham recovers a forced fumble and returns it 42 yards to set up Florida’s lone TD (8–24), but a −3 yard stuff on 4th & 1 at 2:39 ends it."},
         ],
     },
     401856739: {
         "headline": "An end-zone pick on 4th & 3, followed by a soul-crushing 20-play, 12-minute-45-second Oklahoma TD march",
-        "verdict": "Florida’s defense again kept the Gators alive (down just 7–13 late in Q3), but Tramell Jones Jr.’s offense went 10-for-22 with 0 TDs and 2 INTs — and after an end-zone interception on 4th down, Oklahoma literally bled 12:45 off the clock on a single drive.",
+        "verdict": "Florida’s defense again kept the Gators alive (down just 7–13 late in Q3), but Tramell Jones Jr. went 10-for-22 with 0 TD passes and 2 INTs — and on its second possession after his end-zone interception on 4th down, Oklahoma bled 12:45 off the clock on a single drive.",
         "tags": ["0 pts in 2nd half", "20-play / 12:45 Opp TD drive", "Jones 10/22, 0 TD, 2 INT"],
         "moments": [
-            {"when": "Q3 6:22", "spot": "4th & 3 · OKL 17", "kind": "to", "text": "Down just 7–13 with a chance to take the lead, Florida passes on a chip-shot FG — and Tramell Jones Jr. is intercepted in the end zone by P. Bowen (returned to the OKL 11)."},
-            {"when": "Q3 6:22 → Q4 4:56", "spot": "20 plays · 89 yds", "kind": "bad", "text": "The longest death march of the 2026 SEC season: Oklahoma runs 20 plays for 89 yards over 12 MINUTES AND 45 SECONDS, converting repeatedly before punching in a 1-yard TD with 4:56 left (7–20)."},
-            {"when": "Q4 4:20", "spot": "4th & 3 · UF 29", "kind": "bad", "text": "Trying to rally immediately, Jones is sacked for −15 yards back to the UF 14 (T. Wein) — turnover on downs leading to an Oklahoma clinching FG (7–23)."},
-            {"when": "Q4 0:29", "spot": "2nd & 10 · OKL 41", "kind": "to", "text": "Jones throws his second interception of the half (R. Powers) to close out a zero-point second half (Off EPA −0.10, Led 0% of the game)."},
+            {"when": "Q3 6:22", "spot": "4th & 3 · OKL 17", "kind": "to", "text": "Down just 7–13 with a chance to take the lead, Florida passes on a chip-shot FG — and Tramell Jones Jr. is intercepted in the end zone by C. Guillory (touchback)."},
+            {"when": "Q3 2:34 → Q4 4:56", "spot": "20 plays · 89 yds", "kind": "bad", "text": "After the teams trade punts, Oklahoma runs 20 plays for 89 yards over 12 MINUTES AND 45 SECONDS, converting repeatedly before a 6-yard TD pass on 3rd & Goal with 4:56 left (7–20)."},
+            {"when": "Q4 4:20", "spot": "4th & 3 · UF 32", "kind": "bad", "also": ["Q4 1:56"], "text": "Trying to rally immediately, Jones is sacked for −15 yards back to the UF 17 (K. Lewis) — turnover on downs leading to an Oklahoma clinching FG (7–23)."},
+            {"when": "Q4 0:29", "spot": "2nd & 7 · UF 48", "kind": "to", "text": "Jones throws his second interception of the half (P. Bowen) to close out a zero-point second half (Off EPA −0.10, Led 0% of the game)."},
         ],
     },
 }
 
-# Verified turning-point play sequences for Florida's 4 cardiac 1-score wins (4-0!).
+# Turning-point plays of Florida's 4 one-score wins (4-0), typed and checked the same way.
 ESCAPE_DOSSIERS = {
     401856687: {
         "headline": "16 penalties for 138 yards — saved by a 53-yard 4th-and-1 TD, 7 sacks, and 3-for-3 Durkin kicks",
         "verdict": "Peak Act I chaos. Florida gave Auburn nearly a field-and-a-half of free penalty yards and surrendered +0.32 defensive EPA/play, yet escaped Jordan-Hare because Jadan Baugh broke open 4th & 1 and the pass rush sacked Auburn seven times.",
         "tags": ["16 flags (138 yds!)", "7 sacks made", "53-yd 4th & 1 TD"],
         "moments": [
-            {"when": "Q4 12:38", "spot": "4th & 1 · UF 47", "kind": "good", "text": "Leading 34–31 with momentum slipping, Florida dials up a gutsy 4th & 1 handoff — Jadan Baugh explodes 53 yards to the house (41–31)."},
-            {"when": "Q4 11:07", "spot": "4th & 10 · AUB 46", "kind": "good", "text": "Florida’s defensive front records back-to-back sacks (L. McCray at 12:25, then K. James for −6 yds on 4th & 10) to force a turnover on downs."},
-            {"when": "Q4 4:20", "spot": "4th & 5 · AUB 28", "kind": "good", "text": "Philo hits E. Singleton Jr. for 9 yards on 4th & 5 to extend the clinching drive; Patrick Durkin drills a 40-yard FG at 2:53 (44–31, 3-for-3 on the day)."},
-            {"when": "Q4 0:43", "spot": "3rd & 13 · UF 35", "kind": "good", "text": "Two more late sacks (1:19 and 0:43) force Auburn into a 4th & 13 Hail Mary TD at 0:24 — too little, too late (44–39)."},
+            {"when": "Q4 12:38", "spot": "4th & 1 · UF 47", "kind": "good", "also": ["Q3 1:24"], "text": "Leading 34–24 after Auburn’s 15-play touchdown drive, Florida dials up a gutsy 4th & 1 handoff — Jadan Baugh explodes 53 yards to the house (41–24)."},
+            {"when": "Q4 11:07", "spot": "4th & 10 · AUB 42", "kind": "good", "also": ["Q4 12:25"], "text": "Florida’s defensive front sacks Auburn twice on the drive (D. Kalu at 12:25, then E. Oyebadejo for −4 yds on 4th & 10) to force a turnover on downs."},
+            {"when": "Q4 4:20", "spot": "4th & 5 · AUB 37", "kind": "good", "also": ["Q4 2:53"], "text": "Philo hits D. Clark for 9 yards on 4th & 5 to extend the clinching drive; Patrick Durkin drills a 40-yard FG at 2:53 (44–32, 3-for-3 on the day)."},
+            {"when": "Q4 0:43", "spot": "3rd & 7 · UF 29", "kind": "good", "also": ["Q4 1:19", "Q4 0:24"], "text": "Two more late sacks (1:19 and 0:43) leave Auburn facing 4th & 13 — converted with a 35-yard TD pass at 0:24, too little, too late (44–39)."},
         ],
     },
     401856724: {
@@ -94,23 +99,23 @@ ESCAPE_DOSSIERS = {
         "verdict": "The single wildest upset on Florida’s 2026 ledger — and the exact afternoon Florida’s defense was reborn. Starting backup Tramell Jones Jr. after back-to-back blowout losses (Aaron Philo was out with a throwing-shoulder injury from the South Carolina game, per the AP), Florida trailed 0–10 and 3–17 (after a 63-yd punt return TD), led just 18% of the game, and stunned #4 Texas in Austin.",
         "tags": ["Led only 18% of game", "5 sacks · Arch strip-sack @ 1:58", "Backup QB 2 TD / 0 INT"],
         "moments": [
-            {"when": "Q2 2:44", "spot": "4th & 1 · UT 50", "kind": "good", "text": "Down 3–17 after giving up a 63-yard punt return TD, Florida’s defense stuffs Texas for −1 yd on 4th & 1 (T. Jackson) to spark the comeback."},
-            {"when": "Q2 0:51", "spot": "4th & 12 · UT 36", "kind": "good", "text": "Season-saving throw: Tramell Jones Jr. fires 17 yards to D. Wilson on 4th & 12, then hits L. Dippre for a 7-yard TD at 0:18 (10–17 at half)."},
-            {"when": "Q3 6:50 → Q4 10:40", "spot": "29 plays · 14:34 TOP", "kind": "good", "text": "Back-to-back surgical drives: 15 plays / 69 yds / 8:03 (Dippre TD, 17–17), followed by 14 plays / 57 yds / 6:31 (Durkin 28-yd FG, 20–17)."},
-            {"when": "Q4 8:34", "spot": "4th & 2 · UT 48", "kind": "good", "text": "Florida sacks Arch Manning on 3rd & 1, then Brendan Bett stuffs Manning for −3 yds on 4th & 2 (turnover on downs); Jadan Baugh punches in an 11-yd TD six plays later (27–17)."},
-            {"when": "Q4 1:58", "spot": "2nd & 8 · UT 48", "kind": "good", "text": "After Texas converts 4th & 6 for a 62-yd bomb to make it 27–24 and gets the ball back at its 46, Myles Graham STRIP-SACKS Arch Manning (−9 yds, recovered by K. Clark at UT 39)!"},
-            {"when": "Q4 1:44", "spot": "3rd & 7 · UT 36", "kind": "good", "text": "With Texas out of timeouts, Tramell Jones Jr. scrambles left for 9 yards and the game-icing 1st down to kneel out a 27–24 win in Austin."},
+            {"when": "Q2 2:44", "spot": "4th & 1 · UT 50", "kind": "good", "also": ["Q2 11:27"], "text": "Down 3–17 after giving up a 63-yard punt return TD, Florida’s defense stuffs Texas for −1 yd on 4th & 1 (T. Jackson) to spark the comeback."},
+            {"when": "Q2 0:51", "spot": "4th & 12 · UT 36", "kind": "good", "also": ["Q2 0:18"], "text": "Season-saving throw: Tramell Jones Jr. fires 17 yards to D. Wilson on 4th & 12, then hits L. Dippre for a 7-yard TD at 0:18 (10–17 at half)."},
+            {"when": "Q3 6:50 → Q4 10:40", "spot": "Two long scoring drives", "kind": "good", "text": "Two surgical drives around a three-and-out: 15 plays / 69 yds / 8:03 (Dippre TD, 17–17), followed by 14 plays / 57 yds / 6:31 (Durkin 28-yd FG, 20–17)."},
+            {"when": "Q4 8:34", "spot": "4th & 2 · UT 48", "kind": "good", "also": ["Q4 9:07", "Q4 6:22"], "text": "Florida sacks Arch Manning on 3rd & 1, then Brendan Bett stuffs Manning for −3 yds on 4th & 2 (turnover on downs); Jadan Baugh punches in an 11-yd TD six plays later (27–17)."},
+            {"when": "Q4 1:58", "spot": "2nd & 8 · UT 48", "kind": "good", "also": ["Q4 5:06"], "text": "After Texas converts 4th & 6 with a 62-yd bomb, scores to make it 27–24 and gets the ball back at its 46, Myles Graham STRIP-SACKS Arch Manning (−9 yds, recovered by K. Clark at UT 39)!"},
+            {"when": "Q4 1:44", "spot": "3rd & 7 · UT 36", "kind": "good", "text": "Tramell Jones Jr. scrambles left for 9 yards and the game-icing 1st down; Texas spends its last timeout and Florida kneels out a 27–24 win in Austin."},
         ],
     },
     401856884: {
-        "headline": "Trailed for 80% of the game: an end-zone holding safety, a 7:30 Q4 TD march, and two straight 4th-down stops",
-        "verdict": "With Aaron Philo back under center after a two-week detour (0 TD, 0 INT), Florida won an ugly SEC rock fight in Lexington by leaning entirely on its reborn defense (−0.15 Def EPA), a safety, and a relentless 14-play Q4 drive.",
+        "headline": "Led for only 20% of the game: an end-zone holding safety, a 7:30 Q4 TD march, and two straight 4th-down stops",
+        "verdict": "With Aaron Philo back under center after a two-week detour (0 TD, 0 INT), Florida won an ugly SEC rock fight in Lexington by leaning on its reborn defense (−0.03 Def EPA), a safety, and a relentless 14-play Q4 drive.",
         "tags": ["Led only 20% of game", "End-zone hold Safety", "2 Q4 4th-down stops"],
         "moments": [
-            {"when": "Q2 2:06", "spot": "3rd & 13 · UK 7", "kind": "good", "text": "Trailing 0–7 with zero offensive rhythm, Florida pressures Kentucky into an intentional end-zone holding penalty — automatic Safety (2–7) and free kick."},
-            {"when": "Q3 14:13", "spot": "2nd & 10 · UK 25", "kind": "good", "text": "Opening drive of the second half: edge rusher Jayden Woods strip-sacks Kentucky’s QB (−7 yds, recovered by J. McCloud at UK 18) to flip the field for a Durkin 37-yd FG."},
+            {"when": "Q2 2:06", "spot": "3rd & 6 · UK 8", "kind": "good", "text": "Trailing 0–7 with zero offensive rhythm, Florida gets on the board when Kentucky is flagged for holding in its own end zone (L. Heard) — automatic Safety (2–7) and free kick."},
+            {"when": "Q3 14:13", "spot": "1st & 10 · UK 37", "kind": "good", "also": ["Q3 10:06"], "text": "Opening drive of the second half: edge rusher Jayden Woods strip-sacks Kentucky’s QB (−7 yds, recovered by B. Bett at the UK 30), setting up a 7-play touchdown drive and a 2-point run for Florida’s first lead (10–7)."},
             {"when": "Q4 9:08", "spot": "14 plays · 67 yds · 7:30", "kind": "good", "text": "Trailing 13–14, Florida grinds out a 7-minute-30-second march capped by an Aaron Philo 2-yard TD rush and a 2-point conversion pass to D. Wilson (21–14)."},
-            {"when": "Q4 1:28", "spot": "4th & 10 · UK 49", "kind": "good", "text": "After stopping UK on 4th & 9 at 5:29 (and getting stuffed on its own 4th & 1 at 1:47), B. Hanks III breaks up Kentucky’s final 4th & 10 heave to seal it."},
+            {"when": "Q4 1:28", "spot": "4th & 10 · UK 35", "kind": "good", "also": ["Q4 5:29", "Q4 1:47"], "text": "After stopping UK on 4th & 9 at 5:29 (and getting stuffed on its own 4th & 1 at 1:47), B. Hanks III breaks up Kentucky’s final 4th & 10 heave to seal it."},
         ],
     },
     401856748: {
@@ -118,10 +123,10 @@ ESCAPE_DOSSIERS = {
         "verdict": "Florida trailed 17–24 at halftime and led for just 18% of the afternoon — yet Aaron Philo went 20-for-26 (241 yds, 0 INT), Myles Graham scored a 57-yard defensive TD, and the pass rush sacked Vanderbilt three times in the final 109 seconds.",
         "tags": ["Led only 18% of game", "57-yd scoop-and-score TD", "3 sacks on final drive"],
         "moments": [
-            {"when": "Q2 5:27", "spot": "1st & 10 · UF 43", "kind": "good", "text": "After an early Philo fumble helped put Florida down 10–17, Myles Graham scoops a loose Vanderbilt fumble and returns it 57 yards for a tying touchdown (17–17)."},
-            {"when": "Q3 6:40", "spot": "4th & 1 · UF 29", "kind": "good", "text": "Down 17–24, Vanderbilt appears to convert 4th & 1 — automatic replay OVERTURNS the spot to a 0-yard stuff (turnover on downs), setting up Florida’s tying TD drive (24–24)."},
-            {"when": "Q4 2:18", "spot": "1st & 10 · VAN 10", "kind": "good", "text": "Trailing 27–27 after a 14-play Durkin FG drive, Florida marches 75 yards and Jadan Baugh bursts in from 10 yards out for the go-ahead score (34–27)."},
-            {"when": "Q4 1:49 → 0:30", "spot": "Final Vandy drive", "kind": "good", "text": "Total pass-rush takeover: sack #1 at 1:49 (J. Woods / L. McCray), sack #2 at 0:44 (replay overturns an incompletion into an E. Oyebadejo sack!), and sack #3 on 4th & 21 at 0:30 (Jayden Woods, −12 yds) to end the game."},
+            {"when": "Q2 5:27", "spot": "1st & 10 · UF 44", "kind": "good", "text": "Two minutes after Florida takes its first lead (10–9), T. Jackson forces a Vanderbilt fumble and Myles Graham returns it 57 yards for a touchdown (17–9)."},
+            {"when": "Q3 6:40", "spot": "4th & 1 · VAN 36", "kind": "good", "also": ["Q3 4:07"], "text": "With Florida down 17–24, Vanderbilt appears to convert 4th & 1 — automatic replay OVERTURNS the spot to a 0-yard stuff (turnover on downs), setting up Florida’s tying TD drive (24–24)."},
+            {"when": "Q4 2:18", "spot": "1st & Goal · VAN 10", "kind": "good", "also": ["Q4 8:27"], "text": "Tied 27–27 after a 14-play Durkin FG drive and a Vanderbilt answer, Florida marches 75 yards and Jadan Baugh bursts in from 10 yards out for the go-ahead score (34–27)."},
+            {"when": "Q4 1:49 → 0:30", "spot": "Final Vandy drive", "kind": "good", "text": "Total pass-rush takeover: sack #1 at 1:49 (A. Allen Jr.), sack #2 at 0:44 (replay overturns an incompletion into an E. Oyebadejo sack!), and sack #3 on 4th & 21 at 0:30 (Jayden Woods, −12 yds) to end the game."},
         ],
     },
 }
@@ -322,6 +327,10 @@ def main():
             row_out["escape_dossier"] = ESCAPE_DOSSIERS[gid]
         game_rows.append(row_out)
 
+    # The typed dossiers must agree with the play-by-play, or nothing is written (see dossier_check.py).
+    dossier_check.check(SEASON, UF_ID, "UF", "Florida", game_rows)
+    dossier_check.publish(SEASON, UF_ID, game_rows)
+
     # Generic split builder for wins vs losses (and acts)
     def split_block(id_set):
         gr = [r for r in game_rows if r["game_id"] in id_set]
@@ -377,7 +386,7 @@ def main():
     # Three-Act narrative breakdown
     acts = []
     for key, label, wk_lo, wk_hi, note in [
-        ("act1", "Act I · Weeks 1–4 (Shootout Fireworks)", 1, 4, "53.5 PPG and +0.30+ Off EPA every week — including blowing out #11 Ole Miss 52–28 — while hiding a leaky defense."),
+        ("act1", "Act I · Weeks 1–4 (Shootout Fireworks)", 1, 4, "{ppg} PPG and {low_off:+.2f} or better Off EPA every week — including blowing out #11 Ole Miss 52–28 — while hiding a leaky defense."),
         ("act2", "Act II · Weeks 5–10 (The Cliff + Austin Miracle)", 5, 10, "4 blowout losses (9 giveaways, QB carousel whiplash) sandwiched around the stunning 27–24 backup-QB upset AT #4 Texas."),
         ("act3", "Act III · Weeks 11–13 (Defense Reborn & Closers)", 11, 13, "Philo returns with 0 INTs (and 0 passing TDs!), Durkin goes 7/7 FG, and the pass rush steals 3 straight to finish 8–4."),
     ]:
@@ -398,7 +407,7 @@ def main():
             "uf_to_tot": blk["uf_to_tot"],
             "to_margin": blk["to_margin"],
             "fg_str": blk["fg_str"],
-            "note": note,
+            "note": note.format(ppg=blk["ppg"], low_off=min(r["off_epa"] for r in gr)),
         })
 
     # Midseason Defensive Transformation: Weeks 1-6 vs Weeks 7-13
@@ -435,7 +444,7 @@ def main():
     # QB Carousel split: Aaron Philo vs Tramell Jones Jr.
     qb_rows = []
     for name, role_note in [
-        ("Aaron Philo", "Starter W1–6; hurt his throwing shoulder late vs. South Carolina and missed Texas (per the AP); benched mid-Georgia after 2 INTs; returned W11–13 with 0 TD & 0 INT across 3 straight wins."),
+        ("Aaron Philo", "Starter W1–6; hurt his throwing shoulder late vs. South Carolina and missed Texas (per the AP); replaced mid-Georgia after 2 INTs; returned W11–13 with 0 TD & 0 INT across 3 straight wins."),
         ("Tramell Jones Jr.", "Miracle upset starter AT #4 Texas (22/35, 2 TD, 0 INT + game-icing 3rd & 7 scramble), then crushed by Georgia & Oklahoma (0 TD, 3 INT + scoop-and-score)."),
     ]:
         sub = passing[(passing.off_id == UF_ID) & (passing.passer == name)]
@@ -526,16 +535,26 @@ def main():
     eye_lsu = eye_by_id[LSU_ID]
     lsu_s = lsu_pm_doc["summary"]
 
+    # The numbers inside these notes are computed, not typed: typed ones had drifted from the data
+    # ("19 spots lower", "lost by 1, 1, and 6", "+26.6 vs Ole Miss").
+    uf_lost_by = sorted(-r["margin"] for r in game_rows if r["result"] == "L")
+    lsu_lost_by = sorted(-g["margin"] for g in lsu_pm_doc["games"] if g["result"] == "L")
+    lsu_close = [str(m) for m in lsu_lost_by if m <= 8]
+    d1_rank = lambda team: int((sig_df["d1_pass_rate"] > float(team["d1_pass_rate"])).sum() + 1)
+    signed = lambda v: f"{'+' if v > 0 else '−' if v < 0 else ''}{abs(v)}"
+    versus = lambda r: f"{signed(r['margin'])} {'at' if r['site'] == 'Away' else 'vs'} {r['opp']}"
+    swing = max(zip(game_rows, game_rows[1:]), key=lambda pair: abs(pair[1]["margin"] - pair[0]["margin"]))
+
     mirror_vs_lsu = [
-        {"metric": "Actual W-L record", "uf": "8–4", "lsu": "7–5", "note": "Florida finished a full game ahead despite ranking 19 spots lower in Power Rating."},
-        {"metric": "Power Model / Eye Test rank", "uf": f"#{pm_uf['power_rank']} / #{eye_uf['eye_rank']}", "lsu": f"#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']}", "note": "Models see LSU as a Top-10 roster; Florida profiles as #20 with #16 Playoff DNA."},
-        {"metric": "Played-Like wins (Luck)", "uf": f"{sig_uf['played_like']:.2f} ({sig_uf['luck']:+.2f})", "lsu": f"{sig_lsu['played_like']:.2f} ({sig_lsu['luck']:+.2f})", "note": "A 3.44-win Luck swing between the two SEC rivals!"},
-        {"metric": "1-Score game record", "uf": f"{eye_uf['os_w']}–{eye_uf['os_l']}", "lsu": f"{eye_lsu['os_w']}–{eye_lsu['os_l']}", "note": "Florida won every nail-biter (4–0); LSU lost every single one (0–3)."},
-        {"metric": "Close entering Q4 (Q4 margin)", "uf": f"{eye_uf['cq4_w']}–{eye_uf['cq4_l']} ({eye_uf['cq4_m']:+.1f})", "lsu": f"{eye_lsu['cq4_w']}–{eye_lsu['cq4_l']} ({eye_lsu['cq4_m']:+.1f})", "note": "Exact opposite fourth-quarter identities: Complete Closer vs. 0–37 November collapse."},
-        {"metric": "Avg loss margin (closest loss)", "uf": f"{sum(r['margin'] for r in game_rows if r['result'] == 'L') / 4:+.1f} (−16)", "lsu": f"{lsu_s['avg_loss_margin']:+.1f} (−1)", "note": "Florida NEVER lost close — every loss was by 16–28 pts. LSU lost by 1, 1, and 6."},
+        {"metric": "Actual W-L record", "uf": "8–4", "lsu": "7–5", "note": f"Florida finished a full game ahead despite ranking {pm_uf['power_rank'] - pm_lsu['power_rank']} spots lower in Power Rating."},
+        {"metric": "Power Model / Eye Test rank", "uf": f"#{pm_uf['power_rank']} / #{eye_uf['eye_rank']}", "lsu": f"#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']}", "note": f"Models see LSU as a Top-10 roster; Florida profiles as #{pm_uf['power_rank']} with #{eye_uf['eye_rank']} Playoff DNA."},
+        {"metric": "Played-Like wins (Luck)", "uf": f"{sig_uf['played_like']:.2f} ({sig_uf['luck']:+.2f})", "lsu": f"{sig_lsu['played_like']:.2f} ({sig_lsu['luck']:+.2f})", "note": f"A {sig_uf['luck'] - sig_lsu['luck']:.2f}-win Luck swing between the two SEC rivals!"},
+        {"metric": "1-Score game record", "uf": f"{eye_uf['os_w']}–{eye_uf['os_l']}", "lsu": f"{eye_lsu['os_w']}–{eye_lsu['os_l']}", "note": f"Florida won every nail-biter ({eye_uf['os_w']}–{eye_uf['os_l']}); LSU lost every single one ({eye_lsu['os_w']}–{eye_lsu['os_l']})."},
+        {"metric": "Close entering Q4 (Q4 margin)", "uf": f"{eye_uf['cq4_w']}–{eye_uf['cq4_l']} ({eye_uf['cq4_m']:+.1f})", "lsu": f"{eye_lsu['cq4_w']}–{eye_lsu['cq4_l']} ({eye_lsu['cq4_m']:+.1f})", "note": f"Exact opposite fourth-quarter identities: {eye_uf['archetype']} vs. {lsu_s['nov_q4_for']}–{lsu_s['nov_q4_against']} November collapse."},
+        {"metric": "Avg loss margin (closest loss)", "uf": f"{sum(r['margin'] for r in game_rows if r['result'] == 'L') / 4:+.1f} (−{uf_lost_by[0]})", "lsu": f"{lsu_s['avg_loss_margin']:+.1f} (−{lsu_lost_by[0]})", "note": f"Florida NEVER lost close — every loss was by {uf_lost_by[0]}–{uf_lost_by[-1]} pts. LSU’s one-score losses were by {', '.join(lsu_close[:-1])}, and {lsu_close[-1]}."},
         {"metric": "Field goal kicking", "uf": f"{tot_fgm}/{tot_fga} ({tot_fgm / tot_fga * 100:.1f}%)", "lsu": f"{lsu_s['fg_str']} ({lsu_s['fg_pct'] * 100:.1f}%)", "note": "Patrick Durkin missed once all season; LSU’s missed 38-yd FG cost them Texas."},
-        {"metric": "1st & 10 neutral pass rate", "uf": f"{sig_uf['d1_pass_rate'] * 100:.1f}% (#110)", "lsu": f"{sig_lsu['d1_pass_rate'] * 100:.1f}% (#18)", "note": "Florida ran into brick walls on 1st down; LSU threw aggressively early."},
-        {"metric": "Game-to-game volatility (SD)", "uf": f"{eye_uf['game_sd']:.1f} pts", "lsu": f"{eye_lsu['game_sd']:.1f} pts", "note": "Florida had the wildest week-to-week swing in the Top 25 (from +26.6 vs Ole Miss to −28 at Mizzou)."},
+        {"metric": "1st & 10 neutral pass rate", "uf": f"{sig_uf['d1_pass_rate'] * 100:.1f}% (#{d1_rank(sig_uf)})", "lsu": f"{sig_lsu['d1_pass_rate'] * 100:.1f}% (#{d1_rank(sig_lsu)})", "note": "Florida ran into brick walls on 1st down; LSU threw aggressively early."},
+        {"metric": "Game-to-game volatility (SD)", "uf": f"{eye_uf['game_sd']:.1f} pts", "lsu": f"{eye_lsu['game_sd']:.1f} pts", "note": f"Florida had the wildest week-to-week swing in the Top 25 (from {versus(swing[0])} to {versus(swing[1])})."},
     ]
 
     # Key season heroes
@@ -563,7 +582,7 @@ def main():
             "athlete_id": baugh["athlete_id"] if baugh else None,
             "role": "RB · Short-Yardage Hammer",
             "stat": f"{baugh['att']} att · {baugh['ypc']:.1f} YPC · {baugh['short_conv_pct'] * 100:.1f}% short-yd conv" if baugh else "",
-            "note": "Broke Auburn on a 53-yd 4th & 1 TD, scored the go-ahead TD at #4 Texas (6:22 Q4), and punched in the winner vs Vandy (2:18 Q4).",
+            "note": "Broke Auburn on a 53-yd 4th & 1 TD, scored the winning TD at #4 Texas (6:22 Q4), and punched in the winner vs Vandy (2:18 Q4).",
         },
         {
             "name": "Patrick Durkin",

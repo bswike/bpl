@@ -5,14 +5,18 @@
 
 Aggregates LSU's 2026 game-by-game box scores, quarter-by-quarter scoring,
 derived play-by-play splits (7 wins vs 5 losses), passing-depth breakdown,
-coaching/play-calling signals, and verified ESPN turning-point play logs from
-each of LSU's 5 losses into cfb/data/json/lsu_postmortem.json.
+coaching/play-calling signals, and hand-typed turning-point notes from each of
+LSU's 5 losses into cfb/data/json/lsu_postmortem.json. The typed notes are
+checked against the play-by-play (dossier_check.py) and the build stops if
+they disagree with it.
 """
 import datetime as dt
 import json
 from pathlib import Path
 
 import pandas as pd
+
+import dossier_check
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived"
@@ -22,30 +26,32 @@ JSON_OUT = ROOT / "data" / "json"
 LSU_ID = 99
 SEASON = 2026
 
-# Verified turning-point play sequences pulled directly from ESPN game summaries
-# for LSU's 5 losses (events 401856688, 401856715, 401856740, 401856885, 401856754).
+# Turning-point plays of LSU's 5 losses (401856688, 401856715, 401856740, 401856885, 401856754), typed by hand from
+# the play-by-play. Nothing here is computed, so dossier_check.check() compares every score, spot, name, yardage
+# and clock with the feed before the JSON is written, and stops the build on a mismatch. A moment's `when` is the
+# feed's clock for its play; `also` lists the other plays its text cites (dropped from the JSON).
 LOSS_DOSSIERS = {
     401856688: {
         "headline": "Two offsides on a 2-point try, a false start at the 5, and a final-minute end-zone pick",
         "verdict": "LSU never led on the road at #11 Ole Miss, yet fought back to 2nd & 5 at the Ole Miss 5 with 1:49 left and a chance to tie. Self-inflicted flags on both sides of the ball closed the door.",
         "tags": ["Red-zone INT", "Critical flags", "Zero pass rush (2 sacks / 3 TFL)"],
         "moments": [
-            {"when": "Q4 6:20", "spot": "2-pt try", "kind": "flag", "text": "After Ole Miss scores to go up 30–24, LSU jumps offside twice in a row (M. Blocton, then S. Washington), moving the 2-point conversion from the 3 to the 1; Ole Miss punches it in for a full 8-point lead."},
-            {"when": "Q4 4:49", "spot": "4th & 4 · LSU 31", "kind": "good", "text": "Sam Leavitt scrambles 13 yards up the middle to keep the 14-play, 69-yard game-tying drive alive; an Ole Miss DPI at 1:59 puts LSU at the Ole Miss 10."},
-            {"when": "Q4 1:49", "spot": "2nd & 5 · OM 5", "kind": "flag", "text": "False start on LSU (#44 Z. Grace) wipes out prime goal-line position, backing LSU up to the Ole Miss 10."},
-            {"when": "Q4 0:58", "spot": "4th & 6 · OM 6", "kind": "to", "text": "Sam Leavitt’s game-tying pass into the end zone is broken up by K. Franklin and intercepted by J. Braxton for a touchback."},
+            {"when": "Q4 6:20", "spot": "2-pt try", "kind": "flag", "text": "After Ole Miss scores the go-ahead touchdown, LSU jumps offside twice in a row (M. Blocton, then S. Washington), moving the 2-point conversion from the 3 to the 1; Ole Miss punches it in for a full 8-point lead (24–32)."},
+            {"when": "Q4 4:49", "spot": "4th & 4 · LSU 31", "kind": "good", "also": ["Q4 1:59"], "text": "Sam Leavitt scrambles 13 yards up the middle to keep the 14-play, 69-yard would-be game-tying drive alive; an Ole Miss DPI at 1:59 puts LSU at the Ole Miss 10."},
+            {"when": "Q4 1:49", "spot": "2nd & Goal · OM 5", "kind": "flag", "text": "False start on LSU (#44 Z. Grace) wipes out prime goal-line position, backing LSU up to the Ole Miss 10."},
+            {"when": "Q4 0:58", "spot": "4th & Goal · OM 6", "kind": "to", "text": "Sam Leavitt’s game-tying pass into the end zone is broken up by K. Franklin and intercepted by J. Braxton for a touchback."},
         ],
     },
     401856715: {
         "headline": "A strip-sack up 3, a conservative 4th-and-1 punt with 1:37 left, and an OT walk-off 2-pointer",
-        "verdict": "LSU’s offense averaged +0.32 EPA/play (Sam Leavitt 25/34) and led 27–24 with 4:11 remaining — even after Kentucky missed two straight Q4 field goals — before a strip-sack and a punt on 4th & 1 gave the game away.",
+        "verdict": "LSU’s offense averaged +0.32 EPA/play (Sam Leavitt 25/34) and led 27–24 inside the final five minutes — surviving a strip-sack when Kentucky missed its second straight field goal — before a punt on 4th & 1 and a 67-yard Kentucky drive sent it to overtime.",
         "tags": ["Strip-sack in final 5 min", "4th & 1 punt @ 1:37", "0 takeaways forced"],
         "moments": [
             {"when": "Q3 13:11", "spot": "1st & 10 · LSU 38", "kind": "to", "text": "First play of the second-half drive: Leavitt is intercepted by T. Bryant at the LSU 45 (returned to the LSU 36)."},
-            {"when": "Q4 4:11", "spot": "2nd & 6 · LSU 28", "kind": "to", "text": "Leading 27–24 right after Kentucky misses a 42-yard FG, Leavitt is strip-sacked for −15 yards (J. Harkless); Kentucky recovers at the LSU 13."},
-            {"when": "Q4 3:11", "spot": "4th & 5 · LSU 8", "kind": "good", "text": "LSU’s defense holds and Kentucky shanks a 26-yard FG — LSU gets the ball back up 3 with 3:11 left."},
-            {"when": "Q4 1:37", "spot": "4th & 1 · LSU 43", "kind": "coach", "text": "One yard practically ices the game. Instead of going for it (LSU converted 75% of 4th & 1–2s all year), LSU punts 44 yards to the UK 13."},
-            {"when": "Q4 0:12", "spot": "4th & 1 · LSU 14", "kind": "bad", "text": "Kentucky marches 67 yards in 1:25 and drills a 33-yard game-tying FG. In OT, LSU scores in 2 plays and kicks the XP; Kentucky answers and converts a walk-off 2-point run by K. Minchey (35–34)."},
+            {"when": "Q4 4:11", "spot": "2nd & 6 · LSU 28", "kind": "to", "also": ["Q4 4:57"], "text": "Leading 27–24 right after Kentucky misses a 42-yard FG, Leavitt is strip-sacked for −15 yards (J. Harkless); Kentucky recovers at the LSU 13."},
+            {"when": "Q4 3:11", "spot": "4th & 5 · LSU 8", "kind": "good", "text": "LSU’s defense holds and Kentucky misses a 26-yard FG — LSU gets the ball back up 3 with 3:11 left."},
+            {"when": "Q4 1:37", "spot": "4th & 1 · LSU 43", "kind": "coach", "text": "One yard practically ices the game. Instead of going for it (LSU went for it on 75% of its 4th & 1-or-2 chances all year), LSU punts 44 yards to the UK 13."},
+            {"when": "Q4 0:12", "spot": "4th & 1 · LSU 14", "kind": "bad", "also": ["Q5 0:00"], "text": "Kentucky marches 67 yards in 1:25 and drills a 33-yard game-tying FG. In OT, LSU scores in 2 plays and kicks the XP; Kentucky answers and converts a walk-off 2-point run by K. Minchey (34–35)."},
         ],
     },
     401856740: {
@@ -55,9 +61,9 @@ LOSS_DOSSIERS = {
         "moments": [
             {"when": "Q2 3:31", "spot": "4th & 4 · ALA 9", "kind": "coach", "text": "End of an 11-play, 66-yard drive: Leavitt’s pass into the end zone for T. Green is broken up — turnover on downs #1 (0 points)."},
             {"when": "Q4 12:48", "spot": "4th & 3 · ALA 36", "kind": "coach", "text": "Still down just 13–17: Leavitt throws incomplete short right to J. Harris — turnover on downs #2."},
-            {"when": "Q4 10:05", "spot": "4th & 1 · LSU 16", "kind": "flag", "text": "Punter G. Chadwick takes a delay of game, backing LSU to its own 11. The ensuing punt is returned 32 yards by R. Coleman-Williams to the LSU 25; Alabama scores on the very next play (5 seconds, 13–24)."},
-            {"when": "Q4 8:00", "spot": "4th & 10 · LSU 25", "kind": "to", "text": "Down 11 with 8 minutes left, LSU goes for 4th & 10 from its own 25 — Leavitt is sacked for −7 yards at the LSU 18 (turnover on downs #3). Alabama scores 3 plays later (13–31)."},
-            {"when": "Q4 3:48", "spot": "4th & 2 · ALA 7", "kind": "coach", "text": "After marching 68 yards, Leavitt completes a 0-yard pass short of the sticks (turnover on downs #4). LSU also muffs a punt at 2:41."},
+            {"when": "Q4 10:05", "spot": "4th & 1 · LSU 16", "kind": "flag", "also": ["Q4 9:49", "Q4 9:44"], "text": "Punter G. Chadwick takes a delay of game, backing LSU to its own 11. The ensuing punt is returned 32 yards by R. Coleman-Williams to the LSU 25; Alabama scores on the very next play (5 seconds, 13–24)."},
+            {"when": "Q4 8:00", "spot": "4th & 10 · LSU 25", "kind": "to", "also": ["Q4 6:27"], "text": "Down 11 with 8 minutes left, LSU goes for 4th & 10 from its own 25 — Leavitt is sacked for −7 yards at the LSU 18 (turnover on downs #3). Alabama scores 3 plays later (13–31)."},
+            {"when": "Q4 3:48", "spot": "4th & 2 · ALA 7", "kind": "coach", "also": ["Q4 2:41"], "text": "After marching 68 yards, Leavitt completes a 0-yard pass short of the sticks (turnover on downs #4). LSU also muffs a punt at 2:41."},
         ],
     },
     401856885: {
@@ -66,11 +72,11 @@ LOSS_DOSSIERS = {
         "tags": ["2 end-zone INTs + missed 38-yd FG", "11 penalties (93 yds)", "0–9 Q4 · TD at 0:03"],
         "moments": [
             {"when": "Q2 11:11", "spot": "2nd & 9 · UT 12", "kind": "to", "text": "End of an 11-play, 72-yard march: Leavitt is hurried and picked off in the end zone by J. McDonald (touchback) — empty red-zone trip #1."},
-            {"when": "Q2 0:02", "spot": "4th & 6 · UT 20", "kind": "bad", "text": "After converting 4th & 1 to set up halftime points, S. Starzyk misses a 38-yard field goal wide as time expires — empty trip #2."},
+            {"when": "Q2 0:02", "spot": "4th & 6 · UT 20", "kind": "bad", "text": "After converting 4th & 1 to set up halftime points, S. Starzyk misses a 38-yard field goal as time expires — empty trip #2."},
             {"when": "Q3 12:09", "spot": "1st & 5 · UT 16", "kind": "to", "text": "LSU drives 59 yards in 5 plays to open the 2nd half — and Leavitt throws a second end-zone interception to J. McDonald (touchback). Empty trip #3."},
-            {"when": "Q4 5:44", "spot": "1st & 10 · LSU 38", "kind": "flag", "text": "Still leading 21–16 after picking off Arch Manning a 3rd time and forcing a punt: holding on J. Seaton (−10 yds) puts LSU behind the chains."},
-            {"when": "Q4 3:44", "spot": "3rd & 11 · LSU 37", "kind": "flag", "text": "Leavitt scrambles 12 yards to the LSU 49 for what would nearly ice the clock — WIPED OUT by a holding penalty on W. Davis (−10 yds). LSU punts 32 yards out of bounds on 4th & 22."},
-            {"when": "Q4 0:03", "spot": "2nd & 4 · LSU 4", "kind": "bad", "text": "Texas drives 58 yards in 2:16 (surviving a 6-yard LSU sack at 1:05) and Arch Manning hits Raleek Brown for the game-winning 4-yard TD with 3 seconds left (21–22)."},
+            {"when": "Q4 5:44", "spot": "1st & 10 · LSU 38", "kind": "flag", "also": ["Q4 10:34"], "text": "Still leading 21–16 after picking off Arch Manning a 3rd time and forcing a punt: holding on J. Seaton (−10 yds) puts LSU behind the chains."},
+            {"when": "Q4 3:44", "spot": "3rd & 11 · LSU 37", "kind": "flag", "also": ["Q4 2:19"], "text": "Leavitt scrambles 12 yards to the LSU 49 for what would nearly ice the clock — WIPED OUT by a holding penalty on W. Davis (−10 yds). LSU punts 32 yards out of bounds on 4th & 22."},
+            {"when": "Q4 0:03", "spot": "2nd & Goal · LSU 4", "kind": "bad", "also": ["Q4 1:05"], "text": "Texas drives 58 yards in 2:16 (surviving a 6-yard LSU sack at 1:05) and Arch Manning hits Raleek Brown for the game-winning 4-yard TD with 3 seconds left (21–22)."},
         ],
     },
     401856754: {
@@ -79,10 +85,10 @@ LOSS_DOSSIERS = {
         "tags": ["8 sacks / 13 TFLs allowed", "16 penalties (98 yds)", "3 lost fumbles · 0–14 Q4"],
         "moments": [
             {"when": "Q1 12:55", "spot": "1st & 10 · TENN 38", "kind": "to", "text": "Opening drive in Tennessee territory ends immediately on lost fumble #1 (recovered at TENN 41)."},
-            {"when": "Q2 3:47", "spot": "1st & 10 · LSU 10", "kind": "to", "text": "D. Jones fumbles on 1st down at the LSU 7 (forced/recovered by A. Carter) — LSU’s defense miraculously holds on 4th & Goal from the 2!"},
+            {"when": "Q2 3:47", "spot": "1st & 10 · LSU 10", "kind": "to", "also": ["Q2 1:54"], "text": "D. Jones fumbles on 1st down (forced by J. Finch, recovered by A. Carter at the LSU 7) — LSU’s defense miraculously holds on 4th & Goal from the 2!"},
             {"when": "Q3 12:18", "spot": "4th & 2 · TENN 33", "kind": "coach", "text": "LSU goes for it in Tennessee territory and calls a short pass to D. Jones that loses 2 yards — turnover on downs #1."},
             {"when": "Q4 5:12", "spot": "1st & 10 · TENN 32", "kind": "flag", "text": "Down 13–20 and driving to tie the game: illegal snap on center B. Moore backs LSU up to 1st & 15 at the TENN 37 (one of 16 LSU penalties on the day)."},
-            {"when": "Q4 4:46", "spot": "1st & 15 · TENN 37", "kind": "to", "text": "Very next snap: Leavitt takes a 10-yard strip-sack (E. Spillman, LSU’s 8th sack allowed and 3rd lost fumble). Forty-two seconds later, Tennessee rips off a 55-yard rushing TD (13–27)."},
+            {"when": "Q4 4:46", "spot": "1st & 15 · TENN 37", "kind": "to", "also": ["Q4 4:04"], "text": "Very next snap: Leavitt takes a 10-yard strip-sack (E. Spillman, LSU’s 8th sack allowed and 3rd lost fumble). Forty-two seconds later, Tennessee rips off a 55-yard rushing TD (13–27)."},
             {"when": "Q4 2:38", "spot": "4th & 4 · TENN 24", "kind": "coach", "text": "Leavitt hurried into an incomplete pass on 4th down (0-for-2 on 4th down, −5.94 EPA), sealing a 0–14 Q4."},
         ],
     },
@@ -240,6 +246,10 @@ def main():
         if gid in LOSS_DOSSIERS:
             row_out["dossier"] = LOSS_DOSSIERS[gid]
         game_rows.append(row_out)
+
+    # The typed dossiers must agree with the play-by-play, or nothing is written (see dossier_check.py).
+    dossier_check.check(SEASON, LSU_ID, "LSU", "LSU", game_rows)
+    dossier_check.publish(SEASON, LSU_ID, game_rows)
 
     # Wins vs Losses split summary
     def split_block(id_set):

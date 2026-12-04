@@ -83,7 +83,7 @@ export default function LsuPostmortem() {
           <li>
             <b>Late-game discipline &amp; 4th-down execution (~20%):</b> LSU committed <b>27 penalties for 191 yards</b> across the Texas
             and Tennessee losses alone, went <b>0-for-6 on 4th down</b> against Alabama and Tennessee (<b>−23.18 EPA</b> combined), took a
-            punter delay-of-game before a 32-yard Alabama return TD, jumped offside <i>twice</i> on Ole Miss’s 2-point try, and punted on{' '}
+            punter delay-of-game before a 32-yard Alabama punt return that set up a touchdown on the next play, jumped offside <i>twice</i> on Ole Miss’s 2-point try, and punted on{' '}
             <b>4th &amp; 1 with 1:37 left</b> up 3 at Kentucky.
           </li>
           <li>
@@ -299,7 +299,8 @@ export default function LsuPostmortem() {
 
       <h3>5. Crime-scene dossiers: the exact plays that decided all 5 losses</h3>
       <p className="note">
-        Every turning-point play below is taken directly from ESPN’s official play-by-play feed for each game.
+        Every turning-point play below is written by hand, then checked against ESPN’s play-by-play each time this page
+        is built (scores, down and distance, yard lines, names, yardage).
       </p>
 
       {losses.map((g, idx) => (

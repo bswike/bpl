@@ -145,8 +145,8 @@ export default function FloridaPostmortem() {
             (<b>30.8% stuffed in losses!</b>), the offense died completely.
           </li>
           <li>
-            <b>An elite clutch triangle (Havoc + 4th-Down Guts + Automatic Kicking):</b> Even when Florida trailed for ~80% of
-            regulation at Texas (Led 18%), Kentucky (Led 20%), and Vanderbilt (Led 18%), they refused to fold — riding{' '}
+            <b>An elite clutch triangle (Havoc + 4th-Down Guts + Automatic Kicking):</b> Even when Florida led for only about a fifth
+            of the game at Texas (Led 18%), Kentucky (Led 20%), and Vanderbilt (Led 18%), they refused to fold — riding{' '}
             <b>Jayden Woods</b> (10 sacks), <b>Myles Graham</b> (Arch Manning strip-sack + 57-yd scoop-and-score),{' '}
             <b>Jadan Baugh</b> (73.9% short-yardage hammer), aggressive 4th-down calls (<b>#27 Go%</b>), and{' '}
             <b>Patrick Durkin’s 18/19 FG kicking</b> to a flawless 4–0 in one-score games.
@@ -411,7 +411,7 @@ export default function FloridaPostmortem() {
               <td className="l">Sacks allowed / Sacks made per game</td>
               <td className="win">{w.sacks_allowed_pg} allow / <b>{w.sacks_made_pg} made</b></td>
               <td className="loss">{l.sacks_allowed_pg} allow / {l.sacks_made_pg} made</td>
-              <td className="l muted">7 sacks at Auburn, 5 at Texas, 6 at FSU — vs just 1.0/g in the 4 losses</td>
+              <td className="l muted">7 sacks at Auburn, 5 at Texas, 6 at FSU — vs just {l.sacks_made_pg}/g in the 4 losses</td>
             </tr>
             <tr>
               <td className="l">Turnovers committed (net margin)</td>
@@ -530,7 +530,8 @@ export default function FloridaPostmortem() {
 
       <h3>8. Crime-scene dossiers — Part A: the 4 blowout autopsies</h3>
       <p className="note">
-        Every turning-point play below is verified directly from ESPN’s official play-by-play feed. Notice the pattern:
+        Every turning-point play below is written by hand, then checked against ESPN’s play-by-play each time this page
+        is built (scores, down and distance, yard lines, names, yardage). Notice the pattern:
         Missouri and South Carolina exposed the early shootout defense; Georgia and Oklahoma wasted elite defensive efforts
         with catastrophic turnovers.
       </p>
@@ -541,7 +542,7 @@ export default function FloridaPostmortem() {
       <h3>9. Miracle dossiers — Part B: the 4 cardiac 1-score escapes (4–0)</h3>
       <p className="note">
         To understand why Florida finished 8–4 instead of 5–7, you have to watch how they closed all four nail-biters —
-        trailing for roughly 80% of regulation in three of them.
+        leading for only about a fifth of the game in three of them.
       </p>
       {escapes.map((g, idx) => (
         <DossierCard key={g.game_id} g={g} idx={idx} prefix="Escape" dossier={g.escape_dossier} />
