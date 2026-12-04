@@ -565,7 +565,8 @@ export default function FloridaPostmortem() {
         </p>
         <p className="note">
           Explore more: <TeamLink id={d.team_id}>Florida team page</TeamLink> ·{' '}
-          <Link to="/cfb/lsu/postmortum">Mirror-image 2026 LSU post-mortem</Link> ·{' '}
+          <Link to="/cfb/lsu/postmortum">2026 LSU post-mortem</Link> ·{' '}
+          <Link to="/cfb/indiana/postmortum">2026 Indiana post-mortem</Link> ·{' '}
           <Link to="/cfb/model">Power Model ratings</Link> ·{' '}
           <Link to="/cfb/model/fun">Eye Test / Fun Model</Link> ·{' '}
           <Link to="/cfb/matchups?a=57&b=99">Florida vs. LSU matchup</Link>

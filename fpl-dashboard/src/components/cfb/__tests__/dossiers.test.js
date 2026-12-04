@@ -35,8 +35,8 @@ function periodPoints(word, lines) {
 // scores the piece may quote; a headline, verdict or tag may write a score in either order.
 function problems(text, g, allowed, eitherOrder) {
   const out = [];
-  const lines = [g.uf_lines ?? g.lsu_lines, g.opp_lines];
-  const turnovers = [g.uf_to ?? g.lsu_to, g.opp_to];
+  const lines = [g.uf_lines ?? g.lsu_lines ?? g.iu_lines, g.opp_lines];
+  const turnovers = [g.uf_to ?? g.lsu_to ?? g.iu_to, g.opp_to];
   for (const m of text.matchAll(PAIR)) {
     const pair = [Number(m[1]), Number(m[2])];
     const tail = text.slice(m.index + m[0].length);
@@ -65,13 +65,14 @@ function problems(text, g, allowed, eitherOrder) {
 describe.each([
   ['florida_postmortem', 8],
   ['lsu_postmortem', 5],
+  ['indiana_postmortem', 5],
 ])('%s dossiers agree with the games they describe', (name, count) => {
   const games = read(name).games.filter((g) => KEYS.some((k) => g[k]));
 
   it('every dossier game carries its scoring plays, and they add up to the box score', () => {
     expect(games.length).toBe(count);
     for (const g of games) {
-      const lines = [g.uf_lines ?? g.lsu_lines, g.opp_lines];
+      const lines = [g.uf_lines ?? g.lsu_lines ?? g.iu_lines, g.opp_lines];
       expect(Array.isArray(g.scoring) && g.scoring.length > 0, `${g.opp}: scoring`).toBe(true);
       expect(g.scoring.at(-1).slice(2), `${g.opp}: final score`).toEqual([g.pf, g.pa]);
       g.scoring.forEach(([q, clock, us, them], i) => {
