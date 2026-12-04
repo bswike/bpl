@@ -27,7 +27,7 @@ SEASON = 2026
 LOSS_DOSSIERS = {
     401856688: {
         "headline": "Two offsides on a 2-point try, a false start at the 5, and a final-minute end-zone pick",
-        "verdict": "LSU never led on the road at #14 Ole Miss, yet fought back to 2nd & 5 at the Ole Miss 5 with 1:49 left and a chance to tie. Self-inflicted flags on both sides of the ball closed the door.",
+        "verdict": "LSU never led on the road at #11 Ole Miss, yet fought back to 2nd & 5 at the Ole Miss 5 with 1:49 left and a chance to tie. Self-inflicted flags on both sides of the ball closed the door.",
         "tags": ["Red-zone INT", "Critical flags", "Zero pass rush (2 sacks / 3 TFL)"],
         "moments": [
             {"when": "Q4 6:20", "spot": "2-pt try", "kind": "flag", "text": "After Ole Miss scores to go up 30–24, LSU jumps offside twice in a row (M. Blocton, then S. Washington), moving the 2-point conversion from the 3 to the 1; Ole Miss punches it in for a full 8-point lead."},
@@ -75,7 +75,7 @@ LOSS_DOSSIERS = {
     },
     401856754: {
         "headline": "8 sacks, 13 TFLs, 16 penalties, 3 lost fumbles — and an illegal-snap strip-sack with 4:46 left",
-        "verdict": "LSU’s defense held #13 Tennessee to −0.12 EPA/play and entered the 4th quarter tied 13–13 despite two early fumbles and a 4th-down stuff. Then the #1 Havoc defense in FBS broke LSU’s O-line completely in the final 5 minutes.",
+        "verdict": "LSU’s defense held #6 Tennessee to −0.12 EPA/play and entered the 4th quarter tied 13–13 despite two early fumbles and a 4th-down stuff. Then the #1 Havoc defense in FBS broke LSU’s O-line completely in the final 5 minutes.",
         "tags": ["8 sacks / 13 TFLs allowed", "16 penalties (98 yds)", "3 lost fumbles · 0–14 Q4"],
         "moments": [
             {"when": "Q1 12:55", "spot": "1st & 10 · TENN 38", "kind": "to", "text": "Opening drive in Tennessee territory ends immediately on lost fumble #1 (recovered at TENN 41)."},

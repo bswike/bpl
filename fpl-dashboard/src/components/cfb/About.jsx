@@ -56,17 +56,13 @@ export default function About() {
         </dd>
         <dt>Power Model</dt>
         <dd>
-          A 4-layer opponent-adjusted, matchup-aware predictive model (<code>/cfb/model</code>) built strictly from play-by-play,
-          box scores, game control, 2025 SRS, and 247Sports talent (never using ESPN FPI as an input). Layer 1 anchors teams to a
-          zero-leakage Bayesian preseason prior (fit on 2015–2024 seasons) and solves Ridge ratings for smooth-capped fumble-luck-adjusted
-          margin, non-garbage margin, and 3,600-second regulation average lead (downweighting FCS and backup-QB games). Layer 2 solves
-          opponent-adjusted turnover-regressed EPA/play (pace-scaled) plus Hierarchical Empirical Bayes ratings across 8 down-and-distance ×
-          run/pass battlegrounds (1st &amp; 10, Short, Medium, Long × Run/Pass) with a Markov 1st-down shift. Layer 3 adds explicit
-          non-additive style clashes (neutral play-calling × opponent situational defense, plus 4-bucket air-yard passing depth × coverage),
-          opponent-adjusted yards/play and rushing line yards/carry, active starting QB delta, special teams, and penalties. Layer 4 applies a
-          1.06× Ridge de-biasing calibration factor. On every matchup page, the model also surfaces a Common Opponents deep situational
-          ledger comparing both teams across those exact 8 down-and-distance × run/pass buckets against every shared opponent. Projections
-          are this site’s analytical estimates, not betting lines.
+          This site’s projection of the margin between any two FBS teams (<code>/cfb/model</code>). Every game gives four numbers:
+          final margin capped at 35, average lead, early-down success-rate margin and explosive-play margin. Each gets an
+          opponent-adjusted rating from the games played so far, preseason numbers (the last three seasons, 247 talent rank, program
+          history, returning production) fill in what the games have not shown yet, and one least-squares fit on 2015–2025 sets every
+          weight. Tested out of sample on every season since 2022 it is a little less accurate than the closing betting line, which
+          it never uses (the numbers are on the model page). The situational and pass-depth tables beside it, and the common-opponents comparison on
+          matchup pages, are descriptive and not part of a rating. Projections are this site’s estimates, not betting lines.
         </dd>
         <dt>Game control</dt>
         <dd>

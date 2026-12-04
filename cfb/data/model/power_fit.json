@@ -1,0 +1,234 @@
+{
+ "for_season": 2026,
+ "fitted_on": [
+  2015,
+  2025
+ ],
+ "games_fitted": 8325,
+ "settings": {
+  "lam": 2.0,
+  "tau": 12.0,
+  "w_fcs": 0.35,
+  "sd": 16.1,
+  "scale_seasons": [
+   2009,
+   2014
+  ]
+ },
+ "points_per_unit": {
+  "m35": 1.0875799101902446,
+  "al": 1.5894186518529305,
+  "ed_sr": 100.58114474119412,
+  "expl": 187.09877188221535
+ },
+ "weights": {
+  "D_m35": 0.43078689857366814,
+  "D_al": 0.2334193143259462,
+  "D_ed_sr": 0.38103883541550726,
+  "D_expl": 0.17927907381281916,
+  "Q_p1_score": 0.4376294897255765,
+  "Q_p1_pbp": 0.15171555771480638,
+  "Q_p2": 0.04281317425069018,
+  "Q_p3": 0.0562462980911605,
+  "Q_tal": 4.631351739295827,
+  "Q_new": -11.562480334055865,
+  "Q_base5": 0.21619938941913644,
+  "Q_known": -0.40328445098267246,
+  "Q_ret_pass": 2.360876418563459,
+  "Q_ret_rush": 4.920273137983165,
+  "Q_ret_rec": 8.177046518698088,
+  "Q_fcs": -22.24239155605673,
+  "Hadj": -0.3555756606132151,
+  "home": 2.7780803498121145
+ },
+ "forward_test": {
+  "2022": {
+   "w1_3": {
+    "games": 140,
+    "model_abs": 1834.35,
+    "line_abs": 1658.75,
+    "model_right": 108,
+    "line_right": 111,
+    "ats_w": 63,
+    "ats_l": 74
+   },
+   "w4_8": {
+    "games": 267,
+    "model_abs": 3273.055,
+    "line_abs": 3201.25,
+    "model_right": 189,
+    "line_right": 188,
+    "ats_w": 131,
+    "ats_l": 131
+   },
+   "w9_13": {
+    "games": 286,
+    "model_abs": 3557.73,
+    "line_abs": 3489.0,
+    "model_right": 204,
+    "line_right": 210,
+    "ats_w": 133,
+    "ats_l": 149
+   },
+   "w14": {
+    "games": 12,
+    "model_abs": 114.435,
+    "line_abs": 134.25,
+    "model_right": 10,
+    "line_right": 9,
+    "ats_w": 9,
+    "ats_l": 3
+   },
+   "post": {
+    "games": 42,
+    "model_abs": 488.698,
+    "line_abs": 493.0,
+    "model_right": 29,
+    "line_right": 27,
+    "ats_w": 26,
+    "ats_l": 15
+   }
+  },
+  "2023": {
+   "w1_3": {
+    "games": 150,
+    "model_abs": 1812.727,
+    "line_abs": 1714.75,
+    "model_right": 118,
+    "line_right": 117,
+    "ats_w": 74,
+    "ats_l": 74
+   },
+   "w4_8": {
+    "games": 277,
+    "model_abs": 3347.963,
+    "line_abs": 3275.5,
+    "model_right": 200,
+    "line_right": 205,
+    "ats_w": 143,
+    "ats_l": 124
+   },
+   "w9_13": {
+    "games": 307,
+    "model_abs": 3780.771,
+    "line_abs": 3811.75,
+    "model_right": 231,
+    "line_right": 222,
+    "ats_w": 163,
+    "ats_l": 141
+   },
+   "w14": {
+    "games": 11,
+    "model_abs": 112.384,
+    "line_abs": 134.5,
+    "model_right": 8,
+    "line_right": 5,
+    "ats_w": 7,
+    "ats_l": 4
+   },
+   "post": {
+    "games": 42,
+    "model_abs": 703.188,
+    "line_abs": 640.5,
+    "model_right": 22,
+    "line_right": 25,
+    "ats_w": 21,
+    "ats_l": 21
+   }
+  },
+  "2024": {
+   "w1_3": {
+    "games": 136,
+    "model_abs": 1902.884,
+    "line_abs": 1809.75,
+    "model_right": 98,
+    "line_right": 98,
+    "ats_w": 69,
+    "ats_l": 65
+   },
+   "w4_8": {
+    "games": 257,
+    "model_abs": 3163.109,
+    "line_abs": 2973.0,
+    "model_right": 184,
+    "line_right": 186,
+    "ats_w": 104,
+    "ats_l": 145
+   },
+   "w9_13": {
+    "games": 268,
+    "model_abs": 3225.315,
+    "line_abs": 3241.0,
+    "model_right": 193,
+    "line_right": 190,
+    "ats_w": 145,
+    "ats_l": 119
+   },
+   "w14": {
+    "games": 76,
+    "model_abs": 1020.961,
+    "line_abs": 994.75,
+    "model_right": 48,
+    "line_right": 49,
+    "ats_w": 34,
+    "ats_l": 41
+   },
+   "post": {
+    "games": 46,
+    "model_abs": 519.875,
+    "line_abs": 462.25,
+    "model_right": 29,
+    "line_right": 30,
+    "ats_w": 19,
+    "ats_l": 26
+   }
+  },
+  "2025": {
+   "w1_3": {
+    "games": 145,
+    "model_abs": 1874.841,
+    "line_abs": 1762.5,
+    "model_right": 112,
+    "line_right": 112,
+    "ats_w": 67,
+    "ats_l": 76
+   },
+   "w4_8": {
+    "games": 266,
+    "model_abs": 3170.148,
+    "line_abs": 3071.0,
+    "model_right": 191,
+    "line_right": 197,
+    "ats_w": 132,
+    "ats_l": 127
+   },
+   "w9_13": {
+    "games": 274,
+    "model_abs": 3285.959,
+    "line_abs": 3253.5,
+    "model_right": 205,
+    "line_right": 201,
+    "ats_w": 140,
+    "ats_l": 131
+   },
+   "w14": {
+    "games": 77,
+    "model_abs": 984.375,
+    "line_abs": 940.0,
+    "model_right": 50,
+    "line_right": 56,
+    "ats_w": 30,
+    "ats_l": 43
+   },
+   "post": {
+    "games": 45,
+    "model_abs": 552.914,
+    "line_abs": 524.5,
+    "model_right": 26,
+    "line_right": 28,
+    "ats_w": 24,
+    "ats_l": 21
+   }
+  }
+ }
+}

@@ -105,7 +105,7 @@ export default function FloridaPostmortem() {
         </div>
         <div>
           <b>The Wildest Rollercoaster in the Top 25:</b> Game-to-game residual volatility of <b>{fixed(s.game_sd, 1)} pts</b> —
-          max upside of <b className="win">{signed(s.max_upside, 1)}</b> (52–28 rout of #14 Ole Miss), contrasted with{' '}
+          max upside of <b className="win">{signed(s.max_upside, 1)}</b> (52–28 rout of #11 Ole Miss), contrasted with{' '}
           <b>ZERO close losses</b>: all four defeats came by <b>16 to 28 points</b> (avg loss margin <b className="loss">{fixed(s.avg_loss_margin, 1)}</b>).
         </div>
         <div>
@@ -124,8 +124,8 @@ export default function FloridaPostmortem() {
         <ol className="pm-ol">
           <li>
             <b>A midseason defensive rebirth out of thin air:</b> Through Week 6, Florida played pure Big-12 shootout defense
-            (<b>29.0 PA/g</b>, <b>+0.138 Def EPA/play</b>, <b>+0.307 Opp Pass EPA/att</b>) against an average opponent rank of #35.
-            Starting in Week 7 AT #4 Texas — against a <i>harder</i> gauntlet (#4 Texas, #1 Georgia, #19 Oklahoma, @ Kentucky, Vandy, @ FSU) —
+            (<b>29.0 PA/g</b>, <b>+0.138 Def EPA/play</b>, <b>+0.307 Opp Pass EPA/att</b>) against an average opponent rank of #31.
+            Starting in Week 7 AT #4 Texas — against a <i>harder</i> gauntlet (#4 Texas, #1 Georgia, #17 Oklahoma, @ Kentucky, Vandy, @ FSU) —
             Florida flipped into a legitimate top-15 SEC defense: <b>20.8 PA/g</b>, <b className="win">−0.102 Def EPA/play</b>{' '}
             (a massive <b>−0.240 EPA/play</b> turnaround!) and <b>+0.016 Opp Pass EPA/att</b>.
           </li>
@@ -227,7 +227,7 @@ export default function FloridaPostmortem() {
             <tr>
               <th>Wk</th>
               <th className="l">Opponent</th>
-              <th title="Opponent rank in this site's 4-layer Power Model">Opp Pwr</th>
+              <th title="Opponent rank in this site's Power Model">Opp Pwr</th>
               <th className="l">Result</th>
               <th className="l" title="Quarter-by-quarter scoring: Florida vs Opponent">Quarters (UF / Opp)</th>
               <th title="Score differential entering the 4th quarter">Thru Q3</th>
@@ -281,7 +281,7 @@ export default function FloridaPostmortem() {
       <h3>3. The midseason defensive rebirth (Weeks 1–6 vs. Weeks 7–13)</h3>
       <p className="note">
         Usually when a defense improves midseason, it’s because the schedule got softer. Florida’s got <b>harder</b>{' '}
-        (average FBS opponent Power rank jumped from #35.2 to #29.2, adding #4 Texas, #1 Georgia, and #19 Oklahoma) —
+        (average FBS opponent Power rank jumped from #31.4 to #23.8, adding #4 Texas, #1 Georgia, and #17 Oklahoma) —
         and the defense STILL cut opponent EPA/play by <b>0.240 points per snap</b>.
       </p>
       <div className="cfb-scroll">

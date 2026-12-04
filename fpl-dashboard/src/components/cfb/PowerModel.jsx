@@ -11,7 +11,7 @@ const VIEWS = [
   ['sit_off', 'Situational offense'],
   ['sit_def', 'Situational defense'],
   ['depth', 'Pass depth'],
-  ['backtest', 'Backtest & methodology'],
+  ['backtest', 'Tests and method'],
 ];
 
 const colPowerRk = {
@@ -22,6 +22,16 @@ const colPowerRk = {
   render: (r) => r.power_rank,
   sticky: '0',
 };
+
+const part = (key, label, title) => ({
+  key,
+  label,
+  group: 'Parts of Power',
+  desc: true,
+  title,
+  value: (r) => r[key],
+  render: (r) => signed(r[key], 1),
+});
 
 function ratingsCols() {
   return [
@@ -34,102 +44,56 @@ function ratingsCols() {
       label: 'Power',
       group: 'Power Model',
       desc: true,
-      title: 'Projected neutral-site margin vs an average FBS team (points, centered at 0). Combines fumble-adjusted game control, turnover-regressed play-by-play, situational efficiency, trench blocking, active QB, and special teams.',
+      title: 'This site’s projected margin against an average FBS team on a neutral field, in points. The sum of Results, Plays and Prior. Regular-season games only.',
       value: (r) => r.power_rating,
       render: (r) => <b>{signed(r.power_rating, 1)}</b>,
+    },
+    part('results_part', 'Results', 'What the scoreboard says: final margin capped at 35 and average lead over the 60 minutes, adjusted for opponent and site'),
+    part('plays_part', 'Plays', 'What the plays say: early-down success rate and explosive plays (runs of 10+, passes of 20+), adjusted for opponent'),
+    part('prior_part', 'Prior', 'The part of the rating that still rests on preseason numbers (last three seasons, 247 talent rank, program history, returning production): the team’s own and, through the schedule, its opponents’. Shrinks as games are played.'),
+    {
+      key: 'pre',
+      label: 'Pre',
+      group: 'Preseason',
+      desc: true,
+      title: 'The rating before the first game, from preseason numbers alone',
+      value: (r) => r.pre_rating,
+      render: (r) => signed(r.pre_rating, 1),
+    },
+    {
+      key: 'chg',
+      label: 'Change',
+      group: 'Preseason',
+      desc: true,
+      title: 'Power minus the preseason rating',
+      value: (r) => r.vs_pre,
+      render: (r) => signed(r.vs_pre, 1),
     },
     {
       key: 'off',
       label: 'Off',
-      group: 'Power Model',
+      group: 'Units',
       desc: true,
       rank: true,
-      title: 'Opponent-adjusted offensive points above an average FBS offense (turnover-regressed EPA, situational success, trench/YPP, and active QB)',
+      title: 'Offense against an average FBS defense, in rough points a game: a hand-weighted blend of opponent-adjusted expected points per play (turnovers evened out), success by situation, yards per play, line yards and the current quarterback. Descriptive, not part of Power.',
       value: (r) => r.off_rating,
       render: (r) => signed(r.off_rating, 1),
     },
     {
       key: 'def',
       label: 'Def',
-      group: 'Power Model',
+      group: 'Units',
       desc: true,
       rank: true,
-      title: 'Opponent-adjusted defensive points prevented vs an average FBS defense (higher = better defense)',
+      title: 'Defense against an average FBS offense, in rough points a game (higher is better): a hand-weighted blend of opponent-adjusted expected points per play allowed (turnovers evened out), success by situation, yards per play and line yards. Descriptive, not part of Power.',
       value: (r) => r.def_rating,
       render: (r) => signed(r.def_rating, 1),
-    },
-    {
-      key: 'macro',
-      label: 'Macro',
-      group: 'Components',
-      desc: true,
-      title: 'Game-control & score-margin layer (smooth-capped fumble-luck-adjusted margin, non-garbage margin, and 3,600-second regulation average lead)',
-      value: (r) => r.macro_rating,
-      render: (r) => signed(r.macro_rating, 1),
-    },
-    {
-      key: 'pbp',
-      label: 'PBP',
-      group: 'Components',
-      desc: true,
-      title: 'Opponent-adjusted turnover-regressed EPA/play and situational down-and-distance efficiency layer',
-      value: (r) => r.pbp_rating,
-      render: (r) => signed(r.pbp_rating, 1),
-    },
-    {
-      key: 'trench',
-      label: 'Trench',
-      group: 'Components',
-      desc: true,
-      title: 'Opponent-adjusted yards per play and rushing line yards per carry (offensive line vs defensive front)',
-      value: (r) => r.trench_rating,
-      render: (r) => signed(r.trench_rating, 1),
-    },
-    {
-      key: 'qb',
-      label: 'QB',
-      group: 'Components',
-      desc: true,
-      title: 'Active starting QB adjustment (points): opponent-adjusted EPA/att delta of the team’s most recent starting passer vs the team’s season passing average, shrunk for sample size',
-      value: (r) => r.qb_adj,
-      render: (r) => (
-        <span title={r.active_qb ? `Active QB: ${r.active_qb} (${r.active_qb_att} att)` : undefined}>
-          {Math.abs(r.qb_adj) >= 0.05 ? signed(r.qb_adj, 1) : <span className="muted">0.0</span>}
-        </span>
-      ),
-    },
-    {
-      key: 'st',
-      label: 'ST/Pen',
-      group: 'Components',
-      desc: true,
-      title: 'Special teams (FG% over expected, punting average) plus opponent-adjusted penalty yards',
-      value: (r) => r.st_pen_rating,
-      render: (r) => signed(r.st_pen_rating, 1),
-    },
-    {
-      key: 'prior',
-      label: 'Prior',
-      group: 'Preseason',
-      desc: true,
-      title: 'Zero-leakage preseason prior from 2025 regular-season SRS + 2026 247Sports Team Talent Composite (coefficients fit on 2015–2024 seasons)',
-      value: (r) => r.prior_rating,
-      render: (r) => signed(r.prior_rating, 1),
-    },
-    {
-      key: 'vsp',
-      label: 'vs Prior',
-      group: 'Preseason',
-      desc: true,
-      title: 'Current Power rating minus preseason prior (positive = biggest overperformers vs preseason expectation)',
-      value: (r) => r.vs_prior,
-      render: (r) => signed(r.vs_prior, 1),
     },
     {
       key: 'old',
       label: 'Old*',
       group: 'Compare',
-      title: 'Baseline site Model* rank (70/30 Colley + 24-pt capped SRS)',
+      title: 'Rank in the site’s older Model* (70/30 Colley + SRS capped at 24)',
       value: (r) => r.model_rank ?? null,
       render: (r) => num(r.model_rank),
     },
@@ -153,7 +117,7 @@ function ratingsCols() {
       key: 'fpi',
       label: 'FPI rk',
       group: 'Compare',
-      title: 'ESPN FPI rank (shown strictly as an external benchmark; never used as a model input)',
+      title: 'ESPN FPI rank (an outside yardstick, never an input)',
       value: (r) => r.fpi_rank ?? null,
       render: (r) => num(r.fpi_rank),
     },
@@ -172,7 +136,7 @@ function situationalCols(side, metric) {
       key: isOff ? 'off' : 'def',
       label: isOff ? 'Off' : 'Def',
       desc: true,
-      title: isOff ? 'Overall Power Model offense rating (points vs avg)' : 'Overall Power Model defense rating (points prevented vs avg)',
+      title: isOff ? 'Offense unit rating: rough points a game against an average FBS defense, a blend of opponent-adjusted play-by-play numbers' : 'Defense unit rating: rough points a game saved against an average FBS offense, a blend of opponent-adjusted play-by-play numbers',
       value: (r) => (isOff ? r.off_rating : r.def_rating),
       render: (r) => signed(isOff ? r.off_rating : r.def_rating, 1),
     },
@@ -235,151 +199,167 @@ function depthCols() {
   return cols;
 }
 
+const share = (k, n) => (n ? `${((k / n) * 100).toFixed(1)}%` : '');
+const gapOf = (r) => (r.model_mae == null || r.line_mae == null ? null : r.model_mae - r.line_mae);
+
+/** One row of a test table: average miss of the model and of the closing line over the same games. */
+function TestRow({ label, r, className, full }) {
+  return (
+    <tr className={className}>
+      <td className="l">{label}</td>
+      <td>{r.games.toLocaleString()}</td>
+      <td><b>{fixed(r.model_mae, 2)}</b></td>
+      <td>{fixed(r.line_mae, 2)}</td>
+      <td>{signed(gapOf(r), 2)}</td>
+      {full && (
+        <>
+          <td>{share(r.model_right, r.games)}</td>
+          <td>{share(r.line_right, r.games)}</td>
+          <td>{r.ats_w}-{r.ats_l} <span className="muted">({share(r.ats_w, r.ats_w + r.ats_l)})</span></td>
+        </>
+      )}
+    </tr>
+  );
+}
+
 function BacktestView({ model }) {
-  const { backtest, benchmarks, meta } = model;
-  const winKeys = ['w4_13', 'w5_13', 'w8_13'];
+  const { backtest: bt, benchmarks, meta } = model;
+  const w = meta.weights;
+  const now = bt.this_season;
+  const span = `${bt.first_season}–${model.season}`;
+  const weekRow = (label, r, className) => (
+    <tr key={label} className={className}>
+      <td className="l">{label}</td>
+      <td>{r.games.toLocaleString()}</td>
+      <td><b>{fixed(r.model_mae, 2)}</b></td>
+      <td>{fixed(r.line_mae, 2)}</td>
+      <td>{fixed(r.fpi_mae, 2)}</td>
+      <td>{fixed(r.old_mae, 2)}</td>
+    </tr>
+  );
 
   return (
     <>
-      <h3>Strict walk-forward validation (2026 FBS-vs-FBS games)</h3>
+      <h3>Out of sample, season by season</h3>
       <p className="note">
-        Every week <em>w</em> from Week 4 through Week 13 is predicted strictly out-of-sample: all ratings, situational
-        buckets, play-calling tendencies, active-QB adjustments, and league averages are refit using only completed games
-        with week &lt; <em>w</em>. Preseason prior weights were fit on 2015–2024 seasons (zero 2026 leakage).
+        Every game is projected from games played before its week, with weights fitted only on seasons before it.
+        Average miss in points over FBS-vs-FBS games that had a closing betting line. The line is the yardstick here
+        and never an input. The model does not beat it.
       </p>
       <div className="cfb-scroll">
         <table className="cfb-t">
           <thead>
             <tr>
-              <th className="l">Window</th>
+              <th className="l">Season</th>
               <th>Games</th>
-              <th className="l">Model</th>
-              <th title="Mean Absolute Error in points (lower is better)">MAE</th>
-              <th title="Root Mean Squared Error in points (lower is better)">RMSE</th>
-              <th title="Pearson correlation between predicted and actual margin (higher is better)">Corr (r)</th>
-              <th title="Variance explained (r²)">R²</th>
-              <th title="Straight-up winner accuracy">Win Acc</th>
-              <th title="Logistic win-probability log loss (lower is better)">Log Loss</th>
-              <th title="Brier score on win probabilities (lower is better)">Brier</th>
-              <th title="Calibration slope (actual margin regressed on predicted margin; 1.00 = perfectly calibrated)">Slope</th>
+              <th title="Average miss of this site’s projected margin, in points (lower is better)">Power Model</th>
+              <th title="Average miss of the closing betting line, in points">Closing line</th>
+              <th title="Power Model minus closing line: how many points a game the model gives up to the line">Gap</th>
+              <th title="Share of games where the Power Model had the winner">Winners</th>
+              <th title="Share of games where the closing line had the winner">Line winners</th>
+              <th title="Record of the side the Power Model was on against the closing spread, pushes left out. 52.4% breaks even at standard odds.">Against the spread</th>
             </tr>
           </thead>
           <tbody>
-            {winKeys.flatMap((k) => {
-              const w = backtest.windows[k];
-              return [
-                <tr key={`${k}-p`} className="inrow">
-                  <td className="l" rowSpan={2}>{w.label}</td>
-                  <td rowSpan={2}>{w.power.games}</td>
-                  <td className="l"><b>Power Model</b></td>
-                  <td><b>{fixed(w.power.mae, 3)}</b></td>
-                  <td><b>{fixed(w.power.rmse, 3)}</b></td>
-                  <td><b>{fixed(w.power.r, 4)}</b></td>
-                  <td><b>{(w.power.r2 * 100).toFixed(1)}%</b></td>
-                  <td><b>{(w.power.acc * 100).toFixed(1)}%</b></td>
-                  <td><b>{fixed(w.power.log_loss, 4)}</b></td>
-                  <td><b>{fixed(w.power.brier, 4)}</b></td>
-                  <td>{fixed(w.power.slope, 3)}</td>
-                </tr>,
-                <tr key={`${k}-o`}>
-                  <td className="l muted">Old Site SRS (cap=24)</td>
-                  <td className="muted">{fixed(w.old_srs.mae, 3)}</td>
-                  <td className="muted">{fixed(w.old_srs.rmse, 3)}</td>
-                  <td className="muted">{fixed(w.old_srs.r, 4)}</td>
-                  <td className="muted">{(w.old_srs.r2 * 100).toFixed(1)}%</td>
-                  <td className="muted">{(w.old_srs.acc * 100).toFixed(1)}%</td>
-                  <td className="muted">{fixed(w.old_srs.log_loss, 4)}</td>
-                  <td className="muted">{fixed(w.old_srs.brier, 4)}</td>
-                  <td className="muted">{fixed(w.old_srs.slope, 3)}</td>
-                </tr>,
-              ];
-            })}
+            {bt.seasons.map((r) => (
+              <TestRow
+                key={r.season}
+                label={r.final ? r.season : `${r.season}, through ${fmtDate(model.games_through)}`}
+                r={r}
+                full
+              />
+            ))}
+            <TestRow label={span} r={bt.pooled} className="totrow" full />
           </tbody>
         </table>
       </div>
 
-      <h3>External sanity check (never used as inputs)</h3>
-      <p className="note">
-        Across all 138 FBS teams through {fmtDate(model.games_through, true)}, our independent Power Model correlates
-        at <b>r = {fixed(benchmarks.fpi_correlation, 4)}</b> with ESPN FPI ({benchmarks.fpi_top25_overlap}/25 Top-25 overlap)
-        and overlaps on {benchmarks.cfp_top25_overlap}/25 of the CFP committee’s Top 25 — built purely from play-by-play,
-        box scores, game control, 2025 SRS, and 247Sports talent.
-      </p>
-
-      <h3>Week-by-week out-of-sample results</h3>
+      <h3>By part of the season, {span}</h3>
       <div className="cfb-scroll">
         <table className="cfb-t">
           <thead>
             <tr>
-              <th>Week</th>
-              <th>FBS Games</th>
-              <th>Power MAE</th>
-              <th>Old SRS MAE</th>
-              <th>MAE Gain</th>
-              <th>Power Win%</th>
-              <th>Old SRS Win%</th>
+              <th className="l">Games in</th>
+              <th>Games</th>
+              <th title="Average miss of this site’s projected margin, in points">Power Model</th>
+              <th title="Average miss of the closing betting line, in points">Closing line</th>
+              <th title="Power Model minus closing line">Gap</th>
             </tr>
           </thead>
           <tbody>
-            {backtest.by_week.map((w) => {
-              const gain = w.old_mae - w.power_mae;
-              return (
-                <tr key={w.week}>
-                  <td>W{w.week}</td>
-                  <td>{w.games}</td>
-                  <td><b>{fixed(w.power_mae, 2)}</b></td>
-                  <td className="muted">{fixed(w.old_mae, 2)}</td>
-                  <td className={gain >= 0 ? 'win' : 'loss'}>{signed(gain, 2)}</td>
-                  <td><b>{(w.power_acc * 100).toFixed(1)}%</b></td>
-                  <td className="muted">{(w.old_acc * 100).toFixed(1)}%</td>
-                </tr>
-              );
-            })}
+            {bt.phases.map((r) => <TestRow key={r.key} label={r.label.replace('-', '–')} r={r} />)}
           </tbody>
         </table>
       </div>
+      <p className="note">
+        The model gives up the most to the line in September and in bowl season, and the least in the second half of
+        the regular season.
+      </p>
+
+      <h3>{model.season}, week by week</h3>
+      <div className="cfb-scroll">
+        <table className="cfb-t">
+          <thead>
+            <tr>
+              <th className="l">Week</th>
+              <th>Games</th>
+              <th title="Average miss of this site’s projected margin, in points">Power Model</th>
+              <th title="Average miss of the closing betting line, in points">Closing line</th>
+              <th title="Average miss of ESPN FPI as it stood before that week: the gap in FPI plus 2.5 points for the home team">ESPN FPI</th>
+              <th title="Average miss of the site’s older SRS (margin capped at 24, no preseason numbers), from week 4 once it has games to work with">Old SRS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {now.weeks.map((r) => weekRow(r.week === 99 ? 'Bowls' : `W${r.week}`, r))}
+            {weekRow('Weeks 4–13', now.w4_13, 'totrow')}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        Outside check: across the {model.teams.length} FBS teams the ratings correlate at r = {fixed(benchmarks.fpi_correlation, 3)} with
+        ESPN FPI and share {benchmarks.fpi_top25_overlap} of its top 25 and {benchmarks.cfp_top25_overlap} of the CFP committee’s.
+      </p>
 
       <div className="prose">
-        <h3>Architecture: 4-layer opponent-adjusted situational model</h3>
+        <h3>How a rating is made</h3>
         <dl>
-          <dt>1. Zero-leakage Bayesian preseason prior</dt>
+          <dt>1. Four numbers from every game</dt>
           <dd>
-            Every team starts anchored to a prior estimated from 2025 regular-season SRS and 2026 247Sports Team Talent
-            Composite (<code>15.19 + 0.467 × prev_srs − 3.778 × ln(talent + 3)</code>, fit on 1,282 team-seasons from
-            2015–2024, R² = 0.503). Acting as a Bayesian prior with weight 2.5 games, it naturally fades as 2026 games
-            accumulate while stabilizing cross-conference bridges and early-season predictions.
+            Final margin capped at 35, average lead over the 60 minutes, early-down success-rate margin and
+            explosive-play margin (runs of 10+, passes of 20+), each put on a points scale.
           </dd>
-          <dt>2. Macro game control &amp; fumble-luck regression (52% core weight)</dt>
+          <dt>2. Opponent adjustment</dt>
           <dd>
-            Split-half testing on 2026 showed lost fumbles are pure coin-flip luck (r = −0.06), whereas 3,600-second
-            regulation average lead (r = 0.69) and non-garbage margin (r = 0.65) are the most repeatable macro signals.
-            Layer 1 solves weighted Ridge ratings for smooth-capped fumble-adjusted margin, smooth-capped fumble-adjusted
-            non-garbage margin, and regulation average lead, downweighting FCS games (0.35×) and games where a team’s
-            current starting QB did not lead passing (0.70×).
+            Each measure gets a rating from the games played so far, pulled toward average by {meta.settings.lam} games’
+            worth, with older games fading slowly and FCS games counting {meta.settings.w_fcs}.
           </dd>
-          <dt>3. Hierarchical 8-bucket situational engine &amp; Markov 1st-down shift (48% core weight)</dt>
+          <dt>3. Preseason numbers</dt>
           <dd>
-            Solves opponent-adjusted Offense and Defense ratings for turnover-regressed EPA/play (scaled by expected
-            matchup pace, FBS avg {meta.lg_pace} plays/side) plus all 8 down-and-distance × run/pass battlegrounds
-            (1st &amp; 10, Short, Medium, Long × Run/Pass) for both Success% and winsorized EPA/play. Rather than
-            shrinking thin buckets like Short Pass toward zero, Hierarchical Empirical Bayes Ridge shrinks each bucket
-            toward that team’s own overall Run/Pass unit rating. In any matchup, expected 1st-down success dynamically
-            shifts expected 2nd/3rd-down snap shares from Long toward Short and Medium.
+            Last season’s ratings, the two seasons before, the 247 talent rank, the program’s level four to eight
+            seasons back, and the share of last season’s passing, rushing and receiving that is back on the field. They
+            go through the same equation, so they fade as games pile up.
           </dd>
-          <dt>4. Non-additive style clashes, trench blocking, active QB &amp; special teams</dt>
+          <dt>4. Fitted weights</dt>
           <dd>
-            Adds explicit interaction terms when an offense’s neutral play-calling tendencies (shrunk with 25-snap
-            ballast) or air-yard throw-depth shares (4 buckets: behind line, 1–9, 10–19, 20+) exploit or run into an
-            opponent’s specific situational or coverage weaknesses — plus opponent-adjusted yards/play, rushing line
-            yards/carry (OL vs DL blocking), active starting QB efficiency delta, empirical-Bayes kicking/punting, and
-            opponent-adjusted penalty yards. Ridge compression is removed via a single calibration multiplier
-            ({meta.weights.scale}×).
+            One least-squares fit of the final margin on those ratings, over {meta.games_fitted.toLocaleString()} games
+            from {meta.fitted_on[0]}–{meta.fitted_on[1]}: Results = {fixed(w.D_m35, 2)} × margin + {fixed(w.D_al, 2)} × lead,
+            Plays = {fixed(w.D_ed_sr, 2)} × early-down success + {fixed(w.D_expl, 2)} × explosive plays, home field{' '}
+            {fixed(meta.home_edge, 1)} points. No weight is set by hand. Win probability assumes projections miss by{' '}
+            {fixed(meta.sd, 1)} points (one standard deviation).
           </dd>
         </dl>
         <p className="note">
-          Use the <Link to="/cfb/matchups">Matchups</Link> page to run this model head-to-head on any two FBS teams —
-          including the 8-bucket situational battlegrounds, passing-depth clash, and Common Opponents deep situational
-          ledger. Projections are this site’s analytical estimate, not betting lines.
+          Tested and left out because they did not improve the projections: turnovers, late-down success, penalties,
+          sacks, special teams, quarterback changes, play-calling matchups, bye weeks, poll ranks and
+          transfer-portal production. The situational and pass-depth tables here and on
+          the <Link to="/cfb/matchups">Matchups</Link> page are descriptive and not part of a rating. Bowls and playoff
+          games are projected from the regular-season ratings and do not move them. Projections are this site’s
+          estimate, not betting lines.
+        </p>
+        <p className="note">
+          Changed in December 2026: this engine replaced a four-layer model with hand-set weights. On weeks 4–13
+          of {span} that one missed by 12.24 points a game to this one’s {fixed(bt.w4_13.model_mae, 2)}, which is a
+          tie; this one is simpler and every weight is fitted.
         </p>
       </div>
     </>
@@ -413,7 +393,7 @@ export default function PowerModel() {
 
   if (!data) return <Status error={error} />;
 
-  const w4 = model.backtest.windows.w4_13;
+  const all = model.backtest.pooled;
   const defaultSort =
     view === 'ratings' ? { key: 'pwr', dir: 'desc' }
     : view === 'sit_off' ? { key: 'off', dir: 'desc' }
@@ -424,10 +404,9 @@ export default function PowerModel() {
     <>
       <h2>Power Model</h2>
       <p className="asof">
-        Opponent-adjusted, matchup-aware ratings through {fmtDate(model.games_through, true)} · Walk-forward W4–13 MAE{' '}
-        <b>{fixed(w4.power.mae, 2)}</b> vs old SRS {fixed(w4.old_srs.mae, 2)} · Win Acc{' '}
-        <b>{(w4.power.acc * 100).toFixed(1)}%</b> vs {(w4.old_srs.acc * 100).toFixed(1)}% ·{' '}
-        <Link to="/cfb/matchups">Run head-to-head matchup →</Link> ·{' '}
+        Regular-season games through {fmtDate(model.games_through, true)} · Out of sample since {model.backtest.first_season}:
+        off by <b>{fixed(all.model_mae, 1)}</b> points a game over {all.games.toLocaleString()} games, closing line{' '}
+        {fixed(all.line_mae, 1)} · <Link to="/cfb/matchups">Run a matchup →</Link> ·{' '}
         <Link to="/cfb/model/fun">Eye Test / Fun Model →</Link>
       </p>
       <ViewLinks views={VIEWS} view={view} />
@@ -452,10 +431,10 @@ export default function PowerModel() {
             )}
           </div>
           <p className="note">
-            {view === 'ratings' && 'Power = projected neutral-site margin (points) vs an average FBS team. Combines fumble-adjusted game control, turnover-regressed play-by-play, 8-bucket situational ratings, trench blocking, active starting QB, and special teams. Not a betting line.'}
-            {view === 'sit_off' && `Opponent-adjusted offensive ${sitMetric === 'succ' ? 'success rate' : 'winsorized EPA/play'} vs an average FBS defense across all 8 down-and-distance × run/pass battlegrounds (hierarchically shrunk toward each team’s overall Run/Pass unit). Higher is better.`}
-            {view === 'sit_def' && `Opponent-adjusted defensive ${sitMetric === 'succ' ? 'success rate' : 'winsorized EPA/play'} allowed vs an average FBS offense across all 8 down-and-distance × run/pass battlegrounds. Lower allowed is better.`}
-            {view === 'depth' && 'Opponent-adjusted, INT-regressed passing EPA per attempt by air-yard throw depth (vs an average FBS opponent), alongside each offense’s shrunk throw-depth share.'}
+            {view === 'ratings' && 'Power = this site’s projected margin against an average FBS team on a neutral field: Results + Plays + Prior. Off and Def are separate unit ratings and not part of it. Not a betting line.'}
+            {view === 'sit_off' && `Opponent-adjusted offensive ${sitMetric === 'succ' ? 'success rate' : 'winsorized EPA/play'} vs an average FBS defense across all 8 down-and-distance × run/pass battlegrounds (hierarchically shrunk toward each team’s overall Run/Pass unit). Higher is better. Descriptive: not part of Power.`}
+            {view === 'sit_def' && `Opponent-adjusted defensive ${sitMetric === 'succ' ? 'success rate' : 'winsorized EPA/play'} allowed vs an average FBS offense across all 8 down-and-distance × run/pass battlegrounds. Lower allowed is better. Descriptive: not part of Power.`}
+            {view === 'depth' && 'Opponent-adjusted, INT-regressed passing EPA per attempt by air-yard throw depth (vs an average FBS opponent), alongside each offense’s shrunk throw-depth share. Descriptive: not part of Power.'}
           </p>
           <SortTable
             key={`${view}-${sitMetric}-${params.toString()}`}

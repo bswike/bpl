@@ -1,7 +1,7 @@
-// Client-side Power & Situational Matchup Model engine.
-// Mirrors cfb/pipeline/power_model.py (predict_from_vectors) identically so any of the
-// 9,453 FBS pairings can be projected live in the browser with exact Python parity,
-// plus deep Common-Opponent situational breakdowns across all 8 down-and-distance x run/pass buckets.
+// Power Model in the browser: the projected margin for any two FBS teams, from the team rows of
+// power_model.json, with the same arithmetic as cfb/pipeline/power_model.py (predict). Also the descriptive
+// matchup tables (8 down-and-distance x run/pass buckets, 4 throw depths) and the common-opponents comparison,
+// none of which is part of the projection.
 
 export const SITS = ['first10', 'short', 'med', 'long'];
 export const SIT_SHORT = {
@@ -53,9 +53,20 @@ export function formatModelSpread(spread, nameA, nameB) {
   return spread < 0 ? `${nameA} ${spread}` : `${nameB} ${-spread}`;
 }
 
+// erf to about 1e-7 (Abramowitz & Stegun 7.1.26), for the normal-curve win probability
+function erf(x) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-x * x);
+  return x >= 0 ? y : -y;
+}
+
+/** Chance of winning for a side projected to win by `margin` points, when projections miss by `sd` points (one standard deviation). */
+export function winProbability(margin, sd) {
+  return 0.5 * (1 + erf(margin / sd / Math.SQRT2));
+}
+
 /**
- * Predict a matchup between Team A and Team B using the exact same equations as
- * cfb/pipeline/power_model.py:predict_from_vectors.
+ * Project a matchup between Team A and Team B: rating gap plus the home edge.
  *
  * @param {object} model  Parsed power_model.json
  * @param {number} aId    Team A ESPN id
@@ -69,179 +80,76 @@ export function predictMatchup(model, aId, bId, site = 'neutral') {
   if (!ta?.vec || !tb?.vec) return null;
 
   const metaM = model.meta;
-  const W = metaM.weights;
   const va = ta.vec;
   const vb = tb.vec;
   const hf = site === 'homeA' ? 1.0 : site === 'homeB' ? -1.0 : 0.0;
-  const paceA = 0.5 * va.pace_o + 0.5 * vb.pace_d;
-  const paceB = 0.5 * vb.pace_o + 0.5 * va.pace_d;
 
+  const parts = {
+    results: roundN(ta.results_part - tb.results_part, 2),
+    plays: roundN(ta.plays_part - tb.plays_part, 2),
+    prior: roundN(ta.prior_part - tb.prior_part, 2),
+    hfa: roundN(hf * metaM.home_edge, 2) + 0, // + 0: no negative zero
+  };
+  const margin = roundN(parts.results + parts.plays + parts.prior + parts.hfa, 2);
+  const spread = Math.round(-margin * 2.0) / 2.0 + 0;
+  const winProbA = roundN(winProbability(margin, metaM.sd), 4);
+
+  // Unit against unit, for the descriptive tables
   function evalOff(vo, vd) {
-    const pr = vo.pr;
-    const e1 =
-      (1.0 - pr.first10) * (metaM.sit_mu_s.first10_run + vo.sit_O_s.first10_run + vd.sit_D_s.first10_run)
-      + pr.first10 * (metaM.sit_mu_s.first10_pass + vo.sit_O_s.first10_pass + vd.sit_D_s.first10_pass);
-    const l1 =
-      (1.0 - metaM.lg_pass_rate.first10) * metaM.sit_mu_s.first10_run
-      + metaM.lg_pass_rate.first10 * metaM.sit_mu_s.first10_pass;
-    const sh = Math.max(-W.markov_cap, Math.min(W.markov_cap, (e1 - l1) * W.markov_shift));
-    const wsRaw = {
-      first10: metaM.lg_sit_share.first10,
-      short: Math.max(0.05, metaM.lg_sit_share.short + 0.6 * sh),
-      med: Math.max(0.08, metaM.lg_sit_share.med + 0.4 * sh),
-      long: Math.max(0.15, metaM.lg_sit_share.long - sh),
-    };
-    const tw = wsRaw.first10 + wsRaw.short + wsRaw.med + wsRaw.long;
-    const ws = {
-      first10: wsRaw.first10 / tw,
-      short: wsRaw.short / tw,
-      med: wsRaw.med / tw,
-      long: wsRaw.long / tw,
-    };
-
-    let es = 0;
-    let ee = 0;
-    let ce = 0;
     const battles = [];
     for (const s of SITS) {
-      const pp = pr[s];
-      const prn = 1.0 - pp;
-      const br = `${s}_run`;
-      const bp = `${s}_pass`;
-
-      const expSuccR = metaM.sit_mu_s[br] + vo.sit_O_s[br] + vd.sit_D_s[br];
-      const expSuccP = metaM.sit_mu_s[bp] + vo.sit_O_s[bp] + vd.sit_D_s[bp];
-      const expEpaR = metaM.sit_mu_e[br] + vo.sit_O_e[br] + vd.sit_D_e[br];
-      const expEpaP = metaM.sit_mu_e[bp] + vo.sit_O_e[bp] + vd.sit_D_e[bp];
-
-      es += ws[s] * (prn * expSuccR + pp * expSuccP);
-      ee += ws[s] * (prn * expEpaR + pp * expEpaP);
-      const sitClash = ws[s] * (pp - metaM.lg_pass_rate[s]) * (vd.sit_D_e[bp] - vd.sit_D_e[br]);
-      ce += sitClash;
-
-      battles.push(
-        {
+      for (const kind of ['run', 'pass']) {
+        const bkt = `${s}_${kind}`;
+        const passRate = vo.pr[s];
+        const lgPassRate = metaM.lg_pass_rate[s];
+        battles.push({
           sit: s,
-          kind: 'run',
-          bkt: br,
-          label: BKT_LABEL[br],
-          sitShare: ws[s],
-          callRate: prn,
-          lgCallRate: 1.0 - metaM.lg_pass_rate[s],
-          offSucc: metaM.sit_mu_s[br] + vo.sit_O_s[br],
-          defSucc: metaM.sit_mu_s[br] + vd.sit_D_s[br],
-          expSucc: expSuccR,
-          lgSucc: metaM.sit_mu_s[br],
-          edgeSucc: vo.sit_O_s[br] + vd.sit_D_s[br],
-          offEpa: metaM.sit_mu_e[br] + vo.sit_O_e[br],
-          defEpa: metaM.sit_mu_e[br] + vd.sit_D_e[br],
-          expEpa: expEpaR,
-          lgEpa: metaM.sit_mu_e[br],
-          edgeEpa: vo.sit_O_e[br] + vd.sit_D_e[br],
-        },
-        {
-          sit: s,
-          kind: 'pass',
-          bkt: bp,
-          label: BKT_LABEL[bp],
-          sitShare: ws[s],
-          callRate: pp,
-          lgCallRate: metaM.lg_pass_rate[s],
-          offSucc: metaM.sit_mu_s[bp] + vo.sit_O_s[bp],
-          defSucc: metaM.sit_mu_s[bp] + vd.sit_D_s[bp],
-          expSucc: expSuccP,
-          lgSucc: metaM.sit_mu_s[bp],
-          edgeSucc: vo.sit_O_s[bp] + vd.sit_D_s[bp],
-          offEpa: metaM.sit_mu_e[bp] + vo.sit_O_e[bp],
-          defEpa: metaM.sit_mu_e[bp] + vd.sit_D_e[bp],
-          expEpa: expEpaP,
-          lgEpa: metaM.sit_mu_e[bp],
-          edgeEpa: vo.sit_O_e[bp] + vd.sit_D_e[bp],
-        },
-      );
+          kind,
+          bkt,
+          label: BKT_LABEL[bkt],
+          callRate: kind === 'pass' ? passRate : 1.0 - passRate,
+          lgCallRate: kind === 'pass' ? lgPassRate : 1.0 - lgPassRate,
+          offSucc: metaM.sit_mu_s[bkt] + vo.sit_O_s[bkt],
+          defSucc: metaM.sit_mu_s[bkt] + vd.sit_D_s[bkt],
+          expSucc: metaM.sit_mu_s[bkt] + vo.sit_O_s[bkt] + vd.sit_D_s[bkt],
+          lgSucc: metaM.sit_mu_s[bkt],
+          edgeSucc: vo.sit_O_s[bkt] + vd.sit_D_s[bkt],
+          offEpa: metaM.sit_mu_e[bkt] + vo.sit_O_e[bkt],
+          defEpa: metaM.sit_mu_e[bkt] + vd.sit_D_e[bkt],
+          expEpa: metaM.sit_mu_e[bkt] + vo.sit_O_e[bkt] + vd.sit_D_e[bkt],
+          lgEpa: metaM.sit_mu_e[bkt],
+          edgeEpa: vo.sit_O_e[bkt] + vd.sit_D_e[bkt],
+        });
+      }
     }
-
-    let dc = 0;
-    const depths = DEPTHS.map((d) => {
-      const shareDiff = vo.dep_w[d] - metaM.lg_dep_w[d];
-      const c = shareDiff * vd.dep_D[d];
-      dc += c;
-      return {
-        depth: d,
-        label: DEPTH_SHORT[d],
-        throwShare: vo.dep_w[d],
-        lgThrowShare: metaM.lg_dep_w[d],
-        offEpa: metaM.dep_mu[d] + vo.dep_O[d],
-        defEpa: metaM.dep_mu[d] + vd.dep_D[d],
-        expEpa: metaM.dep_mu[d] + vo.dep_O[d] + vd.dep_D[d],
-        lgEpa: metaM.dep_mu[d],
-        edgeEpa: vo.dep_O[d] + vd.dep_D[d],
-        clashPts: W.scale * c * W.clash_dep_mult,
-      };
-    });
-
-    return { es, ee, ce, dc, ws, markovShift: sh, battles, depths };
+    const depths = DEPTHS.map((d) => ({
+      depth: d,
+      label: DEPTH_SHORT[d],
+      throwShare: vo.dep_w[d],
+      lgThrowShare: metaM.lg_dep_w[d],
+      offEpa: metaM.dep_mu[d] + vo.dep_O[d],
+      defEpa: metaM.dep_mu[d] + vd.dep_D[d],
+      expEpa: metaM.dep_mu[d] + vo.dep_O[d] + vd.dep_D[d],
+      lgEpa: metaM.dep_mu[d],
+      edgeEpa: vo.dep_O[d] + vd.dep_D[d],
+    }));
+    return { battles, depths };
   }
-
-  const offA = evalOff(va, vb);
-  const offB = evalOff(vb, va);
-
-  const macroNeut =
-    W.macro_fum * (va.r_fum - vb.r_fum)
-    + W.macro_ng * (va.r_ng - vb.r_ng)
-    + W.macro_al * (va.r_al - vb.r_al);
-  const hfaMacro = hf * (W.macro_fum * metaM.h_fum + W.macro_ng * metaM.h_ng + W.macro_al * metaM.h_al);
-  const pbpNeut =
-    W.pbp_epa_w * (paceA * (va.O_eto + vb.D_eto) - paceB * (vb.O_eto + va.D_eto)) * W.pbp_epa_mult
-    + W.pbp_sit_epa_w * (offA.ee - offB.ee) * W.pbp_sit_epa_mult
-    + (offA.es - offB.es) * W.pbp_sit_succ_mult;
-  const hfaPbp = hf * W.pbp_hfa;
-
-  const clashSit = (offA.ce - offB.ce) * W.clash_sit_mult;
-  const clashDep = (offA.dc - offB.dc) * W.clash_dep_mult;
-  const clash = clashSit + clashDep;
-  const qb = (va.qb_d - vb.qb_d) * W.qb_mult;
-  const trench =
-    ((va.O_ypp + vb.D_ypp) - (vb.O_ypp + va.D_ypp)) * W.ypp_mult
-    + ((va.O_ly + vb.D_ly) - (vb.O_ly + va.D_ly)) * W.ly_mult;
-  const stPen = (va.st_sc - vb.st_sc) * W.st_mult + (va.r_pen - vb.r_pen) * W.pen_mult;
-
-  const sc = W.scale;
-  const macroPts = sc * W.macro_w * macroNeut;
-  const pbpPts = sc * W.pbp_w * pbpNeut;
-  const hfaPts = sc * (W.macro_w * hfaMacro + W.pbp_w * hfaPbp);
-  const clashPts = sc * clash;
-  const qbPts = sc * qb;
-  const trenchPts = sc * trench;
-  const stPenPts = sc * stPen;
-  const margin = macroPts + pbpPts + clashPts + qbPts + trenchPts + stPenPts + hfaPts;
-  const winProbA = 1.0 / (1.0 + Math.exp(-margin / W.wp_scale));
-  const spread = Math.round(-margin * 2.0) / 2.0;
 
   return {
     teamA: ta,
     teamB: tb,
     site,
-    margin: roundN(margin, 2),
-    spread: Object.is(spread, -0) ? 0 : spread,
-    spreadText: formatModelSpread(Object.is(spread, -0) ? 0 : spread, ta.team, tb.team),
-    winProbA: roundN(winProbA, 4),
+    margin,
+    spread,
+    spreadText: formatModelSpread(spread, ta.team, tb.team),
+    winProbA,
     winProbB: roundN(1.0 - winProbA, 4),
-    paceA: roundN(paceA, 1),
-    paceB: roundN(paceB, 1),
-    parts: {
-      macro: roundN(macroPts, 2),
-      pbp: roundN(pbpPts, 2),
-      clash: roundN(clashPts, 2),
-      clashSit: roundN(sc * clashSit, 2),
-      clashDep: roundN(sc * clashDep, 2),
-      trench: roundN(trenchPts, 2),
-      qb: roundN(qbPts, 2),
-      stPen: roundN(stPenPts, 2),
-      hfa: roundN(hfaPts, 2),
-    },
-    offA,
-    offB,
+    paceA: roundN(0.5 * va.pace_o + 0.5 * vb.pace_d, 1),
+    paceB: roundN(0.5 * vb.pace_o + 0.5 * va.pace_d, 1),
+    parts,
+    offA: evalOff(va, vb),
+    offB: evalOff(vb, va),
   };
 }
 

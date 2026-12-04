@@ -16,7 +16,7 @@ const LsuPostmortem = lazy(() => import('./LsuPostmortem'));
 const Matchups = lazy(() => import('./Matchups'));
 const Passing = lazy(() => import('./Passing'));
 const Player = lazy(() => import('./Player'));
-const PowerModel = lazy(() => import('./PowerModel'));
+const PowerModel = lazy(() => import('./PowerModel.jsx')); // with its extension: on a Mac './PowerModel' finds powerModel.js
 const Resume = lazy(() => import('./Resume'));
 const Rushing = lazy(() => import('./Rushing'));
 const Signals = lazy(() => import('./Signals'));

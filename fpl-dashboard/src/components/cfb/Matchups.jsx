@@ -72,9 +72,9 @@ export default function Matchups() {
 
       <h3>Any two teams</h3>
       <p className="note">
-        Pick any two FBS teams to run the live <Link to="/cfb/model">Power Model</Link> (spread, win probability,
-        8 situational down-and-distance × run/pass battlegrounds, passing depth clash, and Common Opponents situational
-        ledger) plus every season stat and signal side by side.
+        Pick any two FBS teams for the <Link to="/cfb/model">Power Model</Link> projection (spread, win probability
+        and what the margin is made of), the situational and pass-depth tables, their common opponents, and every
+        season stat and signal side by side.
       </p>
       <div className="matchup-pick">
         <label>
@@ -126,9 +126,9 @@ export default function Matchups() {
                   <th className="l">Game</th>
                   <th className="l">Matchup</th>
                   <th className="l">Venue</th>
-                  <th title="Projected spread from the 4-layer opponent-adjusted Power Model. Not a betting line.">Power Model</th>
+                  <th title="This site’s projected spread from the Power Model. Not a betting line.">Power Model</th>
                   <th title="Projected win probability for the favored team from the Power Model">Win%</th>
-                  <th title="Baseline Colley/SRS spread (cap=24). Not a betting line.">Old SRS</th>
+                  <th title="The site’s older projection: SRS on margin capped at 24, no preseason numbers. Not a betting line.">Old SRS</th>
                   <th className="l" />
                 </tr>
               </thead>
@@ -160,8 +160,9 @@ export default function Matchups() {
             </table>
           </div>
           <p className="note">
-            Power Model = 4-layer opponent-adjusted situational model (<Link to="/cfb/model">details &amp; walk-forward backtest</Link>);
-            Old SRS = baseline 24-pt capped SRS spread. Neither is a betting line.
+            Power Model = this site’s projection from opponent-adjusted results, play quality and preseason numbers
+            (<Link to="/cfb/model?view=backtest">how it is made and tested</Link>). Old SRS = the older margin-only projection.
+            Neither is a betting line.
           </p>
         </>
       )}

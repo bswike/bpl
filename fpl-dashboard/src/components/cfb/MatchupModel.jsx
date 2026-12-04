@@ -18,21 +18,11 @@ function edgeClass(val, tol = 0.005) {
 }
 
 function SituationalBattleTable({ offTeam, defTeam, unit }) {
-  const shiftPct = unit.markovShift * 100;
   return (
     <div className="pm-battle">
       <h4>
         {offTeam.team} offense vs {defTeam.team} defense
       </h4>
-      <p className="note">
-        Neutral play-calling tendencies paired with opponent-adjusted unit ratings.
-        {Math.abs(shiftPct) >= 0.3 && (
-          <>
-            {' '}1st-down matchup shifts expected 2nd/3rd-down snaps{' '}
-            <b>{signed(shiftPct, 1)}%</b> {shiftPct > 0 ? 'toward short/medium' : 'toward long'}.
-          </>
-        )}
-      </p>
       <div className="cfb-scroll">
         <table className="cfb-t">
           <thead>
@@ -148,8 +138,8 @@ function CommonOpponentsSection({ a, b, sitA, sitB }) {
 
       {!hasShared ? (
         <p className="note">
-          {a.team} and {b.team} have no common regular-season opponents in 2026. The Power Model bridges them across the
-          full 891-game schedule graph via Ridge opponent adjustment.
+          {a.team} and {b.team} have no common regular-season opponents in 2026. The Power Model compares them through
+          the opponents of their opponents.
         </p>
       ) : (
         <>
@@ -310,8 +300,8 @@ function CommonOpponentsSection({ a, b, sitA, sitB }) {
 }
 
 /**
- * Full Power Model projection, layer-by-layer breakdown, 8 situational battlegrounds,
- * 4 air-yard passing depth clashes, and Common Opponents situational ledger.
+ * Power Model projection with the parts it is the sum of, then the descriptive tables: 8 situational
+ * battlegrounds, 4 throw depths and the common-opponents ledger.
  *
  * @param {object} props
  * @param {object} props.a           Team A row from teams.json
@@ -334,13 +324,10 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
   const { teamA, teamB, parts } = pred;
   const favName = pred.margin >= 0 ? a.team : b.team;
   const layerRows = [
-    ['Macro game control', parts.macro, 'Fumble-adjusted margin, non-garbage margin & 3,600-sec average lead'],
-    ['Situational play-by-play', parts.pbp, 'Turnover-regressed EPA/play (pace-scaled) + 8-bucket down & distance efficiency'],
-    ['Style & passing-depth clash', parts.clash, `Neutral play-calling clash (${signed(parts.clashSit, 2)}) + air-yard coverage clash (${signed(parts.clashDep, 2)})`],
-    ['Trench & yards/play', parts.trench, 'Opponent-adjusted yards/play + rushing line yards/carry (OL vs DL blocking)'],
-    ['Active QB adjustment', parts.qb, `${teamA.active_qb || 'N/A'} (${signed(teamA.qb_adj, 2)}) vs ${teamB.active_qb || 'N/A'} (${signed(teamB.qb_adj, 2)})`],
-    ['Special teams & penalties', parts.stPen, 'Empirical-Bayes FG% over expected, punting average & opponent-adjusted penalty yards'],
-    ['Home-field edge', parts.hfa, site === 'neutral' ? 'Neutral venue' : site === 'homeA' ? `Home game for ${a.team}` : `Home game for ${b.team}`],
+    ['Results', parts.results, 'Final margin capped at 35 and average lead, adjusted for opponent and site'],
+    ['Plays', parts.plays, 'Early-down success and explosive plays, adjusted for opponent'],
+    ['Prior', parts.prior, 'What still rests on preseason numbers: recent seasons, talent, returning production'],
+    ['Home field', parts.hfa, site === 'neutral' ? 'Neutral site' : site === 'homeA' ? `Home game for ${a.team}` : `Home game for ${b.team}`],
   ];
 
   return (
@@ -348,7 +335,7 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
       <h3>
         Power Model matchup{' '}
         <span className="muted" style={{ fontWeight: 'normal', fontSize: '12px' }}>
-          (<Link to="/cfb/model">full ratings &amp; backtest</Link>)
+          (<Link to="/cfb/model">ratings</Link> · <Link to="/cfb/model?view=backtest">how it is tested</Link>)
         </span>
       </h3>
 
@@ -375,7 +362,7 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
           <span className="muted">Projected spread: </span>
           <b className="proj">{pred.spreadText}</b>
           <span className="muted">
-            {' '}({favName} by {fixed(Math.abs(pred.margin), 2)} pts)
+            {' '}({favName} by {fixed(Math.abs(pred.margin), 1)} pts)
           </span>
         </div>
         <div>
@@ -386,16 +373,20 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
         </div>
         <div>
           <span className="muted">Power ranks: </span>
-          {a.team} #{teamA.power_rank} ({signed(teamA.power_rating, 1)}: Off #{teamA.off_rank}, Def #{teamA.def_rank})
+          {a.team} #{teamA.power_rank} ({signed(teamA.power_rating, 1)})
           {' · '}
-          {b.team} #{teamB.power_rank} ({signed(teamB.power_rating, 1)}: Off #{teamB.off_rank}, Def #{teamB.def_rank})
+          {b.team} #{teamB.power_rank} ({signed(teamB.power_rating, 1)})
+          <span className="muted"> · Units: </span>
+          {a.team} Off #{teamA.off_rank}, Def #{teamA.def_rank}
+          {' · '}
+          {b.team} Off #{teamB.off_rank}, Def #{teamB.def_rank}
         </div>
         <div>
           <span className="muted">Expected pace: </span>
           {a.team} {fixed(pred.paceA, 1)} plays · {b.team} {fixed(pred.paceB, 1)} plays
           {teamA.active_qb && teamB.active_qb && (
             <>
-              <span className="muted"> · Active QBs: </span>
+              <span className="muted"> · Quarterbacks last game: </span>
               {teamA.active_qb} vs {teamB.active_qb}
             </>
           )}
@@ -406,9 +397,9 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
         <table className="cfb-t">
           <thead>
             <tr>
-              <th className="l">Model layer</th>
+              <th className="l">Part of the margin</th>
               <th title={`Points favoring ${a.team} (+) or ${b.team} (−)`}>Edge ({a.team})</th>
-              <th className="l">What drives it</th>
+              <th className="l">What it is</th>
             </tr>
           </thead>
           <tbody>
@@ -422,19 +413,23 @@ export default function MatchupModel({ a, b, defaultSite = 'neutral' }) {
             <tr className="totrow">
               <td className="l">Projected margin ({a.team} − {b.team})</td>
               <td className={edgeClass(pred.margin, 0.05)}>{signed(pred.margin, 2)}</td>
-              <td className="l">{pred.spreadText} · site model estimate, not a betting line</td>
+              <td className="l">{pred.spreadText} · this site’s estimate, not a betting line</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <h3>Situational battlegrounds (down, distance &amp; run/pass)</h3>
+      <p className="note">
+        Play-calling tendencies in neutral situations next to opponent-adjusted unit ratings. These tables and the
+        pass-depth ones describe the matchup; they are not part of the projected margin.
+      </p>
       <div className="pm-pair">
         <SituationalBattleTable offTeam={a} defTeam={b} unit={pred.offA} />
         <SituationalBattleTable offTeam={b} defTeam={a} unit={pred.offB} />
       </div>
 
-      <h3>Air-yard passing depth clash</h3>
+      <h3>Throws by depth against the coverage</h3>
       <div className="pm-pair">
         <DepthClashTable offTeam={a} defTeam={b} depths={pred.offA.depths} />
         <DepthClashTable offTeam={b} defTeam={a} depths={pred.offB.depths} />

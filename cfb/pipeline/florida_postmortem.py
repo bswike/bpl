@@ -30,7 +30,7 @@ SEASON = 2026
 LOSS_DOSSIERS = {
     401856708: {
         "headline": "Stuffed on 4th & 1 at their own 34, zero takeaways, and an 80-yard 1-play Q4 dagger",
-        "verdict": "Fresh off hanging 52 on #14 Ole Miss, Florida’s Big-12 shootout defense finally hit a wall in Columbia. Missouri shredded the Gators for +0.29 EPA/play without turning the ball over once, while Aaron Philo was eventually pulled late for Tramell Jones Jr.",
+        "verdict": "Fresh off hanging 52 on #11 Ole Miss, Florida’s Big-12 shootout defense finally hit a wall in Columbia. Missouri shredded the Gators for +0.29 EPA/play without turning the ball over once, while Aaron Philo was eventually pulled late for Tramell Jones Jr.",
         "tags": ["Def EPA +0.29", "0 takeaways forced", "80-yd 1-play Q4 TD"],
         "moments": [
             {"when": "Q2 8:37", "spot": "4th & 1 · UF 34", "kind": "coach", "text": "Trailing 10–14, Florida gambles in its own territory and calls an Aaron Philo rush up the middle — stuffed for 0 yards (turnover on downs). Missouri cashes in 6 plays later (10–21)."},
@@ -377,7 +377,7 @@ def main():
     # Three-Act narrative breakdown
     acts = []
     for key, label, wk_lo, wk_hi, note in [
-        ("act1", "Act I · Weeks 1–4 (Shootout Fireworks)", 1, 4, "53.5 PPG and +0.30+ Off EPA every week — including blowing out #14 Ole Miss 52–28 — while hiding a leaky defense."),
+        ("act1", "Act I · Weeks 1–4 (Shootout Fireworks)", 1, 4, "53.5 PPG and +0.30+ Off EPA every week — including blowing out #11 Ole Miss 52–28 — while hiding a leaky defense."),
         ("act2", "Act II · Weeks 5–10 (The Cliff + Austin Miracle)", 5, 10, "4 blowout losses (9 giveaways, QB carousel whiplash) sandwiched around the stunning 27–24 backup-QB upset AT #4 Texas."),
         ("act3", "Act III · Weeks 11–13 (Defense Reborn & Closers)", 11, 13, "Philo returns with 0 INTs (and 0 passing TDs!), Durkin goes 7/7 FG, and the pass rush steals 3 straight to finish 8–4."),
     ]:
@@ -429,7 +429,7 @@ def main():
 
     def_transform = [
         def_half("Weeks 1–6 (Big-12 Shootout Era)", 1, 6, "FAU, Campbell, @ Auburn, Ole Miss, @ Mizzou, South Carolina"),
-        def_half("Weeks 7–13 (SEC Havoc Rebirth)", 7, 13, "@ #4 Texas, #1 Georgia, #19 Oklahoma, @ Kentucky, Vandy, @ FSU"),
+        def_half("Weeks 7–13 (SEC Havoc Rebirth)", 7, 13, "@ #4 Texas, #1 Georgia, #17 Oklahoma, @ Kentucky, Vandy, @ FSU"),
     ]
 
     # QB Carousel split: Aaron Philo vs Tramell Jones Jr.
@@ -528,14 +528,14 @@ def main():
 
     mirror_vs_lsu = [
         {"metric": "Actual W-L record", "uf": "8–4", "lsu": "7–5", "note": "Florida finished a full game ahead despite ranking 19 spots lower in Power Rating."},
-        {"metric": "Power Model / Eye Test rank", "uf": f"#{pm_uf['power_rank']} / #{eye_uf['eye_rank']}", "lsu": f"#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']}", "note": "Models see LSU as a Top-6 roster; Florida profiles as #25 with #16 Playoff DNA."},
+        {"metric": "Power Model / Eye Test rank", "uf": f"#{pm_uf['power_rank']} / #{eye_uf['eye_rank']}", "lsu": f"#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']}", "note": "Models see LSU as a Top-10 roster; Florida profiles as #20 with #16 Playoff DNA."},
         {"metric": "Played-Like wins (Luck)", "uf": f"{sig_uf['played_like']:.2f} ({sig_uf['luck']:+.2f})", "lsu": f"{sig_lsu['played_like']:.2f} ({sig_lsu['luck']:+.2f})", "note": "A 3.44-win Luck swing between the two SEC rivals!"},
         {"metric": "1-Score game record", "uf": f"{eye_uf['os_w']}–{eye_uf['os_l']}", "lsu": f"{eye_lsu['os_w']}–{eye_lsu['os_l']}", "note": "Florida won every nail-biter (4–0); LSU lost every single one (0–3)."},
         {"metric": "Close entering Q4 (Q4 margin)", "uf": f"{eye_uf['cq4_w']}–{eye_uf['cq4_l']} ({eye_uf['cq4_m']:+.1f})", "lsu": f"{eye_lsu['cq4_w']}–{eye_lsu['cq4_l']} ({eye_lsu['cq4_m']:+.1f})", "note": "Exact opposite fourth-quarter identities: Complete Closer vs. 0–37 November collapse."},
         {"metric": "Avg loss margin (closest loss)", "uf": f"{sum(r['margin'] for r in game_rows if r['result'] == 'L') / 4:+.1f} (−16)", "lsu": f"{lsu_s['avg_loss_margin']:+.1f} (−1)", "note": "Florida NEVER lost close — every loss was by 16–28 pts. LSU lost by 1, 1, and 6."},
         {"metric": "Field goal kicking", "uf": f"{tot_fgm}/{tot_fga} ({tot_fgm / tot_fga * 100:.1f}%)", "lsu": f"{lsu_s['fg_str']} ({lsu_s['fg_pct'] * 100:.1f}%)", "note": "Patrick Durkin missed once all season; LSU’s missed 38-yd FG cost them Texas."},
         {"metric": "1st & 10 neutral pass rate", "uf": f"{sig_uf['d1_pass_rate'] * 100:.1f}% (#110)", "lsu": f"{sig_lsu['d1_pass_rate'] * 100:.1f}% (#18)", "note": "Florida ran into brick walls on 1st down; LSU threw aggressively early."},
-        {"metric": "Game-to-game volatility (SD)", "uf": f"{eye_uf['game_sd']:.1f} pts", "lsu": f"{eye_lsu['game_sd']:.1f} pts", "note": "Florida had the wildest week-to-week swing in the Top 25 (from +29.7 vs Ole Miss to −28 at Mizzou)."},
+        {"metric": "Game-to-game volatility (SD)", "uf": f"{eye_uf['game_sd']:.1f} pts", "lsu": f"{eye_lsu['game_sd']:.1f} pts", "note": "Florida had the wildest week-to-week swing in the Top 25 (from +26.6 vs Ole Miss to −28 at Mizzou)."},
     ]
 
     # Key season heroes

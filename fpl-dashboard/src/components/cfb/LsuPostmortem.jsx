@@ -23,7 +23,7 @@ export default function LsuPostmortem() {
   const { data, error } = useCfb('lsu_postmortem');
 
   useEffect(() => {
-    document.title = '2026 LSU Post-Mortem: How a Top-6 Roster Went 7-5 · CFB';
+    document.title = '2026 LSU Post-Mortem: How a Top-10 Roster Went 7-5 · CFB';
   }, []);
 
   if (!data) return <Status error={error} />;
@@ -36,7 +36,7 @@ export default function LsuPostmortem() {
 
   return (
     <article className="pm-article">
-      <h2>2026 LSU Post-Mortem: How a Top-6 Team Went 7–5</h2>
+      <h2>2026 LSU Post-Mortem: How a Top-10 Team Went 7–5</h2>
       <p className="asof">
         Forensic breakdown of <TeamLink id={d.team_id}>LSU</TeamLink> through {fmtDate(d.games_through, true)} ·{' '}
         <Link to="/cfb/model">Power Model #{s.power_rank}</Link> ·{' '}
@@ -50,7 +50,7 @@ export default function LsuPostmortem() {
           Strip-Sack Havoc, and played like a <b>{fixed(s.played_like, 1)}-win team</b> (Luck <b>{signed(s.luck, 2)}</b>) — yet finished 7–5.
         </div>
         <div>
-          <b>The Smoking Gun:</b> Across its three November marquee games (<b>#5 Alabama</b>, <b>#4 Texas</b>, <b>#13 Tennessee</b>),
+          <b>The Smoking Gun:</b> Across its three November marquee games (<b>#5 Alabama</b>, <b>#4 Texas</b>, <b>#6 Tennessee</b>),
           LSU <b>led {s.nov_q1_q3_for}–{s.nov_q1_q3_against} through three quarters</b> — and was outscored{' '}
           <b className="loss">{s.nov_q4_for}–{s.nov_q4_against} in the fourth quarter</b>.
         </div>
@@ -105,7 +105,7 @@ export default function LsuPostmortem() {
             <tr>
               <th>Wk</th>
               <th className="l">Opponent</th>
-              <th title="Opponent rank in this site's 4-layer Power Model">Opp Pwr</th>
+              <th title="Opponent rank in this site's Power Model">Opp Pwr</th>
               <th className="l">Result</th>
               <th className="l" title="Quarter-by-quarter scoring: LSU vs Opponent">Quarters (LSU / Opp)</th>
               <th title="Score differential entering the 4th quarter">Thru Q3</th>
@@ -347,14 +347,14 @@ export default function LsuPostmortem() {
       <h3>6. Why the models still love LSU — and what it teaches us</h3>
       <div className="prose">
         <p>
-          Both our <Link to="/cfb/model">4-layer Power Model (#{s.power_rank})</Link>, our{' '}
+          Both our <Link to="/cfb/model">Power Model (#{s.power_rank})</Link>, our{' '}
           <Link to="/cfb/model/fun">Eye Test / Fun Model (#{s.eye_rank})</Link>, and ESPN’s independent FPI (#{s.fpi_rank})
           all look at the exact same 12 games and reach the same conclusion: <b>LSU played like a borderline playoff team
           that repeatedly shot itself in the foot in the final 10 minutes.</b>
         </p>
         <p>
-          Regressing out fumble luck and weighting 60 minutes of opponent-adjusted play-by-play is mathematically the right
-          way to predict <i>future</i> games — across 2026 Weeks 4–13, that exact approach cut MAE by 0.80 points over raw
+          Weighting 60 minutes of opponent-adjusted play-by-play is mathematically the right
+          way to predict <i>future</i> games — across 2026 Weeks 4–13, that approach cut MAE by 0.80 points over raw
           SRS. But LSU’s 2026 season is the ultimate reminder of the gap between <b>“who is better over 100 snaps”</b> and{' '}
           <b>“who survives a 12-game SEC schedule”</b>: an elite defense and top-20 passing efficiency can still go 7–5 when
           the offensive line cracks under real pressure, there is no vertical passing threat to bail you out, and penalties,

@@ -441,11 +441,8 @@ export default function Team() {
               <th>Power Model</th>
               <td>
                 <Link to="/cfb/model"><b>#{pm.power_rank}</b></Link> ({signed(pm.power_rating, 1)})
-                {' · '}Off #{pm.off_rank} ({signed(pm.off_rating, 1)})
-                {' · '}Def #{pm.def_rank} ({signed(pm.def_rating, 1)})
-                {pm.active_qb && Math.abs(pm.qb_adj) >= 0.2 && (
-                  <span className="muted"> · QB {pm.active_qb} {signed(pm.qb_adj, 1)}</span>
-                )}
+                <span className="muted"> = results {signed(pm.results_part, 1)}, plays {signed(pm.plays_part, 1)}, prior {signed(pm.prior_part, 1)}</span>
+                {' · '}Off #{pm.off_rank} · Def #{pm.def_rank}
               </td>
             </tr>
           )}

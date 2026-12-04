@@ -1,39 +1,36 @@
 #!/usr/bin/env python3
-"""Opponent-adjusted, matchup-aware Power & Situational Model for 2026 CFB.
+"""The Power Model file for the site.
 
     python3 cfb/pipeline/power_model.py
 
-Reads completed 2026 regular-season schedules, derived play-by-play caches
-(downs, tendencies, passing, rushing, game control), box scores, 2026 247Sports
-talent composite, and 2025 historical regular-season games, then writes:
+Ratings, projections and the test tables come from pipeline/power_engine.py, with the weights that
+pipeline/power_fit.py fitted on finished seasons (data/model/power_fit.json). Read the engine's header for how a
+rating is made.
 
+Next to them the file carries opponent-adjusted unit ratings: offense and defense as a whole, by situation
+(8 down-and-distance x run/pass buckets, 4 throw depths), special teams and penalties, plus play-calling
+tendencies, pace and each team's current quarterback. Those are descriptive: the model and matchup pages show
+them and pipeline/eye_test.py builds on them (off_rating, vec.st_sc, vec.r_pen, the situational buckets, pace),
+so they are computed here exactly as they always were. None of them is part of a rating or a projection.
+
+Writes
   - cfb/data/json/power_model.json
-      Full 138-team power ratings (Overall, Offense, Defense, Macro, Play-by-Play,
-      Trench, Active QB, ST/Penalties, Preseason Prior), hierarchical opponent-adjusted
-      situational unit ratings (8 down-and-distance x run/pass battlegrounds + 4 air-yard
-      passing depths), neutral play-calling tendencies, upcoming projections, and a
-      strict walk-forward backtest (Weeks 4-13) against the baseline Colley/SRS model.
   - cfb/data/json/situational_games.json
-      Compact per-team game ledger with offensive and defensive situational splits
-      (1st&10, short, medium, long x run/pass) so the site can compare any two teams
-      against all shared common opponents.
+      Per-team game ledger with offensive and defensive situational splits (1st&10, short, medium, long x run/pass)
+      so the site can compare any two teams against their common opponents.
+  - cfb/data/derived/power_by_game.csv and closing_lines.csv, when the play-by-play feed is on disk
 
-Zero-leakage design:
-  - Preseason prior coefficients (next_srs = 15.19 + 0.467*prev_srs - 3.778*log(talent+3))
-    were fitted strictly on 2015-2024 historical seasons (n=1,282 team-seasons, R^2=0.503).
-  - Every week w in the walk-forward backtest fits all ratings, priors, play-calling
-    tendencies, active-QB adjustments, and league averages strictly from games with week < w.
-  - External ESPN FPI ratings are NEVER used as inputs; they appear only as a read-only
-    benchmark comparison in the output metadata.
+Yardsticks only, never inputs: the closing betting line, ESPN FPI and the site's older SRS.
 """
 import datetime as dt
 import json
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+import power_engine as E
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
@@ -43,7 +40,8 @@ HIST = ROOT / "data" / "history"
 BOX = ROOT / "data" / "box"
 JSON_OUT = ROOT / "data" / "json"
 
-SEASON = 2026
+SEASON = E.SEASON
+FPI_HOME = 2.5      # points given to the home team when FPI is used as a yardstick
 
 # Situational definitions (down & distance x run/pass)
 SITS = ["first10", "short", "med", "long"]
@@ -62,7 +60,7 @@ DEPTH_LABELS = {
     "deep": "Deep (20+ yds)",
 }
 
-# Hierarchical Empirical Bayes shrinkage per situational bucket (larger for thinner buckets)
+# Shrinkage per situational bucket (larger for thinner buckets)
 SIT_LAM = {
     "first10_run": 8.0,
     "first10_pass": 10.0,
@@ -75,39 +73,28 @@ SIT_LAM = {
 }
 DEPTH_LAM = 18.0
 
-# Principled physics weights (shared identically with powerModel.js)
-MODEL_WEIGHTS = {
-    "scale": 1.06,          # Ridge de-biasing factor (yields calibration slope ~1.00 across Weeks 4-13)
-    "wp_scale": 8.8,        # Logistic win-probability scale in points (matches CFB margin SD ~15.5)
-    "macro_w": 0.52,
+# What the unit ratings are shrunk toward early in the season: last season's SRS and the 247 talent rank
+# (next_srs ~ prev_srs + log(talent + 3), fitted on 2015-2024). Not the Power rating's prior.
+PRIOR_INTERCEPT = 15.19
+PRIOR_PREV_SRS = 0.467
+PRIOR_LOG_TALENT = -3.778
+FCS_GAME_WEIGHT = 0.35
+BACKUP_QB_WEIGHT = 0.70     # a game led by someone other than the current quarterback counts this much in r_pen
+
+# Hand-set weights of the offense and defense unit ratings (off_rating, def_rating). Not fitted, not tested
+# against results: the two numbers describe a unit, they do not project a game.
+UNIT_WEIGHTS = {
+    "scale": 1.06,
     "pbp_w": 0.48,
-    "macro_fum": 0.40,
-    "macro_ng": 0.40,
-    "macro_al": 0.20,
     "pbp_epa_w": 0.55,
     "pbp_epa_mult": 0.65,
     "pbp_sit_epa_w": 0.45,
     "pbp_sit_epa_mult": 45.0,
     "pbp_sit_succ_mult": 35.0,
-    "pbp_hfa": 2.5,
-    "clash_sit_mult": 45.0,
-    "clash_dep_mult": 25.0,
     "qb_mult": 14.0,
     "ypp_mult": 1.15,
     "ly_mult": 0.80,
-    "st_mult": 0.50,
-    "pen_mult": 0.015,
-    "markov_shift": 0.45,
-    "markov_cap": 0.06,
 }
-
-# Historical 2015-2024 prior equation (next_srs ~ prev_srs + log(talent + 3))
-PRIOR_INTERCEPT = 15.19
-PRIOR_PREV_SRS = 0.467
-PRIOR_LOG_TALENT = -3.778
-PRIOR_WEIGHT = 2.5
-FCS_GAME_WEIGHT = 0.35
-BACKUP_QB_WEIGHT = 0.70
 
 
 def sit_bucket(down: int, dist: int) -> str:
@@ -133,7 +120,7 @@ def depth_bucket(b: int) -> str:
 
 
 def compute_prior_vector(fbs: list[int], talent_map: dict[int, float]) -> np.ndarray:
-    """Zero-leakage preseason prior from 2025 regular-season SRS + 2026 247 talent."""
+    """Preseason expectation the unit ratings lean on: last regular season's SRS and this season's 247 talent."""
     hg = pd.read_csv(HIST / "games.csv", low_memory=False)
     hs = pd.read_csv(HIST / "team_seasons.csv", low_memory=False)
     hg25 = hg[(hg.season == SEASON - 1) & (hg.season_type == "Regular")]
@@ -225,7 +212,6 @@ def load_box_team_stats(done: pd.DataFrame) -> dict[tuple[int, int], dict]:
                     pass
 
             box_team[(gid, tid)] = dict(
-                to=pi("Turnovers"),
                 fum=pi("Fumbles lost"),
                 ints=pi("Interceptions thrown"),
                 pen_y=pen_y,
@@ -239,7 +225,7 @@ def load_box_team_stats(done: pd.DataFrame) -> dict[tuple[int, int], dict]:
 
 
 class PowerModelWorkspace:
-    """Pre-aggregated 2026 dataset for fast full-season fitting & walk-forward backtesting."""
+    """The season's regular-season games and per-game play-by-play sums, for the unit ratings."""
 
     def __init__(self):
         sched = pd.read_csv(RAW / f"cfb_schedule_{SEASON}.csv", low_memory=False)
@@ -276,27 +262,18 @@ class PowerModelWorkspace:
         self.prior_O_succ = self.prior_vec * 0.0022
         self.prior_D_succ = -self.prior_vec * 0.0022
 
-        # Load derived play-by-play caches
-        downs = pd.read_csv(DERIVED / "downs_by_game.csv")
-        passing = pd.read_csv(DERIVED / "passing_by_game.csv")
-        rushing = pd.read_csv(DERIVED / "rushing_by_game.csv")
-        tend = pd.read_csv(DERIVED / "tendencies_by_game.csv")
-        gc = pd.read_csv(DERIVED / "game_control_by_game.csv")
-
-        for df in (downs, passing, rushing, tend, gc):
-            df.drop(df[~df.game_id.isin(done_ids)].index, inplace=True)
+        def played(name: str) -> pd.DataFrame:
+            df = pd.read_csv(DERIVED / f"{name}_by_game.csv")
+            df = df[df.game_id.isin(done_ids)].copy()
             df["week"] = df.game_id.map(self.g_week)
+            return df
 
+        downs, passing, rushing, tend = played("downs"), played("passing"), played("rushing"), played("tendencies")
         downs["sit"] = [sit_bucket(dn, ds) for dn, ds in zip(downs.down, downs.dist)]
         downs["bkt"] = downs.sit + "_" + np.where(downs.is_pass == 1, "pass", "run")
         tend["sit"] = [sit_bucket(dn, ds) for dn, ds in zip(tend.down, tend.dist)]
         passing["db"] = passing.bin.map(depth_bucket)
-
-        self.downs = downs
         self.passing = passing
-        self.rushing = rushing
-        self.tend = tend
-        self.gc = gc
         self.box_team = load_box_team_stats(self.done)
 
         def hf_arr(df: pd.DataFrame) -> np.ndarray:
@@ -304,25 +281,24 @@ class PowerModelWorkspace:
             neut = df.game_id.map(self.g_neut).to_numpy()
             return np.where(neut, 0.0, np.where(df.off_id.to_numpy() == hid, 1.0, -1.0))
 
-        # Per-game aggregated play-by-play tables
+        def box(df: pd.DataFrame, key: str) -> list:
+            return [self.box_team[(int(g), int(o))][key] for g, o in zip(df.game_id, df.off_id)]
+
+        # Per-game play-by-play tables. epa_noto: EPA with a fixed amount added back per turnover.
         d_all = downs.groupby(["game_id", "week", "off_id", "def_id"], as_index=False)[["plays", "succ", "epa"]].sum()
         d_all["hf"] = hf_arr(d_all)
         d_all["both_fbs"] = d_all.off_id.isin(self.fbs_set) & d_all.def_id.isin(self.fbs_set)
-        d_all["off_fum"] = [self.box_team[(int(g), int(o))]["fum"] for g, o in zip(d_all.game_id, d_all.off_id)]
-        d_all["off_ints"] = [self.box_team[(int(g), int(o))]["ints"] for g, o in zip(d_all.game_id, d_all.off_id)]
+        d_all["off_fum"], d_all["off_ints"] = box(d_all, "fum"), box(d_all, "ints")
         d_all["epa_noto"] = d_all.epa + 4.2 * d_all.off_fum + 2.5 * d_all.off_ints
-        d_all["off_yds"] = [self.box_team[(int(g), int(o))]["total_yds"] for g, o in zip(d_all.game_id, d_all.off_id)]
-        d_all["fg_m"] = [self.box_team[(int(g), int(o))]["fg_m"] for g, o in zip(d_all.game_id, d_all.off_id)]
-        d_all["fg_a"] = [self.box_team[(int(g), int(o))]["fg_a"] for g, o in zip(d_all.game_id, d_all.off_id)]
-        d_all["punt_n"] = [self.box_team[(int(g), int(o))]["punt_n"] for g, o in zip(d_all.game_id, d_all.off_id)]
-        d_all["punt_y"] = [self.box_team[(int(g), int(o))]["punt_y"] for g, o in zip(d_all.game_id, d_all.off_id)]
+        d_all["off_yds"] = box(d_all, "total_yds")
+        for key in ("fg_m", "fg_a", "punt_n", "punt_y"):
+            d_all[key] = box(d_all, key)
         self.d_all = d_all
 
         d_kind = downs.groupby(["game_id", "week", "off_id", "def_id", "is_pass"], as_index=False)[["plays", "succ", "epa"]].sum()
         d_kind["hf"] = hf_arr(d_kind)
         d_kind["both_fbs"] = d_kind.off_id.isin(self.fbs_set) & d_kind.def_id.isin(self.fbs_set)
-        d_kind["off_fum"] = [self.box_team[(int(g), int(o))]["fum"] for g, o in zip(d_kind.game_id, d_kind.off_id)]
-        d_kind["off_ints"] = [self.box_team[(int(g), int(o))]["ints"] for g, o in zip(d_kind.game_id, d_kind.off_id)]
+        d_kind["off_fum"], d_kind["off_ints"] = box(d_kind, "fum"), box(d_kind, "ints")
         d_kind["epa_noto"] = np.where(
             d_kind.is_pass == 1,
             d_kind.epa + 2.5 * d_kind.off_ints + 1.4 * d_kind.off_fum,
@@ -348,12 +324,11 @@ class PowerModelWorkspace:
 
         self.t_neut = tend[tend.neutral == 1].groupby(["game_id", "week", "off_id", "sit"], as_index=False)[["plays", "passes"]].sum()
 
-        # Per-game lead QB per offense
+        # Lead passer per offense per game
         p_lead = passing[passing.passer_id >= 0].groupby(["game_id", "off_id", "passer_id"], as_index=False)["att"].sum()
         p_lead = p_lead.sort_values("att", ascending=False).drop_duplicates(["game_id", "off_id"])
         game_lead_qb = p_lead.set_index(["game_id", "off_id"])["passer_id"].to_dict()
 
-        gc_home = gc[gc.team_id == gc.game_id.map(self.g_home)].set_index("game_id")
         self.G = pd.DataFrame([
             dict(
                 gid=int(r.gid),
@@ -363,9 +338,6 @@ class PowerModelWorkspace:
                 neutral=bool(r.neutral),
                 both_fbs=(int(r.home_id) in self.fbs_set) and (int(r.away_id) in self.fbs_set),
                 margin=float(r.margin),
-                ng_margin=float(gc_home.loc[int(r.gid)].ng_margin),
-                avg_lead=float(gc_home.loc[int(r.gid)].avg_lead),
-                fum_diff=float(self.box_team[(int(r.gid), int(r.home_id))]["fum"] - self.box_team[(int(r.gid), int(r.away_id))]["fum"]),
                 pen_y_diff=float(self.box_team[(int(r.gid), int(r.away_id))]["pen_y"] - self.box_team[(int(r.gid), int(r.home_id))]["pen_y"]),
                 h_qb=game_lead_qb.get((int(r.gid), int(r.home_id)), -1),
                 a_qb=game_lead_qb.get((int(r.gid), int(r.away_id)), -1),
@@ -376,8 +348,8 @@ class PowerModelWorkspace:
     def tidx(self, t: int) -> int:
         return self.ix.get(int(t), self.N - 1)
 
-    def solve_sym(self, df: pd.DataFrame, y_arr: np.ndarray, w_arr: np.ndarray, lam: float = 2.0,
-                  prior: np.ndarray | None = None, prior_w: float = 0.0) -> tuple[np.ndarray, float]:
+    def solve_sym(self, df: pd.DataFrame, y_arr: np.ndarray, w_arr: np.ndarray, lam: float = 2.0) -> tuple[np.ndarray, float]:
+        """One rating per team from home-minus-away values `y_arr` of the games in `df`: ratings and home edge."""
         N = self.N
         A = np.zeros((N + 1, N + 1))
         b = np.zeros(N + 1)
@@ -402,14 +374,15 @@ class PowerModelWorkspace:
                 A[N, N] += wk * hk * hk
                 b[N] += wk * hk * yk
         for i in range(N):
-            if prior is not None and prior_w > 0:
-                A[i, i] += prior_w
-                b[i] += prior_w * prior[i]
-            else:
-                A[i, i] += lam
+            A[i, i] += lam
         A[N, N] += 1e-3
         sol = np.linalg.solve(A, b)
         return sol[:N], float(sol[N])
+
+    def old_srs_before(self, week: int) -> tuple[np.ndarray, float]:
+        """The site's older SRS (margin capped at 24, no preseason prior) from games before `week`: ratings and home edge."""
+        df = self.G[self.G.week < week]
+        return self.solve_sym(df, df.margin.clip(-24, 24).to_numpy(), np.ones(len(df)), lam=0.01)
 
     def solve_od(self, off_ids: np.ndarray, def_ids: np.ndarray, y: np.ndarray, w: np.ndarray,
                  home_flag: np.ndarray, lam: float = 5.0, prior_O: np.ndarray | None = None,
@@ -455,49 +428,42 @@ class PowerModelWorkspace:
         sol = np.linalg.solve(A, b)
         return sol[:N], sol[N:2 * N], mu, float(sol[2 * N])
 
-    def fit(self, max_week_excl: int = 999) -> dict:
-        """Fit all model layers strictly using completed games with week < max_week_excl."""
-        gtr = self.G[self.G.week < max_week_excl]
-        p_tr = self.passing[(self.passing.week < max_week_excl) & (self.passing.off_id.isin(self.fbs_set)) & (self.passing.passer_id >= 0)]
+    def units(self) -> dict:
+        """Opponent-adjusted unit ratings, tendencies, pace and current quarterbacks. Descriptive only."""
+        p_tr = self.passing[(self.passing.off_id.isin(self.fbs_set)) & (self.passing.passer_id >= 0)]
 
-        # Active starting QB per team (lead passer in team's most recent completed game)
-        qb_g = p_tr.groupby(["off_id", "week", "game_id", "passer_id", "passer"], as_index=False)[["att", "epa", "ints"]].sum()
+        # Current quarterback per team: the lead passer in its most recent game
+        qb_g = p_tr.groupby(["off_id", "week", "game_id", "passer_id", "passer"], as_index=False)[["att"]].sum()
         last_g = qb_g.sort_values(["week", "game_id", "att"], ascending=[True, True, False]).drop_duplicates(["off_id", "game_id"])
         cur_rows = last_g.sort_values(["week", "game_id"]).drop_duplicates("off_id", keep="last")
         cur_qb = cur_rows.set_index("off_id")["passer_id"].to_dict()
         cur_qb_name = cur_rows.set_index("off_id")["passer"].to_dict()
 
+        # Penalty yards drawn minus committed. Games another quarterback led count less.
+        gtr = self.G
         qb_mh = np.array([1.0 if (r.hid not in cur_qb or r.h_qb == cur_qb[r.hid]) else BACKUP_QB_WEIGHT for r in gtr.itertuples()])
         qb_ma = np.array([1.0 if (r.aid not in cur_qb or r.a_qb == cur_qb[r.aid]) else BACKUP_QB_WEIGHT for r in gtr.itertuples()])
         w_qb = np.where(gtr.both_fbs, 1.0, FCS_GAME_WEIGHT) * np.sqrt(qb_mh * qb_ma)
-
-        # Baseline old SRS (for walk-forward comparison)
-        r_old, h_old = self.solve_sym(gtr, gtr.margin.clip(-24, 24).to_numpy(), np.ones(len(gtr)), lam=0.01)
-
-        # Layer 1: Macro Game Control & Fumble-Luck-Adjusted Score Ratings
-        r_fum, h_fum = self.solve_sym(gtr, 42.0 * np.tanh((gtr.margin + 4.0 * gtr.fum_diff).to_numpy() / 42.0), w_qb, prior=self.prior_vec, prior_w=PRIOR_WEIGHT)
-        r_ng, h_ng = self.solve_sym(gtr, 40.0 * np.tanh((gtr.ng_margin + 3.5 * gtr.fum_diff).to_numpy() / 40.0), w_qb, prior=self.prior_vec, prior_w=PRIOR_WEIGHT)
-        r_al, h_al = self.solve_sym(gtr, (gtr.avg_lead * 1.85).clip(-38, 38).to_numpy(), w_qb, prior=self.prior_vec, prior_w=PRIOR_WEIGHT)
         r_pen, _ = self.solve_sym(gtr, gtr.pen_y_diff.clip(-80, 80).to_numpy(), w_qb, lam=10.0)
 
-        # Layer 2: Turnover-Regressed Play-by-Play Efficiency & Trench Unit Ratings
-        da = self.d_all[self.d_all.week < max_week_excl]
+        # Whole-offense and whole-defense EPA per play
+        da = self.d_all
         bf = da.both_fbs.to_numpy()
-        O_eto, D_eto, mu_eto, _ = self.solve_od(da.off_id.to_numpy(), da.def_id.to_numpy(), (da.epa_noto / da.plays).to_numpy(), da.plays.to_numpy(), da.hf.to_numpy(), lam=3.5, prior_O=self.prior_O_epa, prior_D=self.prior_D_epa, both_fbs=bf)
-        O_ypp, D_ypp, mu_ypp, _ = self.solve_od(da.off_id.to_numpy(), da.def_id.to_numpy(), (da.off_yds / da.plays).to_numpy(), da.plays.to_numpy(), da.hf.to_numpy(), lam=4.0, both_fbs=bf)
+        O_eto, D_eto, _, _ = self.solve_od(da.off_id.to_numpy(), da.def_id.to_numpy(), (da.epa_noto / da.plays).to_numpy(), da.plays.to_numpy(), da.hf.to_numpy(), lam=3.5, prior_O=self.prior_O_epa, prior_D=self.prior_D_epa, both_fbs=bf)
+        O_ypp, D_ypp, _, _ = self.solve_od(da.off_id.to_numpy(), da.def_id.to_numpy(), (da.off_yds / da.plays).to_numpy(), da.plays.to_numpy(), da.hf.to_numpy(), lam=4.0, both_fbs=bf)
 
-        dk = self.d_kind[self.d_kind.week < max_week_excl]
-        dk_r = dk[dk.is_pass == 0]
-        dk_p = dk[dk.is_pass == 1]
+        # Run and pass units, which the situational buckets are shrunk toward
+        dk_r = self.d_kind[self.d_kind.is_pass == 0]
+        dk_p = self.d_kind[self.d_kind.is_pass == 1]
         O_rs, D_rs, _, _ = self.solve_od(dk_r.off_id.to_numpy(), dk_r.def_id.to_numpy(), (dk_r.succ / dk_r.plays).to_numpy(), dk_r.plays.to_numpy(), dk_r.hf.to_numpy(), lam=4.5, prior_O=self.prior_O_succ, prior_D=self.prior_D_succ, both_fbs=dk_r.both_fbs.to_numpy())
         O_re, D_re, _, _ = self.solve_od(dk_r.off_id.to_numpy(), dk_r.def_id.to_numpy(), (dk_r.epa_noto / dk_r.plays).to_numpy(), dk_r.plays.to_numpy(), dk_r.hf.to_numpy(), lam=4.5, prior_O=self.prior_O_epa, prior_D=self.prior_D_epa, both_fbs=dk_r.both_fbs.to_numpy())
         O_ps, D_ps, _, _ = self.solve_od(dk_p.off_id.to_numpy(), dk_p.def_id.to_numpy(), (dk_p.succ / dk_p.plays).to_numpy(), dk_p.plays.to_numpy(), dk_p.hf.to_numpy(), lam=4.5, prior_O=self.prior_O_succ, prior_D=self.prior_D_succ, both_fbs=dk_p.both_fbs.to_numpy())
         O_pe, D_pe, _, _ = self.solve_od(dk_p.off_id.to_numpy(), dk_p.def_id.to_numpy(), (dk_p.epa_noto / dk_p.plays).to_numpy(), dk_p.plays.to_numpy(), dk_p.hf.to_numpy(), lam=4.5, prior_O=self.prior_O_epa, prior_D=self.prior_D_epa, both_fbs=dk_p.both_fbs.to_numpy())
 
-        ra = self.r_all[self.r_all.week < max_week_excl]
-        O_ly, D_ly, mu_ly, _ = self.solve_od(ra.off_id.to_numpy(), ra.def_id.to_numpy(), (ra.line_yds / ra.att).to_numpy(), ra.att.to_numpy(), ra.hf.to_numpy(), lam=5.0, both_fbs=ra.both_fbs.to_numpy())
+        ra = self.r_all
+        O_ly, D_ly, _, _ = self.solve_od(ra.off_id.to_numpy(), ra.def_id.to_numpy(), (ra.line_yds / ra.att).to_numpy(), ra.att.to_numpy(), ra.hf.to_numpy(), lam=5.0, both_fbs=ra.both_fbs.to_numpy())
 
-        # Special Teams: Empirical-Bayes FG% over expected + Punting Avg
+        # Special teams: field goals made over expected and punting average, both shrunk
         st_fg = da.groupby("off_id")[["fg_m", "fg_a"]].sum()
         lg_fg = float(st_fg.fg_m.sum() / max(st_fg.fg_a.sum(), 1))
         st_p = da.groupby("off_id")[["punt_n", "punt_y"]].sum()
@@ -510,8 +476,8 @@ class PowerModelWorkspace:
             py = float(st_p.loc[tid, "punt_y"]) if tid in st_p.index else 0.0
             st_sc[tid] = (fm - fa * lg_fg) / (fa + 20.0) * 3.0 + ((py / pn - lg_pa) * (pn / (pn + 30.0)) if pn > 0 else 0.0) * 0.12
 
-        # Layer 3: Hierarchical 8-Bucket Situational Engine (shrunk toward team Run/Pass O/D)
-        db_tr = self.d_bkt[self.d_bkt.week < max_week_excl]
+        # 8 situational buckets (shrunk toward the team's run or pass unit)
+        db_tr = self.d_bkt
         sit_O_s, sit_D_s, sit_mu_s = {}, {}, {}
         sit_O_e, sit_D_e, sit_mu_e = {}, {}, {}
         for bkt in BKTS:
@@ -530,8 +496,8 @@ class PowerModelWorkspace:
             sit_O_s[bkt], sit_D_s[bkt], sit_mu_s[bkt] = Os, Ds, ms
             sit_O_e[bkt], sit_D_e[bkt], sit_mu_e[bkt] = Oe, De, me
 
-        # Layer 4: Hierarchical 4-Bucket Passing Depth Engine (INT-regressed & winsorized)
-        pdb_tr = self.p_db[self.p_db.week < max_week_excl]
+        # 4 throw-depth buckets (interceptions evened out, winsorized)
+        pdb_tr = self.p_db
         dep_O, dep_D, dep_mu = {}, {}, {}
         for d_k in DEPTHS:
             sub = pdb_tr[pdb_tr.db == d_k]
@@ -542,8 +508,8 @@ class PowerModelWorkspace:
             )
             dep_O[d_k], dep_D[d_k], dep_mu[d_k] = Oe, De, me
 
-        # Neutral Play-Calling Tendencies & Air-Yard Depth Shares (Empirical Bayes shrunk)
-        tn = self.t_neut[self.t_neut.week < max_week_excl]
+        # Play-calling tendencies in neutral situations and throw-depth shares (shrunk toward the FBS rate)
+        tn = self.t_neut
         lg_pr = tn.groupby("sit")[["plays", "passes"]].sum()
         lg_pass_rate = {s: float(lg_pr.loc[s, "passes"] / lg_pr.loc[s, "plays"]) for s in SITS}
         tot_bkt_plays = float(db_tr.plays.sum())
@@ -573,7 +539,7 @@ class PowerModelWorkspace:
             else:
                 off_dep_w[tid] = dict(lg_dep_w)
 
-        # Active QB opponent-adjusted efficiency delta
+        # The current quarterback's passing against the team's passing as a whole, opponents evened out
         qb_gd = p_tr.groupby(["off_id", "def_id", "passer_id"], as_index=False)[["att", "epa", "ints"]].sum()
         qb_gd["ea"] = qb_gd.epa + 2.5 * qb_gd.ints - qb_gd.att * qb_gd.def_id.map(lambda d: D_pe[self.tidx(d)])
         qt = qb_gd.groupby(["off_id", "passer_id"])[["att", "ea"]].sum()
@@ -594,42 +560,26 @@ class PowerModelWorkspace:
                 qb_delta[tid] = 0.0
                 qb_att[tid] = 0
 
-        # Pace
-        po = da.groupby("off_id")["plays"].mean().to_dict()
-        pd_ = da.groupby("def_id")["plays"].mean().to_dict()
-        lg_pace = float(da.plays.mean())
-
         return dict(
-            r_old=r_old, h_old=h_old,
-            r_fum=r_fum, h_fum=h_fum, r_ng=r_ng, h_ng=h_ng, r_al=r_al, h_al=h_al, r_pen=r_pen,
-            O_eto=O_eto, D_eto=D_eto, mu_eto=mu_eto, O_ypp=O_ypp, D_ypp=D_ypp, mu_ypp=mu_ypp,
-            O_ly=O_ly, D_ly=D_ly, mu_ly=mu_ly,
-            O_rs=O_rs, D_rs=D_rs, O_re=O_re, D_re=D_re, O_ps=O_ps, D_ps=D_ps, O_pe=O_pe, D_pe=D_pe,
+            O_eto=O_eto, D_eto=D_eto, O_ypp=O_ypp, D_ypp=D_ypp, O_ly=O_ly, D_ly=D_ly,
+            r_pen=r_pen, st_sc=st_sc, qb_delta=qb_delta,
             sit_O_s=sit_O_s, sit_D_s=sit_D_s, sit_mu_s=sit_mu_s,
             sit_O_e=sit_O_e, sit_D_e=sit_D_e, sit_mu_e=sit_mu_e,
             dep_O=dep_O, dep_D=dep_D, dep_mu=dep_mu,
             team_pr=team_pr, lg_pass_rate=lg_pass_rate, lg_sit_share=lg_sit_share,
             off_dep_w=off_dep_w, lg_dep_w=lg_dep_w,
-            qb_delta=qb_delta, cur_qb=cur_qb, cur_qb_name=cur_qb_name, qb_att=qb_att,
-            st_sc=st_sc, pace_off=po, pace_def=pd_, lg_pace=lg_pace,
+            cur_qb_name=cur_qb_name, qb_att=qb_att,
+            pace_off=da.groupby("off_id")["plays"].mean().to_dict(), pace_def=da.groupby("def_id")["plays"].mean().to_dict(),
+            lg_pace=float(da.plays.mean()),
         )
 
     def team_vector(self, M: dict, tid: int) -> dict:
-        """Compact per-team dictionary stored in power_model.json and shared with JS."""
+        """Per-team unit numbers stored in power_model.json: for the matchup tables (powerModel.js), and r_pen and
+        st_sc for pipeline/eye_test.py."""
         u = self.tidx(tid)
         return {
-            "r_fum": round(float(M["r_fum"][u]), 4),
-            "r_ng": round(float(M["r_ng"][u]), 4),
-            "r_al": round(float(M["r_al"][u]), 4),
             "r_pen": round(float(M["r_pen"][u]), 3),
-            "O_eto": round(float(M["O_eto"][u]), 5),
-            "D_eto": round(float(M["D_eto"][u]), 5),
-            "O_ypp": round(float(M["O_ypp"][u]), 4),
-            "D_ypp": round(float(M["D_ypp"][u]), 4),
-            "O_ly": round(float(M["O_ly"][u]), 4),
-            "D_ly": round(float(M["D_ly"][u]), 4),
             "st_sc": round(float(M["st_sc"][tid]), 4),
-            "qb_d": round(float(M["qb_delta"][tid]), 5),
             "pace_o": round(float(M["pace_off"].get(tid, M["lg_pace"])), 2),
             "pace_d": round(float(M["pace_def"].get(tid, M["lg_pace"])), 2),
             "sit_O_s": {b: round(float(M["sit_O_s"][b][u]), 5) for b in BKTS},
@@ -643,115 +593,72 @@ class PowerModelWorkspace:
         }
 
 
-def predict_from_vectors(meta_m: dict, va: dict, vb: dict, site: str = "neutral") -> dict:
-    """Exact matchup prediction from rounded team vectors (mirrored 1:1 in powerModel.js).
+def unit_points(ws: PowerModelWorkspace, M: dict, meta_m: dict, v: dict, tid: int) -> tuple[float, float]:
+    """off_rating and def_rating: a unit against an average FBS team, in rough points a game. A hand-weighted blend
+    (UNIT_WEIGHTS) of EPA per play with turnovers evened out, the situational buckets, yards per play, line yards
+    and, on offense, the current quarterback against the team's passing as a whole."""
+    W = UNIT_WEIGHTS
+    u = ws.tidx(tid)
+    v = {
+        **v,
+        "O_eto": round(float(M["O_eto"][u]), 5), "D_eto": round(float(M["D_eto"][u]), 5),
+        "O_ypp": round(float(M["O_ypp"][u]), 4), "D_ypp": round(float(M["D_ypp"][u]), 4),
+        "O_ly": round(float(M["O_ly"][u]), 4), "D_ly": round(float(M["D_ly"][u]), 4),
+        "qb_d": round(float(M["qb_delta"][tid]), 5),
+    }
+    off_pbp = (
+        W["pbp_epa_w"] * (meta_m["lg_pace"] * v["O_eto"] * W["pbp_epa_mult"])
+        + W["pbp_sit_epa_w"] * sum(
+            meta_m["lg_sit_share"][s] * ((1.0 - v["pr"][s]) * v["sit_O_e"][f"{s}_run"] + v["pr"][s] * v["sit_O_e"][f"{s}_pass"])
+            for s in SITS
+        ) * W["pbp_sit_epa_mult"]
+        + sum(
+            meta_m["lg_sit_share"][s] * ((1.0 - v["pr"][s]) * v["sit_O_s"][f"{s}_run"] + v["pr"][s] * v["sit_O_s"][f"{s}_pass"])
+            for s in SITS
+        ) * W["pbp_sit_succ_mult"]
+    )
+    def_pbp = (
+        W["pbp_epa_w"] * (meta_m["lg_pace"] * (-v["D_eto"]) * W["pbp_epa_mult"])
+        + W["pbp_sit_epa_w"] * sum(
+            meta_m["lg_sit_share"][s] * ((1.0 - meta_m["lg_pass_rate"][s]) * (-v["sit_D_e"][f"{s}_run"]) + meta_m["lg_pass_rate"][s] * (-v["sit_D_e"][f"{s}_pass"]))
+            for s in SITS
+        ) * W["pbp_sit_epa_mult"]
+        + sum(
+            meta_m["lg_sit_share"][s] * ((1.0 - meta_m["lg_pass_rate"][s]) * (-v["sit_D_s"][f"{s}_run"]) + meta_m["lg_pass_rate"][s] * (-v["sit_D_s"][f"{s}_pass"]))
+            for s in SITS
+        ) * W["pbp_sit_succ_mult"]
+    )
+    off_pts = W["scale"] * (W["pbp_w"] * off_pbp + v["qb_d"] * W["qb_mult"] + v["O_ypp"] * W["ypp_mult"] + v["O_ly"] * W["ly_mult"])
+    def_pts = W["scale"] * (W["pbp_w"] * def_pbp - v["D_ypp"] * W["ypp_mult"] - v["D_ly"] * W["ly_mult"])
+    return off_pts, def_pts
 
-    site: 'homeA' (team A at home), 'homeB' (team B at home), or 'neutral'.
-    Returns expected margin for Team A minus Team B, spread, win prob, and component breakdown.
-    """
-    W = meta_m["weights"]
+
+def predict(ta: dict, tb: dict, site: str, home_edge: float) -> dict:
+    """Projected margin of team A over team B from the rounded team rows, so the browser gets the same numbers
+    (powerModel.js mirrors this). site: 'homeA', 'homeB' or 'neutral'."""
     hf = 1.0 if site == "homeA" else -1.0 if site == "homeB" else 0.0
-    pace_a = 0.5 * va["pace_o"] + 0.5 * vb["pace_d"]
-    pace_b = 0.5 * vb["pace_o"] + 0.5 * va["pace_d"]
-
-    def eval_off(vo: dict, vd: dict):
-        pr = vo["pr"]
-        e1 = (
-            (1.0 - pr["first10"]) * (meta_m["sit_mu_s"]["first10_run"] + vo["sit_O_s"]["first10_run"] + vd["sit_D_s"]["first10_run"])
-            + pr["first10"] * (meta_m["sit_mu_s"]["first10_pass"] + vo["sit_O_s"]["first10_pass"] + vd["sit_D_s"]["first10_pass"])
-        )
-        l1 = (
-            (1.0 - meta_m["lg_pass_rate"]["first10"]) * meta_m["sit_mu_s"]["first10_run"]
-            + meta_m["lg_pass_rate"]["first10"] * meta_m["sit_mu_s"]["first10_pass"]
-        )
-        sh = max(-W["markov_cap"], min(W["markov_cap"], (e1 - l1) * W["markov_shift"]))
-        ws = {
-            "first10": meta_m["lg_sit_share"]["first10"],
-            "short": max(0.05, meta_m["lg_sit_share"]["short"] + 0.6 * sh),
-            "med": max(0.08, meta_m["lg_sit_share"]["med"] + 0.4 * sh),
-            "long": max(0.15, meta_m["lg_sit_share"]["long"] - sh),
-        }
-        tw = sum(ws.values())
-        ws = {k: val / tw for k, val in ws.items()}
-        es = ee = ce = 0.0
-        for s_k in SITS:
-            pp = pr[s_k]
-            prn = 1.0 - pp
-            br, bp = f"{s_k}_run", f"{s_k}_pass"
-            es += ws[s_k] * (
-                prn * (meta_m["sit_mu_s"][br] + vo["sit_O_s"][br] + vd["sit_D_s"][br])
-                + pp * (meta_m["sit_mu_s"][bp] + vo["sit_O_s"][bp] + vd["sit_D_s"][bp])
-            )
-            ee += ws[s_k] * (
-                prn * (meta_m["sit_mu_e"][br] + vo["sit_O_e"][br] + vd["sit_D_e"][br])
-                + pp * (meta_m["sit_mu_e"][bp] + vo["sit_O_e"][bp] + vd["sit_D_e"][bp])
-            )
-            ce += ws[s_k] * (pp - meta_m["lg_pass_rate"][s_k]) * (vd["sit_D_e"][bp] - vd["sit_D_e"][br])
-        dc = sum((vo["dep_w"][d] - meta_m["lg_dep_w"][d]) * vd["dep_D"][d] for d in DEPTHS)
-        return es, ee, ce, dc
-
-    msa, mea, cla, dca = eval_off(va, vb)
-    msb, meb, clb, dcb = eval_off(vb, va)
-
-    macro_neut = (
-        W["macro_fum"] * (va["r_fum"] - vb["r_fum"])
-        + W["macro_ng"] * (va["r_ng"] - vb["r_ng"])
-        + W["macro_al"] * (va["r_al"] - vb["r_al"])
-    )
-    hfa_macro = hf * (W["macro_fum"] * meta_m["h_fum"] + W["macro_ng"] * meta_m["h_ng"] + W["macro_al"] * meta_m["h_al"])
-    pbp_neut = (
-        W["pbp_epa_w"] * (pace_a * (va["O_eto"] + vb["D_eto"]) - pace_b * (vb["O_eto"] + va["D_eto"])) * W["pbp_epa_mult"]
-        + W["pbp_sit_epa_w"] * (mea - meb) * W["pbp_sit_epa_mult"]
-        + (msa - msb) * W["pbp_sit_succ_mult"]
-    )
-    hfa_pbp = hf * W["pbp_hfa"]
-
-    clash_sit = (cla - clb) * W["clash_sit_mult"]
-    clash_dep = (dca - dcb) * W["clash_dep_mult"]
-    clash = clash_sit + clash_dep
-    qb = (va["qb_d"] - vb["qb_d"]) * W["qb_mult"]
-    trench = (
-        ((va["O_ypp"] + vb["D_ypp"]) - (vb["O_ypp"] + va["D_ypp"])) * W["ypp_mult"]
-        + ((va["O_ly"] + vb["D_ly"]) - (vb["O_ly"] + va["D_ly"])) * W["ly_mult"]
-    )
-    st_pen = (va["st_sc"] - vb["st_sc"]) * W["st_mult"] + (va["r_pen"] - vb["r_pen"]) * W["pen_mult"]
-
-    sc = W["scale"]
-    macro_pts = sc * W["macro_w"] * macro_neut
-    pbp_pts = sc * W["pbp_w"] * pbp_neut
-    hfa_pts = sc * (W["macro_w"] * hfa_macro + W["pbp_w"] * hfa_pbp)
-    clash_pts = sc * clash
-    qb_pts = sc * qb
-    trench_pts = sc * trench
-    st_pen_pts = sc * st_pen
-    margin = macro_pts + pbp_pts + clash_pts + qb_pts + trench_pts + st_pen_pts + hfa_pts
-    win_prob = 1.0 / (1.0 + math.exp(-margin / W["wp_scale"]))
+    parts = {k: round(ta[f"{k}_part"] - tb[f"{k}_part"], 2) for k in ("results", "plays", "prior")}
+    parts["hfa"] = round(hf * home_edge, 2)
+    margin = round(parts["results"] + parts["plays"] + parts["prior"] + parts["hfa"], 2)
     return {
-        "margin": round(margin, 2),
-        "spread": round(-margin * 2.0) / 2.0,
-        "win_prob": round(win_prob, 4),
-        "pace_a": round(pace_a, 1),
-        "pace_b": round(pace_b, 1),
-        "parts": {
-            "macro": round(macro_pts, 2),
-            "pbp": round(pbp_pts, 2),
-            "clash": round(clash_pts, 2),
-            "clash_sit": round(sc * clash_sit, 2),
-            "clash_dep": round(sc * clash_dep, 2),
-            "trench": round(trench_pts, 2),
-            "qb": round(qb_pts, 2),
-            "st_pen": round(st_pen_pts, 2),
-            "hfa": round(hfa_pts, 2),
-        },
+        "margin": margin,
+        "spread": math.floor(-margin * 2.0 + 0.5) / 2.0,     # nearest half point, halves rounding up as Math.round does
+        "win_prob": round(E.win_prob(margin), 4),
+        "pace_a": round(0.5 * ta["vec"]["pace_o"] + 0.5 * tb["vec"]["pace_d"], 1),
+        "pace_b": round(0.5 * tb["vec"]["pace_o"] + 0.5 * ta["vec"]["pace_d"], 1),
+        "parts": parts,
     }
 
 
-def make_meta_dict(M: dict) -> dict:
+def make_meta_dict(M: dict, fit: dict, scale: dict) -> dict:
     return {
-        "weights": MODEL_WEIGHTS,
-        "h_fum": round(float(M["h_fum"]), 4),
-        "h_ng": round(float(M["h_ng"]), 4),
-        "h_al": round(float(M["h_al"]), 4),
+        "home_edge": round(float(fit["weights"]["home"]), 2),
+        "sd": E.SD,
+        "weights": {k: round(float(v), 4) for k, v in fit["weights"].items()},
+        "points_per_unit": {k: round(float(scale[k]), 3) for k in E.MEASURES},
+        "settings": {"lam": E.LAM, "tau": E.TAU, "w_fcs": E.W_FCS},
+        "fitted_on": fit["fitted_on"],
+        "games_fitted": fit["games_fitted"],
         "lg_pace": round(float(M["lg_pace"]), 2),
         "lg_sit_share": {s: round(float(M["lg_sit_share"][s]), 4) for s in SITS},
         "lg_pass_rate": {s: round(float(M["lg_pass_rate"][s]), 4) for s in SITS},
@@ -759,81 +666,77 @@ def make_meta_dict(M: dict) -> dict:
         "sit_mu_s": {b: round(float(M["sit_mu_s"][b]), 5) for b in BKTS},
         "sit_mu_e": {b: round(float(M["sit_mu_e"][b]), 5) for b in BKTS},
         "dep_mu": {d: round(float(M["dep_mu"][d]), 5) for d in DEPTHS},
-        "mu_eto": round(float(M["mu_eto"]), 5),
-        "mu_ypp": round(float(M["mu_ypp"]), 4),
-        "mu_ly": round(float(M["mu_ly"]), 4),
         "sit_labels": SIT_LABELS,
         "depth_labels": DEPTH_LABELS,
     }
 
 
-def metric_summary(y: np.ndarray, p: np.ndarray, wp_scale: float = MODEL_WEIGHTS["wp_scale"]) -> dict:
-    mae = float(np.mean(np.abs(p - y)))
-    rmse = float(np.sqrt(np.mean((p - y) ** 2)))
-    r = float(np.corrcoef(p, y)[0, 1]) if len(y) > 1 else 0.0
-    acc = float(np.mean((p > 0) == (y > 0)))
-    prob = 1.0 / (1.0 + np.exp(-p / wp_scale))
-    yb = (y > 0).astype(float)
-    ll = float(-np.mean(yb * np.log(np.clip(prob, 1e-6, 1 - 1e-6)) + (1 - yb) * np.log(np.clip(1 - prob, 1e-6, 1 - 1e-6))))
-    brier = float(np.mean((prob - yb) ** 2))
-    slope = float(np.polyfit(p, y, 1)[0]) if len(y) > 2 else 1.0
+# ---------------------------------------------------------------- tests
+def shown(t: dict) -> dict:
+    """A tally (power_engine.tally) as the site shows it."""
+    n = t["games"]
     return {
-        "games": int(len(y)),
-        "mae": round(mae, 3),
-        "rmse": round(rmse, 3),
-        "r": round(r, 4),
-        "r2": round(r * r, 4),
-        "acc": round(acc, 4),
-        "log_loss": round(ll, 4),
-        "brier": round(brier, 4),
-        "slope": round(slope, 3),
+        "games": n,
+        "model_mae": round(t["model_abs"] / n, 3) if n else None,
+        "line_mae": round(t["line_abs"] / n, 3) if n else None,
+        "model_right": t["model_right"], "line_right": t["line_right"],
+        "ats_w": t["ats_w"], "ats_l": t["ats_l"],
     }
 
 
-def run_walk_forward_backtest(ws: PowerModelWorkspace) -> dict:
-    """Strict walk-forward validation across Weeks 4-13 (training strictly on weeks < w)."""
-    records = []
-    by_week = []
-    for w in range(4, 14):
-        M = ws.fit(max_week_excl=w)
-        meta_w = make_meta_dict(M)
-        vecs = {tid: ws.team_vector(M, tid) for tid in ws.fbs}
-        gte = ws.G[(ws.G.week == w) & (ws.G.both_fbs)]
-        wy, wnew, wold = [], [], []
-        for r in gte.itertuples():
-            site = "neutral" if r.neutral else "homeA"
-            pr = predict_from_vectors(meta_w, vecs[r.hid], vecs[r.aid], site=site)
-            u, v = ws.tidx(r.hid), ws.tidx(r.aid)
-            p_old = float(M["r_old"][u] - M["r_old"][v] + (0.0 if r.neutral else M["h_old"]))
-            records.append((w, float(r.margin), pr["margin"], p_old))
-            wy.append(float(r.margin))
-            wnew.append(pr["margin"])
-            wold.append(p_old)
-        if wy:
-            wy_a, wn_a, wo_a = np.array(wy), np.array(wnew), np.array(wold)
-            by_week.append({
-                "week": w,
-                "games": len(wy),
-                "power_mae": round(float(np.mean(np.abs(wn_a - wy_a))), 2),
-                "old_mae": round(float(np.mean(np.abs(wo_a - wy_a))), 2),
-                "power_acc": round(float(np.mean((wn_a > 0) == (wy_a > 0))), 4),
-                "old_acc": round(float(np.mean((wo_a > 0) == (wy_a > 0))), 4),
-            })
+def pooled(tallies) -> dict:
+    tallies = list(tallies)
+    return {k: round(sum(t[k] for t in tallies), 3) for k in tallies[0]}
 
-    df = pd.DataFrame(records, columns=["w", "y", "power", "old"])
-    windows = {}
-    for key, min_w, label in [
-        ("w4_13", 4, "Weeks 4–13 (full season)"),
-        ("w5_13", 5, "Weeks 5–13 (mid to late)"),
-        ("w8_13", 8, "Weeks 8–13 (late season)"),
-    ]:
-        sub = df[df.w >= min_w]
-        windows[key] = {
-            "label": label,
-            "power": metric_summary(sub.y.to_numpy(), sub.power.to_numpy()),
-            "old_srs": metric_summary(sub.y.to_numpy(), sub.old.to_numpy()),
-        }
-    return {"windows": windows, "by_week": by_week}
+
+def this_season_games(ws: PowerModelWorkspace, g: pd.DataFrame, P: pd.DataFrame, prior, W: dict) -> pd.DataFrame:
+    """Every finished FBS-v-FBS game of the season with what was projected before its week: by this model, by the
+    closing line, by ESPN FPI as it stood that week, and by the site's older SRS (from week 4, once it has games)."""
+    F = E.features(g, P, prior, [SEASON])
+    d = g.loc[F.index, ["gid", "wk", "hid", "aid", "neutral", "y", "line"]].copy()
+    d["model"] = F[E.COLS].to_numpy() @ np.array([W[c] for c in E.COLS])
+    fpi_path = RAW / f"cfb_fpi_weekly_{SEASON}.parquet"
+    fpi = {}
+    if fpi_path.exists():
+        fw = pd.read_parquet(fpi_path, columns=["week", "team_id", "fpi"])
+        fpi = {(int(r.week), int(r.team_id)): float(r.fpi) for r in fw.itertuples()}
+    d["fpi"] = [fpi.get((int(w), int(h)), np.nan) - fpi.get((int(w), int(a)), np.nan) + (0.0 if n else FPI_HOME)
+                for w, h, a, n in zip(d.wk, d.hid, d.aid, d.neutral)]
+    d["old"] = np.nan
+    for w in sorted(set(d.wk[d.wk >= 4])):
+        r_old, h_old = ws.old_srs_before(int(w))
+        k = d.wk == w
+        d.loc[k, "old"] = [float(r_old[ws.tidx(h)] - r_old[ws.tidx(a)] + (0.0 if n else h_old)) for h, a, n in zip(d.hid[k], d.aid[k], d.neutral[k])]
+    return d
+
+
+def yardsticks(d: pd.DataFrame) -> dict:
+    """Average miss and winners picked for each projection over the games that have a closing line."""
+    d = d[d.line.notna()]
+    out = {"games": int(len(d))}
+    for key, col in (("model", "model"), ("line", "line"), ("fpi", "fpi"), ("old", "old")):
+        k = d[col].notna()
+        out[f"{key}_mae"] = round(float((d.loc[k, col] - d.loc[k, "y"]).abs().mean()), 3) if k.any() else None
+        out[f"{key}_right"] = int(((d.loc[k, col] > 0) == (d.loc[k, "y"] > 0)).sum()) if k.any() else None
+        out[f"{key}_games"] = int(k.sum())
+    return out
+
+
+def build_backtest(d: pd.DataFrame, fit: dict) -> dict:
+    """Finished seasons from power_fit.json plus the current season so far, every game predicted out of sample."""
+    by_season = {int(s): phases for s, phases in fit["forward_test"].items()}
+    by_season[SEASON] = E.tally_by_phase(d.model.to_numpy(), d.y.to_numpy(), d.line.to_numpy(), d.wk.to_numpy())
+    seasons = [{"season": s, "final": s < SEASON, **shown(pooled(ph.values()))} for s, ph in sorted(by_season.items())]
+    phases = [{"key": key, "label": label, **shown(pooled(ph[key] for ph in by_season.values()))} for key, label, _, _ in E.PHASES]
+    weeks = [{"week": int(w), **yardsticks(d[d.wk == w])} for w in sorted(set(d.wk))]
+    return {
+        "first_season": min(by_season),
+        "seasons": seasons,
+        "pooled": shown(pooled(p for ph in by_season.values() for p in ph.values())),
+        "phases": [p for p in phases if p["games"]],
+        "w4_13": shown(pooled(ph[k] for ph in by_season.values() for k in ("w4_8", "w9_13"))),
+        "this_season": {"weeks": weeks, "w4_13": yardsticks(d[d.wk.between(4, 13)]), "all": yardsticks(d)},
+    }
 
 
 def build_situational_games(ws: PowerModelWorkspace) -> dict:
@@ -896,120 +799,77 @@ def build_situational_games(ws: PowerModelWorkspace) -> dict:
 
 
 def main():
+    E.refresh_caches()
+    fit = json.loads((E.MODEL / "power_fit.json").read_text())
+    assert fit["for_season"] == SEASON, f"data/model/power_fit.json was fitted for {fit['for_season']}; run pipeline/power_fit.py"
+    W = fit["weights"]
+
+    # ---- ratings
+    g = E.load_games()
+    P, scale = E.to_points(g, E.measures(g))
+    prior = E.Prior(g, P, E.player_logs({SEASON - 1, SEASON}), E.talent_ranks())
+    gs = g[g.season == SEASON]
     ws = PowerModelWorkspace()
-    M = ws.fit(max_week_excl=999)
-    meta_m = make_meta_dict(M)
-    vecs = {tid: ws.team_vector(M, tid) for tid in ws.fbs}
+    now = E.team_parts(gs, P, prior, W, season=SEASON, fbs=ws.fbs).set_index("team_id")            # every regular-season game so far
+    pre = E.team_parts(gs, P, prior, W, week=1, season=SEASON, fbs=ws.fbs).set_index("team_id")    # before the first one
 
-    # Build neutral average team vector (all zeros + league shares/pace) so each team's
-    # headline power rating is its EXACT predicted neutral-site margin vs an average FBS team!
-    avg_vec = {
-        "r_fum": 0.0, "r_ng": 0.0, "r_al": 0.0, "r_pen": 0.0,
-        "O_eto": 0.0, "D_eto": 0.0, "O_ypp": 0.0, "D_ypp": 0.0, "O_ly": 0.0, "D_ly": 0.0,
-        "st_sc": 0.0, "qb_d": 0.0,
-        "pace_o": meta_m["lg_pace"], "pace_d": meta_m["lg_pace"],
-        "sit_O_s": {b: 0.0 for b in BKTS}, "sit_D_s": {b: 0.0 for b in BKTS},
-        "sit_O_e": {b: 0.0 for b in BKTS}, "sit_D_e": {b: 0.0 for b in BKTS},
-        "dep_O": {d: 0.0 for d in DEPTHS}, "dep_D": {d: 0.0 for d in DEPTHS},
-        "pr": dict(meta_m["lg_pass_rate"]),
-        "dep_w": dict(meta_m["lg_dep_w"]),
-    }
-
-    # Read-only external benchmarks for comparison columns (NEVER used in model!)
+    # ---- unit ratings (descriptive)
+    M = ws.units()
+    meta_m = make_meta_dict(M, fit, scale)
     resume_teams = {int(t["id"]): t for t in json.loads((JSON_OUT / "resume.json").read_text())["teams"]}
     ts_by_id = ws.teams_df.set_index("team_id").to_dict("index")
 
-    W = MODEL_WEIGHTS
     team_rows = []
     for tid in ws.fbs:
-        v = vecs[tid]
-        u = ws.tidx(tid)
-        pr_avg = predict_from_vectors(meta_m, v, avg_vec, site="neutral")
-        # Offense & defense neutral point contributions (for display & ranking)
-        off_pbp = (
-            W["pbp_epa_w"] * (meta_m["lg_pace"] * v["O_eto"] * W["pbp_epa_mult"])
-            + W["pbp_sit_epa_w"] * sum(
-                meta_m["lg_sit_share"][s] * ((1.0 - v["pr"][s]) * v["sit_O_e"][f"{s}_run"] + v["pr"][s] * v["sit_O_e"][f"{s}_pass"])
-                for s in SITS
-            ) * W["pbp_sit_epa_mult"]
-            + sum(
-                meta_m["lg_sit_share"][s] * ((1.0 - v["pr"][s]) * v["sit_O_s"][f"{s}_run"] + v["pr"][s] * v["sit_O_s"][f"{s}_pass"])
-                for s in SITS
-            ) * W["pbp_sit_succ_mult"]
-        )
-        def_pbp = (
-            W["pbp_epa_w"] * (meta_m["lg_pace"] * (-v["D_eto"]) * W["pbp_epa_mult"])
-            + W["pbp_sit_epa_w"] * sum(
-                meta_m["lg_sit_share"][s] * ((1.0 - meta_m["lg_pass_rate"][s]) * (-v["sit_D_e"][f"{s}_run"]) + meta_m["lg_pass_rate"][s] * (-v["sit_D_e"][f"{s}_pass"]))
-                for s in SITS
-            ) * W["pbp_sit_epa_mult"]
-            + sum(
-                meta_m["lg_sit_share"][s] * ((1.0 - meta_m["lg_pass_rate"][s]) * (-v["sit_D_s"][f"{s}_run"]) + meta_m["lg_pass_rate"][s] * (-v["sit_D_s"][f"{s}_pass"]))
-                for s in SITS
-            ) * W["pbp_sit_succ_mult"]
-        )
-        off_pts = W["scale"] * (W["pbp_w"] * off_pbp + v["qb_d"] * W["qb_mult"] + v["O_ypp"] * W["ypp_mult"] + v["O_ly"] * W["ly_mult"])
-        def_pts = W["scale"] * (W["pbp_w"] * def_pbp - v["D_ypp"] * W["ypp_mult"] - v["D_ly"] * W["ly_mult"])
-        prior_val = float(ws.prior_vec[u]) * W["scale"]
-
-        # Summary situational ratings (actual expected rate vs average opponent!)
-        sit_off_s = {b: round(meta_m["sit_mu_s"][b] + v["sit_O_s"][b], 4) for b in BKTS}
-        sit_def_s = {b: round(meta_m["sit_mu_s"][b] + v["sit_D_s"][b], 4) for b in BKTS}
-        sit_off_e = {b: round(meta_m["sit_mu_e"][b] + v["sit_O_e"][b], 3) for b in BKTS}
-        sit_def_e = {b: round(meta_m["sit_mu_e"][b] + v["sit_D_e"][b], 3) for b in BKTS}
-        dep_off = {d: round(meta_m["dep_mu"][d] + v["dep_O"][d], 3) for d in DEPTHS}
-        dep_def = {d: round(meta_m["dep_mu"][d] + v["dep_D"][d], 3) for d in DEPTHS}
-
+        v = ws.team_vector(M, tid)
+        off_pts, def_pts = unit_points(ws, M, meta_m, v, tid)
+        parts = {k: round(float(now.loc[tid, src]), 2) for k, src in (("results", "score"), ("plays", "play"), ("prior", "prior"))}
+        power = round(parts["results"] + parts["plays"] + parts["prior"], 2)
+        pre_rating = round(float(pre.loc[tid, ["score", "play", "prior"]].sum()), 2)
         rt = resume_teams.get(tid, {})
         ts = ts_by_id[tid]
         team_rows.append({
+            "exact": {"power": float(now.loc[tid, ["score", "play", "prior"]].sum()), "off": off_pts, "def": def_pts},
             "team_id": tid,
             "team": ws.tname[tid],
             "conference": ts["conference"],
             "in_power_set": bool(ts["in_power_set"]),
             "wins": int(ts["wins"]),
             "losses": int(ts["losses"]),
-            "power_rating": pr_avg["margin"],
-            "off_rating": round(off_pts, 2),
+            "power_rating": power,
+            "results_part": parts["results"],
+            "plays_part": parts["plays"],
+            "prior_part": parts["prior"],
+            "pre_rating": pre_rating,
+            "vs_pre": round(power - pre_rating, 2),
+            "off_rating": round(off_pts, 2),     # unit ratings (unit_points); not part of power_rating
             "def_rating": round(def_pts, 2),
-            "macro_rating": pr_avg["parts"]["macro"],
-            "pbp_rating": pr_avg["parts"]["pbp"],
-            "trench_rating": pr_avg["parts"]["trench"],
-            "qb_adj": pr_avg["parts"]["qb"],
-            "st_pen_rating": pr_avg["parts"]["st_pen"],
             "active_qb": M["cur_qb_name"].get(tid),
             "active_qb_att": int(M["qb_att"].get(tid, 0)),
-            "prior_rating": round(prior_val, 2),
-            "vs_prior": round(pr_avg["margin"] - prior_val, 2),
             "fpi": rt.get("fpi"),
             "fpi_rank": rt.get("fpi_rank"),
-            "sit_off_s": sit_off_s,
-            "sit_def_s": sit_def_s,
-            "sit_off_e": sit_off_e,
-            "sit_def_e": sit_def_e,
-            "dep_off": dep_off,
-            "dep_def": dep_def,
+            # expected rate against an average opponent
+            "sit_off_s": {b: round(meta_m["sit_mu_s"][b] + v["sit_O_s"][b], 4) for b in BKTS},
+            "sit_def_s": {b: round(meta_m["sit_mu_s"][b] + v["sit_D_s"][b], 4) for b in BKTS},
+            "sit_off_e": {b: round(meta_m["sit_mu_e"][b] + v["sit_O_e"][b], 3) for b in BKTS},
+            "sit_def_e": {b: round(meta_m["sit_mu_e"][b] + v["sit_D_e"][b], 3) for b in BKTS},
+            "dep_off": {d: round(meta_m["dep_mu"][d] + v["dep_O"][d], 3) for d in DEPTHS},
+            "dep_def": {d: round(meta_m["dep_mu"][d] + v["dep_D"][d], 3) for d in DEPTHS},
             "vec": v,
         })
 
-    # Center headline power_rating strictly to mean 0 across FBS and assign ranks
-    mean_pwr = float(np.mean([r["power_rating"] for r in team_rows]))
+    # Ranks go by the unrounded numbers, so two teams that print the same rating are still in their true order
+    for key in ("off", "def", "power"):
+        team_rows.sort(key=lambda r: (-r["exact"][key], -r["wins"], r["team"]))
+        for idx, r in enumerate(team_rows, 1):
+            r[f"{key}_rank"] = idx
     for r in team_rows:
-        r["power_rating"] = round(r["power_rating"] - mean_pwr, 2)
-        r["vs_prior"] = round(r["power_rating"] - r["prior_rating"], 2)
+        del r["exact"]
+    by_id = {r["team_id"]: r for r in team_rows}
 
-    team_rows.sort(key=lambda r: (-r["power_rating"], -r["wins"], r["team"]))
-    for idx, r in enumerate(team_rows, 1):
-        r["power_rank"] = idx
-    for rk_key, val_key in [("off_rank", "off_rating"), ("def_rank", "def_rating")]:
-        order = sorted(team_rows, key=lambda r: -r[val_key])
-        for idx, r in enumerate(order, 1):
-            r[rk_key] = idx
-
-    # Upcoming game projections (using exact same rounded vectors as JS!)
-    upcoming_in = json.loads((JSON_OUT / "upcoming.json").read_text())
+    # ---- upcoming games
     by_game: dict[int, list] = {}
-    for row in upcoming_in:
+    for row in json.loads((JSON_OUT / "upcoming.json").read_text()):
         by_game.setdefault(int(row["game_id"]), []).append(row)
     upcoming_out = []
     for gid, rows in sorted(by_game.items(), key=lambda kv: (kv[1][0]["kickoff_utc"], kv[0])):
@@ -1022,9 +882,8 @@ def main():
             s_rows = sorted(rows, key=lambda r: r["team"])
             a_id, b_id, site = int(s_rows[0]["team_id"]), int(s_rows[0]["opp_id"]) if s_rows[0]["opp_id"] else None, "neutral"
             base = s_rows[0]
-        if a_id not in vecs or b_id not in vecs:
+        if a_id not in by_id or b_id not in by_id:
             continue
-        pr = predict_from_vectors(meta_m, vecs[a_id], vecs[b_id], site=site)
         upcoming_out.append({
             "game_id": gid,
             "date": base["date"],
@@ -1037,13 +896,11 @@ def main():
             "b_id": b_id,
             "b_team": ws.tname[b_id],
             "old_spread_a": base["proj_spread"],
-            **pr,
+            **predict(by_id[a_id], by_id[b_id], site, meta_m["home_edge"]),
         })
 
-    # Strict walk-forward backtest (Weeks 4-13)
-    backtest = run_walk_forward_backtest(ws)
-
-    # Read-only external benchmark alignment (FPI correlation, CFP Top 25 overlap)
+    # ---- tests and outside comparisons
+    backtest = build_backtest(this_season_games(ws, g, P, prior, W), fit)
     fpi_pairs = [(r["power_rating"], r["fpi"]) for r in team_rows if r["fpi"] is not None]
     fpi_r = float(np.corrcoef([a for a, _ in fpi_pairs], [b for _, b in fpi_pairs])[0, 1]) if fpi_pairs else None
     top25_ids = {r["team_id"] for r in team_rows[:25]}
@@ -1070,12 +927,11 @@ def main():
     sit_games = build_situational_games(ws)
     (JSON_OUT / "situational_games.json").write_text(json.dumps(sit_games, separators=(",", ":"), allow_nan=False))
 
-    w4 = backtest["windows"]["w4_13"]
+    now_w, all_w = backtest["this_season"]["w4_13"], backtest["w4_13"]
     print(
         f"power_model.json: {len(team_rows)} teams, {len(upcoming_out)} upcoming projections; "
-        f"W4-13 walk-forward MAE {w4['power']['mae']} (vs old SRS {w4['old_srs']['mae']}), "
-        f"Acc {w4['power']['acc']:.1%} (vs {w4['old_srs']['acc']:.1%}), "
-        f"r={w4['power']['r']:.4f}, FPI r={benchmarks['fpi_correlation']:.4f}"
+        f"{SEASON} weeks 4-13 average miss {now_w['model_mae']} (closing line {now_w['line_mae']}, FPI {now_w['fpi_mae']}, old SRS {now_w['old_mae']}); "
+        f"{backtest['first_season']}-{SEASON} weeks 4-13 {all_w['model_mae']} (line {all_w['line_mae']}, {all_w['games']} games); FPI r={benchmarks['fpi_correlation']}"
     )
     print(f"situational_games.json: {len(sit_games['teams'])} teams written.")
 

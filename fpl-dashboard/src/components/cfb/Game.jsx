@@ -103,7 +103,7 @@ function Upcoming({ rows, teams, meta }) {
         {g.site === 'Neutral' ? ' · neutral site' : ''}
         {' · not yet played'}
       </p>
-      {spread && <p>Colley/SRS baseline: <span className="proj">{spread}</span> <span className="muted">(see Power Model breakdown below; neither is a betting line)</span></p>}
+      {spread && <p>Colley/SRS baseline: <span className="proj">{spread}</span> <span className="muted">(the Power Model projection is below; neither is a betting line)</span></p>}
       {opp ? (
         <SeasonMatchup
           a={g.site === 'Home' ? opp : mine}
