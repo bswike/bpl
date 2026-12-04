@@ -95,6 +95,7 @@ export default function IndianaPostmortem() {
   const losses = d.games.filter((g) => g.loss_dossier);
   const escapes = d.games.filter((g) => g.escape_dossier);
   const title = d.b1g_title;
+  const lincolnLed = Math.round((d.games.find((g) => g.opp === 'Nebraska')?.led_pct ?? 0) * 100);
 
   return (
     <article className="pm-article">
@@ -110,7 +111,7 @@ export default function IndianaPostmortem() {
           <b>The Paradox:</b> Unlike <Link to="/cfb/lsu/postmortum">7–5 LSU</Link> or{' '}
           <Link to="/cfb/florida/postmortum">8–4 Florida</Link>, Indiana is alive and playing for the{' '}
           <b>Big Ten Championship</b> — yet the Hoosiers are just <b className="loss">7 combined points</b> (a 4-pt loss to #{s.osu_power_rank} Ohio State
-          and a 3-pt OT loss at #{s.wash_power_rank} Washington) away from being <b>12–0 and the #1 overall seed in college football</b>.
+          and a 3-pt OT loss at #{s.wash_power_rank} Washington) away from being <b>12–0</b>.
         </div>
         <div>
           <b>The Smoking Gun:</b> Indiana’s quarterbacks threw <b>{s.qb_td_int} TD-to-INT</b> (with <b>ZERO interceptions in both losses</b> and{' '}
@@ -121,7 +122,7 @@ export default function IndianaPostmortem() {
         <div>
           <b>The Thriller Reel:</b> <b>{s.one_score}</b> in 1-score games · <b>{s.ot_record} in overtime</b> (three OT games in five weeks!) ·{' '}
           <b>#{s.def_rank}</b> Power Defense ({s.sacks_tot} sacks, {s.tfl_tot} TFL, {s.ints_forced} INT — yet only <b>{s.fums_rec} fumble recoveries</b> all year!) ·{' '}
-          Next up: <Link to={`/cfb/matchups?a=${d.team_id}&b=${title.opp_id}`}><b>Big Ten Title vs #{title.opp_power_rank} {title.opp}</b></Link> (Indy {signed(title.spread, 1)}).
+          Next up: <Link to={`/cfb/matchups?a=${d.team_id}&b=${title.opp_id}`}><b>Big Ten Title vs #{title.opp_power_rank} {title.opp}</b></Link> (this site’s projection: Indiana {signed(title.spread, 1)}).
         </div>
       </div>
 
@@ -133,9 +134,9 @@ export default function IndianaPostmortem() {
         </p>
         <ol className="pm-ol">
           <li>
-            <b>A 10-miss kicking &amp; protection crisis (~55%):</b> Nico Radicic (15/22) and Paddy McAteer (3/6) combined for{' '}
+            <b>A 10-miss kicking &amp; protection crisis:</b> Nico Radicic (15/22) and Paddy McAteer (3/6) combined for{' '}
             <b>18-of-28 on field goals (64.3%, ST −0.361)</b> — including <b>three misses from 32 yards or closer</b> (22, 31, 32) and{' '}
-            <b>three blocked kicks in four weeks</b> (coinciding with a late-season long-snapper switch). Going <b>1-for-5 on field goals</b>{' '}
+            <b>three blocked kicks in four weeks</b> (one before and two after the long snapper changed). Going <b>1-for-5 on field goals</b>{' '}
             left 12 points on the grass across two games lost by a combined 7 points.
           </li>
           <li>
@@ -145,13 +146,13 @@ export default function IndianaPostmortem() {
             11.7 ADOT) and backup Grant Wilson (6 TD / 1 INT, 13.4 ADOT, <b>+1.43 EPA deep!</b>) threw <b>zero deep-ball picks all year</b>.
           </li>
           <li>
-            <b>The 1st-down leak (#12) &amp; 3rd-down curse (#120) (~30%):</b> Indiana’s passing game was lethal on 1st &amp; 10
+            <b>The 1st-down leak (#12) &amp; 3rd-down curse (#120):</b> Indiana’s passing game was lethal on 1st &amp; 10
             (<b>56.9% success, #11 in FBS</b> vs 42.4% rushing), yet IU still ran 54.8% of the time (<b>#12 worst 1st-down leak</b>).
             Then on 3rd down, IU converted just <b>39.0% (#84)</b> despite yardage predicting <b>44.4% (#22)</b> — a brutal{' '}
             <b>−5.4% 3rd-down shortfall (#120)</b> that dropped to <b>32.3%</b> against Ohio State and Washington.
           </li>
           <li>
-            <b>Bizarre bounce-of-the-ball defense &amp; overtime heroics (~15%):</b> Despite producing <b>38 sacks, 96 TFLs, and 13 INTs</b>{' '}
+            <b>Bizarre bounce-of-the-ball defense &amp; overtime heroics:</b> Despite producing <b>38 sacks, 96 TFLs, and 13 INTs</b>{' '}
             (Power Def <b>#7</b>), Indiana recovered only <b>2 opponent fumbles all season</b> (meanwhile losing 2 Q3 fumbles vs Ohio State!).
             Still, Tobi Osunsanmi (10.0 sacks / 16.5 TFL) and the defense closed out Nebraska, Michigan OT, and Minnesota OT on fourth down.
           </li>
@@ -198,7 +199,7 @@ export default function IndianaPostmortem() {
             <tr>
               <th>Wk</th>
               <th className="l">Opponent</th>
-              <th title="Opponent rank in this site's 4-layer Power Model">Opp Pwr</th>
+              <th title="Opponent rank in this site's Power Model">Opp Pwr</th>
               <th className="l">Result</th>
               <th className="l" title="Quarter-by-quarter scoring: Indiana vs Opponent">Quarters (IU / Opp)</th>
               <th title="Score differential entering the 4th quarter">Thru Q3</th>
@@ -392,7 +393,7 @@ export default function IndianaPostmortem() {
               <td className="l">Run success% / Stuff% / Explosive run%</td>
               <td className="win">{pct(w.run_succ)}% · {pct(w.stuff_pct)}% · {pct(w.expl_run_pct)}%</td>
               <td className="loss">{pct(l.run_succ)}% · {pct(l.stuff_pct)}% · {pct(l.expl_run_pct)}%</td>
-              <td className="l muted">Run success fell nearly 10 points when fronts loaded up vs Beebe/Turbo</td>
+              <td className="l muted">Run success fell nearly 10 points in the two losses</td>
             </tr>
             <tr>
               <td className="l">Pass success% / Pass EPA / Deep 20+ EPA</td>
@@ -493,7 +494,7 @@ export default function IndianaPostmortem() {
 
       <h3>8. Thriller dossiers — Part B: the 3 wild escapes that saved the season</h3>
       <p className="note">
-        From trailing 88% of the night in Lincoln, to surviving a 13–6 Big House rock fight in OT, to dueling 60-yard
+        From leading for just {lincolnLed}% of the night in Lincoln, to surviving a 13–6 Big House rock fight in OT, to dueling 60-yard
         field goals in the final 19 seconds against Minnesota.
       </p>
       {escapes.map((g, idx) => (

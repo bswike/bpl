@@ -7,7 +7,9 @@ a play by quarter and clock. Nothing computed that prose, so a wrong score or na
 writes its JSON, and the build stops with the list of problems if any of this fails:
 
   when     a play exists at that quarter and clock (the feed's clock for the play)
-  spot     "<down> & <distance> · <side> <yard line>" is that play's down, distance and yard line
+  spot     "<down> & <distance> · <side> <yard line>" is that play's down, distance and yard line;
+           "<side> <yard line> → <side> <yard line>", with a `when` range, is where the first and the last play
+           of the range were snapped. A spot in any other form is read as prose (clocks, yardages, play counts)
   scores   in a moment, every "a–b" is the score (this team first) before or after a play the moment cites; in a
            headline, verdict or tag it is a score the game was at. "a–b Q4", "a–b third quarter" and "a–b second
            half" are that period's points, "a–b turnovers" the giveaways
@@ -40,6 +42,7 @@ COLS = ["game_id", "game_play_number", "period.number", "clock.displayValue", "h
 WHEN = re.compile(r"^Q(\d) (\d{1,2}:\d\d)(?: → (?:Q(\d) )?(\d{1,2}:\d\d))?$")
 ALSO = re.compile(r"^Q(\d) (\d{1,2}:\d\d)$")
 SPOT = re.compile(r"^(1st|2nd|3rd|4th) & (\d+|Goal) · (?:([A-Z]{2,5}) )?(\d{1,2})$")
+ARROW = re.compile(r"^([A-Z]{2,5}) (\d{1,2}) → ([A-Z]{2,5}) (\d{1,2})$")
 CLOCK = re.compile(r"(?<![\d:])(\d{1,2}:\d\d)(?![\d:])")
 PAIR = re.compile(r"(?<![\d:.])(\d{1,3})[–-](\d{1,3})(?![\d:])")
 PERIOD = re.compile(r"\s*(Q[1-4]|(?:first|second|third|fourth)[ -]quarter|(?:first|second) half)", re.I)
@@ -192,17 +195,23 @@ def _moment(m, plays, mine, box, us_abbr, sides):
             out.append(f'also "{ref}": no play at that quarter and clock')
         cited = cited + more
 
-    s = SPOT.match(m["spot"])
+    def snapped(p, side, yard):
+        a = p["at"].split()
+        if not a or not a[-1].isdigit() or int(a[-1]) != yard:
+            return False
+        return yard == 50 or len(a) < 2 or (a[0] == mine) == (side == us_abbr)
+
+    s, arrow = SPOT.match(m["spot"]), ARROW.match(m["spot"])
     if s:
         down, yard = f"{s.group(1)} & {s.group(2)}", int(s.group(4))
-
-        def same(p):
-            a = p["at"].split()
-            if p["dd"] != down or not a or not a[-1].isdigit() or int(a[-1]) != yard:
-                return False
-            return yard == 50 or len(a) < 2 or (a[0] == mine) == (s.group(3) == us_abbr)
-        if not any(same(p) for p in first):
+        if not any(p["dd"] == down and snapped(p, s.group(3), yard) for p in first):
             out.append(f'spot "{m["spot"]}": the feed has ' + " / ".join(f'{p["dd"]} at {p["at"]}' for p in first if p["dd"] != "nan"))
+    elif arrow and not w.group(4):
+        out.append(f'spot "{m["spot"]}" needs a "when" range: it says where the first and the last play were snapped')
+    elif arrow:
+        for ps, side, yard in ((first, arrow.group(1), int(arrow.group(2))), (last, arrow.group(3), int(arrow.group(4)))):
+            if not any(snapped(p, side, yard) for p in ps):
+                out.append(f'spot "{m["spot"]}": the play at {ps[0]["clk"]} was snapped at ' + " / ".join(sorted({p["at"] for p in ps if p["at"] != "nan"})))
 
     text, hay = _plain(m["text"]), " ".join(p["text"] for p in cited)
     descs = {p["desc"] for p in cited}
@@ -211,7 +220,7 @@ def _moment(m, plays, mine, box, us_abbr, sides):
     yards = {int(n) for n in FEED_YARDS.findall(hay)} | {abs(int(n)) for d in descs for n in re.findall(r"(-?\d+) yards?", d)}
     lines = {int(n) for n in FEED_LINE.findall(hay)} | {int(p["at"].split()[-1]) for p in cited if p["at"].split()[-1].isdigit()}
     counts = {int(n) for d in descs for n in re.findall(r"(\d+) plays?", d)}
-    typed = text if s else f'{text} {m["spot"]}'
+    typed = text if s or arrow else f'{text} {m["spot"]}'
 
     out += _pairs(text, {p["before"] for p in cited} | {p["after"] for p in cited}, box, either_order=False)
     for c in CLOCK.findall(typed):
@@ -253,6 +262,7 @@ def check(season, team_id, us_abbr, us_name, rows):
         clocks = {p["clk"] for p in plays} | {_clock(p["desc"].rsplit(", ", 1)[1]) for p in plays if CLOCK.fullmatch(p["desc"].rsplit(", ", 1)[-1])}
         for dos in dossiers:
             sides = {us_abbr, us_name, row["opp"]} | {s.group(3) for s in (SPOT.match(m["spot"]) for m in dos["moments"]) if s and s.group(3)}
+            sides |= {side for a in (ARROW.match(m["spot"]) for m in dos["moments"]) if a for side in (a.group(1), a.group(3))}
             for label, text in [("headline", dos["headline"]), ("verdict", dos["verdict"]), *[("tag", t) for t in dos["tags"]]]:
                 text = _plain(text)
                 found = _pairs(text, states, box, either_order=True) + _stats(text, row, box)

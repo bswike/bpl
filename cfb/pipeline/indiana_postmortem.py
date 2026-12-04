@@ -38,7 +38,7 @@ SEASON = 2026
 LOSS_DOSSIERS = {
     401858488: {
         "headline": "0-for-2 on field goals (including a 32-yd shank), two Q3 fumbles, and two OSU 4th-down TDs in a 4-pt loss",
-        "verdict": "Indiana edged #3 Ohio State in turnover-regressed EPA/play (+0.07 vs +0.04), picked off Julian Sayin twice, sacked OSU four times, and drove to the Buckeye 27 in the final two minutes — yet lost 15–19 because of six points left on missed field goals and two Q3 fumbles.",
+        "verdict": "Indiana edged Ohio State in turnover-regressed EPA/play (+0.07 vs +0.04), picked off Julian Sayin twice, sacked OSU four times, and drove to the Buckeye 27 in the final two minutes — yet lost 15–19 because of six points left on missed field goals and two Q3 fumbles.",
         "tags": ["0/2 FG (32 & 55 yds)", "2–2 turnovers", "Two OSU 4th-down TDs"],
         "moments": [
             {"when": "Q2 5:11", "spot": "4th & 6 · OSU 14", "kind": "bad", "text": "Leading 7–3 at the end of a 12-play, 66-yard drive, Nico Radicic pushes a chip-shot 32-yard field goal wide — three free points evaporated in a 4-point game."},
@@ -56,8 +56,8 @@ LOSS_DOSSIERS = {
             {"when": "Q1 13:26 → 13:10", "spot": "3rd & 16 · WASH 35", "kind": "good", "text": "Sixteen seconds after Washington’s Demond Williams Jr. rips off a 65-yard TD run on 3rd & 16 (13:26, 0–7), backup Grant Wilson answers on play #1 with a 74-yard bomb to Charlie Becker (7–7)."},
             {"when": "Q2 1:49", "spot": "4th & 2 · WASH 40", "kind": "coach", "text": "Tied 14–14, Lee Beebe Jr. is stuffed for 0 yards on 4th & 2 (turnover on downs) — one of several failed short-yardage spots."},
             {"when": "Q3 12:36", "spot": "4th & 6 · WASH 27", "kind": "bad", "text": "BLOCKED FG #1: Washington’s D. Azzopardi blocks Nico Radicic’s 46-yard field goal attempt — wiping out a 7-play, 48-yard opening drive."},
-            {"when": "Q4 4:47 → 3:34", "spot": "WASH 47 → IU 20", "kind": "bad", "also": ["Q4 9:06", "Q4 1:36"], "text": "Leading 24–17 after Josh Hoover enters and hits Nick Marsh for a 35-yard TD (9:06), Indiana gives up a 27-yard WR trick pass (D. Roebuck to C. Lawson) setting up Washington’s tying 20-yard TD (24–24). Marsh is shaken up on Indiana’s final Q4 drive at 1:36."},
-            {"when": "Q5 0:00", "spot": "4th & 4 · WASH 19", "kind": "bad", "text": "BLOCKED FG #2 (WALK-OFF): After Byron Baldwin Jr.’s OT sack holds Washington to a 46-yard FG (24–27), Paddy McAteer lines up from 37 yards to force 2OT — and D. Azzopardi blocks his SECOND field goal of the day to end Indiana’s undefeated bid."},
+            {"when": "Q4 4:47 → 3:34", "spot": "IU 47 → IU 20", "kind": "bad", "also": ["Q4 9:06", "Q4 1:36"], "text": "Leading 24–17 after Josh Hoover enters and hits Nick Marsh for a 35-yard TD (9:06), Indiana gives up a 27-yard WR trick pass (D. Roebuck to C. Lawson) setting up Washington’s tying 20-yard TD (24–24). Marsh is shaken up on Indiana’s final Q4 drive at 1:36."},
+            {"when": "Q5 0:00", "spot": "4th & 4 · WASH 19", "kind": "bad", "text": "BLOCKED FG #2 (WALK-OFF): After Byron Baldwin Jr.’s OT sack holds Washington to a 46-yard FG (24–27), Paddy McAteer lines up from 37 yards to force 2OT — and D. Azzopardi blocks his SECOND field goal of the day to end the game."},
         ],
     },
 }
@@ -67,7 +67,7 @@ ESCAPE_DOSSIERS = {
     401858481: {
         "headline": "Down 6–17 with 12:01 left (Led 12% of game): Nick Marsh’s 75-yd & 4th-and-1 44-yd TDs flip Lincoln upside down",
         "verdict": "Indiana led just 12% of a brutal night in Lincoln and fell behind 6–17 early in Q4 — before Josh Hoover and Nick Marsh detonated two explosive TDs in under five minutes, and the defense shut down Nebraska on consecutive Q4 fourth downs.",
-        "tags": ["Led only 12% of game", "75-yd & 44-yd 4th-down TDs", "5 sacks · 2 Q4 4th-down stops"],
+        "tags": ["Led only 12% of game", "75-yd TD + 44-yd 4th-down TD", "5 sacks · 2 Q4 4th-down stops"],
         "moments": [
             {"when": "Q3 4:58", "spot": "3rd & 16 · IU 36", "kind": "good", "also": ["Q3 5:21"], "text": "Trailing 6–10 with Nebraska threatening to pull away, J. Burnham sacks A. Colandrea (5:21) and Jamari Sharpe picks him off at the IU 2."},
             {"when": "Q4 11:51", "spot": "1st & 10 · IU 25", "kind": "good", "also": ["Q4 12:01"], "text": "Ten seconds after Nebraska scores a 39-yard rushing TD at 12:01 to go up (6–17), Josh Hoover hits Nick Marsh across the middle for a 75-yard 1-play touchdown (13–17)!"},
@@ -93,7 +93,7 @@ ESCAPE_DOSSIERS = {
         "moments": [
             {"when": "Q2 13:24", "spot": "4th & 6 · MINN 34", "kind": "bad", "also": ["Q2 1:40"], "text": "Special-teams nightmares #1 and #2: Radicic has a 52-yard FG blocked by R. Sunram and then shanks a 31-yard chip shot wide at 1:40 (7–10 at halftime)."},
             {"when": "Q4 9:20 → 9:11", "spot": "3rd & 7 · MINN 9", "kind": "to", "text": "Backup Grant Wilson appears to throw a 9-yard go-ahead TD to S. Preston — OVERTURNED by replay to incomplete! On 4th & 7, Indiana fumbles the snap for −9 yards (turnover)."},
-            {"when": "Q4 3:04 → 0:19", "spot": "INT overturned → 60-yd FG", "kind": "bad", "also": ["Q4 3:05"], "text": "After Radicic ties it 13–13 (3:05), Jacob Savage’s seeming game-sealing INT is OVERTURNED by replay! Minnesota marches to the IU 42 and drills a 60-yard go-ahead FG with 0:19 left (13–16)!"},
+            {"when": "Q4 3:04 → 0:19", "spot": "INT overturned → 60-yd FG", "kind": "bad", "also": ["Q4 3:05"], "text": "After Radicic ties it 13–13 (3:05), Jacob Savage’s apparent INT is OVERTURNED by replay! Minnesota marches to the IU 42 and drills a 60-yard go-ahead FG with 0:19 left (13–16)!"},
             {"when": "Q4 0:13 → 0:00", "spot": "33-yd grab → 60-yd BOMB", "kind": "good", "text": "ICE IN THEIR VEINS: Grant Wilson fires 33 yards to Charlie Becker out of bounds at the MINN 42 (0:13) — and Paddy McAteer hammers an answering 60-yard field goal at 0:00 to force OT (16–16)!!"},
             {"when": "Q5 0:00", "spot": "1 play TD + 4th & 4 sack", "kind": "good", "text": "Very first snap of OT: Grant Wilson launches a 25-yard TD bomb to Charlie Becker (23–16). On Minnesota’s possession, J. Utzinger and Tobi Osunsanmi deliver back-to-back sacks on 3rd & 3 and 4th & 4 to seal an all-timer."},
         ],
@@ -440,7 +440,7 @@ def main():
         ("boom", "Offensive Boom (explosive fireworks)", "epa", "#3 in FBS — explosive plays break open games in 10-second bursts (75-yd at Nebraska, 74-yd at Washington)."),
         ("first_down_leak", "1st-down play-calling leak", "pct", "#12 worst leak in FBS: IU passed at 56.9% success (#11) on 1st & 10 vs 42.4% rushing (#61), yet still ran 54.8%."),
         ("third_down_luck", "3rd-down conversion vs expected", "pct", "#120 in FBS (−5.4%): converted only 39.0% despite yardage expecting 44.4% (#22) — and 32.3% in the 2 losses."),
-        ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Below FBS median (#80) — mostly because Indiana trusted its #7 defense, though 4th & 1 at Nebraska won the game."),
+        ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Below FBS median (#80), though the 4th & 1 at Nebraska won the game."),
     ]
     coaching_audit = []
     for col, label, fmt, note in audit_spec:
@@ -469,7 +469,7 @@ def main():
         {"metric": "Behind-LOS Throw Share", "iu": f"{sig_iu['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_iu)}!)", "uf": f"{sig_uf['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_uf)}!)", "lsu": f"{sig_lsu['behind_share']*100:.1f}% (#{rk_col('behind_share', sig_lsu)})"},
         {"metric": "Deep 20+ Share / Pass Mix", "iu": f"{sig_iu['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_iu)} mix!)", "uf": f"{sig_uf['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_uf)} mix)", "lsu": f"{sig_lsu['deep_share']*100:.1f}% (#{rk_col('pass_mix', sig_lsu)} mix)"},
         {"metric": "Field Goal Kicking", "iu": f"{tot_fgm}/{tot_fga} ({tot_fgm/tot_fga*100:.1f}%)", "uf": f"{uf_doc['summary']['fg_str']} ({uf_doc['summary']['fg_pct']*100:.1f}%)", "lsu": f"{lsu_doc['summary']['fg_str']} ({lsu_doc['summary']['fg_pct']*100:.1f}%)"},
-        {"metric": "The One Fatal Flaw", "iu": "10 missed/blocked FGs & 3rd-down shortfall", "uf": "QB whiplash + 1st-down/behind-LOS handcuffs", "lsu": "O-line collapse + 0–37 Nov Q4s"},
+        {"metric": "The One Fatal Flaw", "iu": "10 missed/blocked FGs & 3rd-down shortfall", "uf": "QB whiplash + 1st-down/behind-LOS handcuffs", "lsu": "O-line collapse + 0–37 Q4s in 3 Nov losses"},
     ]
 
     # Key Indiana stars across offense & defense
@@ -478,12 +478,15 @@ def main():
     lb, tr = ru_box["Lee Beebe Jr."], ru_box["Turbo Richard"]
     to_d, sd_d = def_box["Tobi Osunsanmi"], def_box["Stephen Daley"]
     pz, af = int_box["Preston Zachman"], int_box["Amare Ferrell"]
+    # Season EPA per play allowed, all games: the same number as Indiana's row on /cfb/downs (defense)
+    dd_all = downs[downs.def_id == IU_ID]
+    def_epa_all = f"{float(dd_all.epa.sum() / dd_all.plays.sum()):+.3f}".replace("-", "−")
     stars = [
-        {"name": "Charlie Becker", "athlete_id": cb["athlete_id"], "role": "WR1 · Deep Threat God", "stat": f"{cb['rec']} rec · {cb['yds']} yds ({cb['yds']/cb['rec']:.1f} YPR) · {cb['td']} TD", "note": "74-yd 1-play bomb at Washington; 33-yd grab at 0:13 + 25-yd OT walk-off TD vs Minnesota."},
+        {"name": "Charlie Becker", "athlete_id": cb["athlete_id"], "role": "WR1 · Deep Threat God", "stat": f"{cb['rec']} rec · {cb['yds']} yds ({cb['yds']/cb['rec']:.1f} YPR) · {cb['td']} TD", "note": "74-yd 1-play bomb at Washington; 33-yd grab at 0:13 + 25-yd OT game-winning TD vs Minnesota."},
         {"name": "Nick Marsh", "athlete_id": nm["athlete_id"], "role": "WR2 · Big-Game Detonator", "stat": f"{nm['rec']} rec · {nm['yds']} yds ({nm['yds']/nm['rec']:.1f} YPR) · {nm['td']} TD", "note": "Single-handedly flipped Nebraska (75-yd TD + 4th-and-1 44-yd TD in 4:38); 35-yd go-ahead TD at Washington."},
         {"name": "Turbo Richard & Lee Beebe Jr.", "athlete_id": tr["athlete_id"], "role": "RB · Thunder & Lightning", "stat": f"Beebe {lb['yds']}y ({lb['car']} car) · Turbo {tr['yds']}y ({tr['yds']/tr['car']:.1f} YPC, {tr['td']} TD)", "note": "Powered an elite 17.0% explosive rush rate and 4.42 highlight yards/opportunity."},
         {"name": "Tobi Osunsanmi", "athlete_id": to_d["athlete_id"], "role": "EDGE · 4th-Down Closer", "stat": f"{to_d['sacks']:.1f} sacks · {to_d['tfl']:.1f} TFL · {int(to_d['tot'])} tackles", "note": "4th & 10 sack at Nebraska, −13 yd goal-line sack at Michigan, and 4th & 4 OT walk-off sack vs Minnesota!"},
-        {"name": "Stephen Daley & Byron Baldwin Jr.", "athlete_id": sd_d["athlete_id"], "role": "DL/LB · Backfield Wreckers", "stat": f"Daley {sd_d['sacks']:.1f} sck / {sd_d['tfl']:.1f} TFL · Baldwin {def_box['Byron Baldwin Jr.']['sacks']:.1f} sck / {int(def_box['Byron Baldwin Jr.']['tot'])} tot", "note": f"Helped anchor the #{pm_iu['def_rank']} defense in FBS (38 sacks, 96 TFLs, −0.138 Def EPA/play)."},
+        {"name": "Stephen Daley & Byron Baldwin Jr.", "athlete_id": sd_d["athlete_id"], "role": "DL/DB · Backfield Wreckers", "stat": f"Daley {sd_d['sacks']:.1f} sck / {sd_d['tfl']:.1f} TFL · Baldwin {def_box['Byron Baldwin Jr.']['sacks']:.1f} sck / {int(def_box['Byron Baldwin Jr.']['tot'])} tot", "note": f"Helped anchor the #{pm_iu['def_rank']} defense in FBS ({int(round(eye_iu['sacks']))} sacks, {int(round(eye_iu['tfl']))} TFLs, {def_epa_all} Def EPA/play)."},
         {"name": "Preston Zachman & Amare Ferrell", "athlete_id": pz["athlete_id"], "role": "DB · Ballhawks", "stat": f"Zachman {pz['ints']} INT · Ferrell {af['ints']} INT (2 vs #{osu_rk} OSU, 1 @ Mich)", "note": "Engineered 13 interceptions to offset an absurdly unlucky 2 fumble recoveries all season."},
     ]
 

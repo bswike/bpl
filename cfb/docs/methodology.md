@@ -374,7 +374,7 @@ against that CSV; where its text and its numbers disagreed, the numbers were fol
 
 ## Who played, and what an absence costs
 
-Built by `pipeline/availability.py` for the "Who played" block on team pages and the two post-mortems.
+Built by `pipeline/availability.py` for the "Who played" block on team pages and the season post-mortems.
 
 - **Played or out.** A player played a game when its box score has a passing, rushing, receiving or defensive
   line for him, or when the play-by-play names him as passer, runner or receiver on a snap. Otherwise he was out.

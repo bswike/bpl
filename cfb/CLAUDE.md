@@ -66,11 +66,13 @@ they reacted, then `docs/methodology.md` for how each number is defined and what
     and descriptive unit numbers (offense and defense ratings, 8 situational buckets, 4 throw depths, pace,
     special teams, penalties). `situational_games` is its per-game ledger for the common-opponents comparison;
     the export splits it into `sit/<team_id>.json`. See "Power Model" below.
-  - `eye_test`, `lsu_postmortem`, `florida_postmortem` (`pipeline/eye_test.py`, `lsu_postmortem.py`,
-    `florida_postmortem.py`): the Eye Test / Fun Model (/cfb/model/fun) and two season post-mortems, written by
-    the user's other AI. All three read `power_model.json`, so they run after it. The post-mortems' hand-typed
-    dossiers are checked against the play-by-play by `pipeline/dossier_check.py` (see "Post-mortem dossiers").
-  - `availability` (`pipeline/availability.py`): who played, for the "Who played" block on team pages and the two
+  - `eye_test`, `lsu_postmortem`, `florida_postmortem`, `indiana_postmortem` (`pipeline/eye_test.py`,
+    `lsu_postmortem.py`, `florida_postmortem.py`, `indiana_postmortem.py`): the Eye Test / Fun Model
+    (/cfb/model/fun) and three season post-mortems, written by the user's other AI. All four read
+    `power_model.json`, so they run after it, and the post-mortems read `eye_test.json`. Florida's reads LSU's
+    JSON and Indiana's reads both, so they run in that order. The post-mortems' hand-typed dossiers are checked
+    against the play-by-play by `pipeline/dossier_check.py` (see "Post-mortem dossiers").
+  - `availability` (`pipeline/availability.py`): who played, for the "Who played" block on team pages and the
     post-mortems. Per team: every game with its result against the Power Model's projection and the offense's
     pass rate, success rate and yards per play; the regulars' box-score numbers game by game; the games an
     established quarterback, lead runner or lead receiver was out of, each with what such a game has cost on
@@ -115,7 +117,7 @@ python pipeline/fetch_polls.py # show what the latest AP poll and CFP ranking wo
 python pipeline/resume.py      # Resume Builder inputs (needs data/raw/box/player_box_2026.parquet)
 python pipeline/signals.py     # signals for /cfb/signals (after build.py and resume.py; it stops if resume.json is from an older build)
 python pipeline/power_model.py # Power Model (after resume.py, which gives it the FPI columns)
-python pipeline/eye_test.py    # Eye Test / Fun Model, then lsu_postmortem.py and florida_postmortem.py (each reads power_model.json)
+python pipeline/eye_test.py    # Eye Test / Fun Model, then lsu_postmortem.py, florida_postmortem.py, indiana_postmortem.py, in that order
 python pipeline/availability.py # who played (after boxscores.py and power_model.py); `fit` once a year (see "Who played")
 python pipeline/power_fit.py   # once a year: refit the Power Model's weights (see "Power Model")
 python pipeline/fcs_fetch.py --refresh   # ESPN's schedules, games and polls for the featured FCS teams (data/raw/fcs)
@@ -235,7 +237,7 @@ error if a computed record disagrees with the standings feed, and warns when a h
     `game_sd`, `max_upside`, and an `archetype` here and there).
   - A projection is labelled as this site's, never as a betting line.
 - **Who played** (`WhoPlayed.jsx`, its wording in `whoPlayedText.js`; under Games on a team page and after the
-  game log on the two post-mortems). The starters a team went without, then its regulars game by game. The rules
+  game log on the post-mortems). The starters a team went without, then its regulars game by game. The rules
   for who counts as an established starter and as out are in the header of `pipeline/availability.py`; the method
   and the numbers are under "Who played" in `docs/methodology.md`.
   - The box score and the play-by-play say who played, never why. The block must not say injured, benched or
@@ -255,26 +257,36 @@ error if a computed record disagrees with the standings feed, and warns when a h
     Model's held-back seasons: that was the third look at them, for measurement and not to tune the model.
   - Only quarterbacks, runners and receivers are flagged. Offensive linemen have no box-score line, a defender
     without a tackle looks absent, and defensive lines are complete only from 2024.
-- **Post-mortem dossiers** (the turning-point tables on /cfb/lsu/postmortum and /cfb/florida/postmortum). The
-  headline, verdict, tags and moments are prose typed by hand into `pipeline/lsu_postmortem.py` and
-  `pipeline/florida_postmortem.py`; nothing computes them. On 2026-12-03 the user found Florida's South Carolina
-  dossier quoting a score the game was never at ("16–21 early in Q4"; it was 13–31), and an audit found typed
-  scores, spots, names and what-happened-next claims that matched no play in six of Florida's eight dossiers, on
-  a page that called them verified.
-  - Both scripts call `pipeline/dossier_check.py` before they write. It compares every score, spot, name, yardage,
+- **Post-mortem dossiers** (the turning-point tables on /cfb/lsu/postmortum, /cfb/florida/postmortum and
+  /cfb/indiana/postmortum). The headline, verdict, tags and moments are prose typed by hand into
+  `pipeline/lsu_postmortem.py`, `pipeline/florida_postmortem.py` and `pipeline/indiana_postmortem.py`; nothing
+  computes them. On 2026-12-03 the user found Florida's South Carolina dossier quoting a score the game was never
+  at ("16–21 early in Q4"; it was 13–31), and an audit found typed scores, spots, names and what-happened-next
+  claims that matched no play in six of Florida's eight dossiers, on a page that called them verified.
+  - Each script calls `pipeline/dossier_check.py` before it writes. It compares every score, spot, name, yardage,
     yard line, clock, drive length, EPA figure, share led and made-of-attempted line in the prose with the
     play-by-play and the box score, and stops the build with the list of disagreements. The rules are in its
     header. It needs `data/raw/play_by_play_<season>.parquet`.
   - A moment's `when` is the feed's clock for its play (`clock.displayValue`), and a score in a moment is written
     this team first. A play the text mentions beyond the one at `when` goes in the moment's `also` list (quarter
     and clock); without it the check reports that play's numbers and names as uncited.
-  - It cannot check words ("five plays later", "three-and-out", "benched"). Read the drive in the play-by-play
-    before writing one, and say why a player left a game only with a source.
+  - A `spot` is checked in two forms: "3rd & 4 · WASH 19" (the play's down, distance and yard line) and, on a
+    `when` range, "IU 47 → IU 20" (where the first and the last play were snapped). In any other form its yard
+    lines are not checked, which is how Indiana's page showed "WASH 47" for a drive that began at the IU 47.
+  - It cannot check words ("five plays later", "three-and-out", "benched", "walk-off"). Read the drive in the
+    play-by-play before writing one, and say why a player left a game only with a source.
   - `dossiers.test.js` repeats the score, EPA and share-led checks on the published JSON, from the `scoring`
     list each dossier game carries, because the raw play-by-play is not in the repository.
-  - The rest of the two pages' prose is typed and not checked by anything: the notes in the two scripts and the
-    paragraphs in `LsuPostmortem.jsx` and `FloridaPostmortem.jsx`. It was compared with the data by hand on
-    2026-12-03 and the wrong parts corrected; the numbers in Florida's LSU-comparison notes are now computed.
+  - The rest of the pages' prose is typed and not checked by anything: the notes in the scripts (ledgers, audit
+    rows, comparison tables, star players) and the paragraphs in `LsuPostmortem.jsx`, `FloridaPostmortem.jsx` and
+    `IndianaPostmortem.jsx`. It was compared with the data by hand on 2026-12-03 (Indiana's after it was live)
+    and the wrong parts corrected. A number in such a sentence is best computed: Florida's LSU-comparison notes
+    are, and so are Indiana's defensive EPA per play and the share of the Nebraska game it led.
+  - The scripts take every game the team has in `games.json`, while script and page type the season around them
+    ("10–2", "12-game", Indiana's margins divided by 10 wins and 2 losses, a preview of the next game). A game played
+    after a page was written, such as Indiana's Big Ten title game on 2026-12-05, changes its tables and not
+    its sentences, and `indianaPostmortem.test.js` expects 12 games. Decide with the user whether the page
+    stays a regular-season page (then give the script a last date) or is rewritten, before that refresh ships.
 - **Definitions on a phone.** Column and stat definitions are `title` tooltips, which a phone cannot reach. So
   `SortTable` prints a "Column guide" under the table from the columns' titles, and each group of strips prints a
   "Stat guide" from the stats' titles (`Profile.jsx`). A new column or stat needs a title, or it is missing there.
@@ -304,11 +316,12 @@ error if a computed record disagrees with the standings feed, and warns when a h
 4. `python pipeline/boxscores.py` (box scores and player pages for the new games), then `python pipeline/resume.py`
    and `python pipeline/signals.py`. Then `python pipeline/fcs_fetch.py --refresh` and `python pipeline/fcs_team.py`
    for the featured FCS teams (Lamar plays its playoff games on Saturdays in December).
-5. `python pipeline/power_model.py`, then `python pipeline/eye_test.py`, `python pipeline/lsu_postmortem.py` and
-   `python pipeline/florida_postmortem.py`. The two post-mortems have Power ranks typed into their sentences
-   ("#6 Tennessee", "a Top-10 team", an average opponent rank): in the two scripts' dossier text and in
-   `LsuPostmortem.jsx` and `FloridaPostmortem.jsx`. When ranks move, compare those with the pages' `Opp Pwr`
-   column and correct them. Each post-mortem script stops if its typed dossiers disagree with the play-by-play
+5. `python pipeline/power_model.py`, then `python pipeline/eye_test.py`, `python pipeline/lsu_postmortem.py`,
+   `python pipeline/florida_postmortem.py` and `python pipeline/indiana_postmortem.py`, in that order. The
+   post-mortems have ranks typed into their sentences ("#6 Tennessee", "a Top-10 team", an average opponent rank,
+   Indiana's "#7 defense" and its signal ranks such as "#138 of 138"): in the scripts' dossier text and notes and
+   in `LsuPostmortem.jsx`, `FloridaPostmortem.jsx` and `IndianaPostmortem.jsx`. When ranks move, compare those
+   with the pages' `Opp Pwr` column and tables and correct them. Each post-mortem script stops if its typed dossiers disagree with the play-by-play
    (see "Post-mortem dossiers" above); fix the text it lists, never the check. Then `python pipeline/availability.py` (who played; it needs the new box scores and
    the per-game counts `power_model.py` has just rewritten).
 6. `node ../fpl-dashboard/scripts/cfb-export.mjs`, then check the site, push, and confirm the deployment.
