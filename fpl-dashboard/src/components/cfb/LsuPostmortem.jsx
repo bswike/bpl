@@ -70,9 +70,9 @@ export default function LsuPostmortem() {
         <ol className="pm-ol">
           <li>
             <b>Sacks and a stalled run game against real SEC fronts (~45%):</b> Against its 7 wins, LSU allowed <b>{w.sacks_allowed_pg} sacks</b> and{' '}
-            <b>{w.tfl_allowed_pg} TFLs</b> per game while rushing at a 52.9% success rate. Against its 5 losses (four of them Power Top-14
+            <b>{w.tfl_allowed_pg} TFLs</b> per game while rushing at a {pct(w.run_succ)}% success rate. Against its 5 losses (four of them Power Top-14
             teams), sacks allowed nearly tripled to <b>{l.sacks_allowed_pg}/game</b> (20 sacks in 5 games, peaking at <b>8 sacks / 13 TFLs</b> at
-            Tennessee), run success crashed to <b>38.2%</b>, and stuff rate jumped to <b>21.7%</b>.
+            Tennessee), run success crashed to <b>{pct(l.run_succ)}%</b>, and stuff rate jumped to <b>{pct(l.stuff_pct)}%</b>.
           </li>
           <li>
             <b>Zero vertical stretch (~20%):</b> Contrary to lazy narratives, LSU was <i>not</i> a stubborn run-run-pass staff

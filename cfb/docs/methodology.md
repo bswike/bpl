@@ -105,6 +105,41 @@ anchored to the official quarter-by-quarter scores (which do add up to every fin
 - The play-by-play file also carries win probability per play. It was not used, because it is computed from
   the same unreliable play ordering and score fields.
 
+## Plays wiped out by a penalty
+
+Every play-by-play table drops a play that a penalty wiped out (the run/pass tendencies tables keep the call, as
+their section says). `pipeline/wiped.py` decides which plays those are, for all of them.
+
+- **The feed's flag** (`penalty_no_play`) is set when a play's text says "NO PLAY". For an ordinary snap that is
+  right. A touchdown's entry also holds the try that followed it, so a flag on the extra point or the two-point try
+  marks the touchdown itself as wiped out: "... rush middle for 2 yards gain to the UGA00 TOUCHDOWN ... PENALTY VAN
+  False Start ... NO PLAY #88 B.Taylor kick attempt good". That touchdown stood; the "NO PLAY" is the first kick.
+- **The rule:** a play the feed marks wiped out stood when the feed types it as a touchdown and its text does not
+  say the touchdown was nullified. A touchdown called back by a foul on the play itself reads "TOUCHDOWN nullified
+  by penalty" (239 in the 2026 file) and stays out.
+- **How many:** 39 plays in the 2026 file: 18 touchdown passes, 18 touchdown runs, 2 sacks whose fumble the defense
+  ran back for a touchdown, and 1 kickoff return. 37 of the 38 passes, runs and sacks are in the 891 completed games
+  the tables use. The 2025 file has 12 (10 passes, 2 runs), all from 25 October 2025 on, the week ESPN's play text
+  became the stat crew's wording, and every one of the 51 is in that wording. The files from 2004 to 2024 have no
+  pass, run or sack the rule changes. (They have one play it reads wrongly, a 2014 punt return typed as a touchdown
+  and flagged, whose points came off; no table counts punt returns.)
+- **Checked against the scoreboard** every time the tables are built (`wiped_by_penalty` in `meta.json`): each of
+  the 39 put 6 to 8 points on the board that never came off, and the one play typed as a touchdown whose text says
+  "nullified" shows its points coming straight off. The running score alone picks out the same 39 plays, and every
+  per-game count changed by exactly those plays when the rule went in (2026-12-04).
+- **Against the box scores** the correction closed gaps and opened none: touchdowns of the 461 listed receivers equal
+  the box score for 457 (444 before, with 13 one short), and Clemson's and Missouri State's sack totals in the two
+  strip-sack games now match.
+- **EPA** on these plays is the feed's. Its value for any touchdown includes the try (the play ends worth 6, 7 or 8
+  points); on 4 of the 36 touchdown passes and runs it read the try that was wiped out and not the one that
+  counted, so those four are off by 1 or 2 points.
+- **Power Model.** Its play counts come from the same rule in every season. The 2025 rows of its history table were
+  rebuilt and the weights refitted when the rule went in (12 plays in 11 games): no weight moved by as much as
+  0.001 and no record against the closing line changed. That is a recomputation on corrected counts; nothing was
+  tuned or chosen from it. The restored plays of both seasons moved 2026 ratings by at most 0.10 points and eight
+  teams' rank by one place, and the restored 2026 plays moved this season's record against the closing line from
+  377-375 to 379-373.
+
 ## Passing by throw depth
 
 Built by `pipeline/passing.py` from the play-by-play (`passing_offense`, `passing_defense`, `passing_players`).
@@ -115,7 +150,8 @@ Built by `pipeline/passing.py` from the play-by-play (`passing_offense`, `passin
   text. Depth is the detail there is. "At or behind the line" holds screens, swing passes and checkdowns together
   (21% of throws, about double a charted screen rate), so it must never be labelled "screens".
 - **Pass attempts:** plays the feed flags as attempts, minus intentional grounding (typed as a sack, as in official
-  scoring) and plays wiped out by a penalty. Against the box scores: within one attempt in 98.7% of team-games,
+  scoring) and plays wiped out by a penalty (a touchdown pass stays when the flag came on the try; see the section
+  above). Against the box scores: within one attempt in 98.7% of team-games,
   FBS season total 45,451 against 45,541 (0.2% low), largest team gap 2.5% (Navy, 3 attempts). The gaps are
   penalties that leave a play standing, which the feed types as "Penalty".
 - **Repeated plays:** a stat correction sometimes enters a play twice (same sequence number, down, distance and
@@ -145,13 +181,56 @@ Built by `pipeline/passing.py` from the play-by-play (`passing_offense`, `passin
 - **Checked:** an independent recount from the play-by-play for Georgia, Auburn and Air Force matches the tables
   (attempts, completion rate, yards per attempt, EPA, bucket counts, air share, YAC, and the defensive side).
 
+## Receivers
+
+Built by `pipeline/receiving.py` from the play-by-play (`receiving_players`; the Receivers view of /cfb/passing).
+Counts marked "in the file" cover all 899 games in the play-by-play file; the rest are for the 891 completed games
+through 2026-11-28 that the tables use, FCS opponents' plays included, unless they say FBS.
+
+- **What a target is:** a pass attempt (the Passing section's) whose play text names the player thrown to, "pass
+  complete short left to #28 J.Dye" or "pass incomplete deep right to #1 D.Alexander"; the feed resolves the name to
+  a player. In the file 51,274 of 53,572 attempts (95.7%) name one: 99.9% of completions and 94.9% of
+  incompletions.
+- **What a target leaves out.** No interception names the receiver it was meant for (0 of 1,286 in the file): the
+  text names the defender. About 1 incompletion in 20 names nobody (980 of 19,170 in the file). The text never says
+  a ball was thrown away, so do not call these throwaways: 116 are spikes, 143 name a defender who broke the pass
+  up, 481 more carry the stat crew's QB-hurry note and 240 say no more than where the ball went. So a receiver is
+  never charged an interception, and EPA per target (+0.29 over all targets) runs well above EPA per pass attempt
+  (+0.17). Do not set the two side by side.
+- **Stat crews** differ a little in how often they name the target of an incompletion: 84% to 100% by home stadium
+  in the file, median 95.5%, and a team's own home and away shares barely correlate (0.11), so this is the crew and
+  not the offense. It is worth a target or two in a season, far milder than the left/middle/right mark on runs.
+- **Tgt% (`tgt_share`)** is the receiver's share of his team's named targets in the games he was targeted in, so a
+  player who missed games is not marked down for them.
+- **Depth** is the Passing section's: air yards, the same eight bands and four buckets. 98.9% of targets have one.
+  Named targets split 21% at or behind the line, 43% at 1-9 yards, 21% at 10-19 and 14% at 20 or more, caught 84%,
+  68%, 54% and 38% of the time.
+- **Catch+/- (`catch_oe`):** receptions minus the receptions an average target of the same depth produces, per
+  target. The expectation is the catch rate of every named target in those games in the eight depth bands, so it
+  nets out to zero over all targets. Its baseline is higher than the Passing section's Cmp+/-, whose attempts
+  include the interceptions and the incompletions that name nobody.
+- **Position** is the feed's roster label, the one it carries most often for the player. Wide receivers take 68.5%
+  of targets, tight ends 16.5%, running backs 14.4%.
+- **Receivers** need 3 targets per game their team has played: 461 qualify (378 wide receivers, 60 tight ends, 23
+  running backs).
+- **Checked:** receptions are within one catch of the box score in 99.98% of 12,243 FBS player-games; season
+  receptions 30,882 against 30,983 (0.3% low) and yards 368,374 against 369,467. For the 461 listed receivers the
+  season's receptions equal the box score for 80% and are within one for 98.7%; touchdowns are equal for 457 and one
+  over the box score for the other 4. An independent recount from the play-by-play, taking the touchdowns that
+  stood from the scoreboard, matches the table for all 461 (targets, receptions, yards, touchdowns, EPA).
+- **Weak spots:** nothing is adjusted for opponent or for who was throwing. Yards on a
+  catch followed by a lateral, or by a foul marked from the spot, are the play's and can differ from the box
+  score's (in under 1% of player-games where the catches agree). A handful of catches carry a different player id
+  from the box score's.
+
 ## Rushing
 
 Built by `pipeline/rushing.py` from the play-by-play (`rushing_offense`, `rushing_defense`, `rushing_players`).
 
 - **What counts as a run:** a play the feed flags as a rush with a ball carrier: 54,307 in 2026. Left out: sacks (the
   feed types them separately; college box scores fold them into rushing), 948 kneel-downs, 163 snaps that got away
-  and were charged to the team, plays wiped out by a penalty, and 15 plays a stat correction entered twice. Team
+  and were charged to the team, plays wiped out by a penalty (a touchdown run stays when the flag came on the try),
+  and 15 plays a stat correction entered twice. Team
   attempts are therefore lower than the box score's.
 - **What the feed lacks:** the kind of run. Nothing marks zone, power, counter, draw, option or sweep, and a
   quarterback scramble is written exactly like a designed quarterback run.
@@ -181,6 +260,65 @@ Built by `pipeline/rushing.py` from the play-by-play (`rushing_offense`, `rushin
 - **Weak spots:** nothing is adjusted for opponent. About 0.2% of runs are typed "Penalty" by the feed although the
   play stood, and are missed.
 
+## Sacks
+
+Built by `pipeline/sacks.py` from the play-by-play (`sacks_offense`, `sacks_defense`, `sacks_passers`,
+`sacks_players`; the /cfb/sacks page). Counts marked "in the file" cover all 899 games in the play-by-play file; the
+rest are for the 891 completed games through 2026-11-28 that the tables use, FCS opponents' plays included, unless
+they say FBS.
+
+- **What the feed has and lacks.** It flags sacks and names who made them. It charts no pressures, blitzes, time to
+  throw, or who was blocking whom. A sack rate says how often a pass play ended in a sack, never why, and it cannot
+  be split between the line and the quarterback.
+- **QB hurries are not used.** The stat crews' text notes "QB hurried by" (the feed's `qb_hurry` columns) on 8.7% of
+  pass attempts in the file, almost only on throws that fall incomplete: 21% of incompletions and interceptions, 1%
+  of completions. How often a crew notes one runs from 0% to 25% of attempts by home stadium (median 8.6%). A
+  defense's rate at home and its rate away do not correlate (0.00), while the home and visiting defenses' rates in
+  the same stadium do (0.44), so a hurry count would describe the scorer, like the left/middle/right mark on runs.
+- **Pass plays** are the Success-by-down section's: a pass attempt or a sack on a play that stood, spikes left out
+  (57,026 in the file), plus the 9 sacks described below. A scramble is written exactly like a designed run, so it
+  is not a pass play, and the rate is sacks per (attempt + sack): a little above sacks per true dropback, more so
+  for a quarterback who scrambles often.
+- **A sack** is a play the feed flags as one: 3,573 in the file. That includes intentional grounding (98), which
+  official scoring also charges as a sack, crediting the defender who forced it. Counting only plays whose text says
+  "sacked" matches the box score less often.
+- **Sacks the feed does not flag:** 9 in the file. The play stood but a foul was declined or tacked on, so the feed
+  types it "Penalty", or the ball came out and was run back, so it is typed as the return; either way it carries no
+  sack flag and no play type, and the other play-by-play tables do not have it. Its text says "sacked" as the play
+  itself, before any foul, and the box score has the sack in every one of those team-games, so it is counted here as
+  a pass play and a sack: 3,582 sacks in the file, 6.3% of pass plays. A pass the feed typed as incomplete after a
+  replay reversal quotes the original "sacked" call in brackets; that is not a sack and is not counted.
+- **Sack+/- (`sack_oe`):** sacks minus the sacks an average team has on the same pass plays, per pass play. Sacks
+  come on 4.9% of first-down pass plays and 9.1% of third-down ones, 10.8% on third or fourth and 7 or more, so an
+  offense that lives in third and long is sacked more for that alone. The expectation is the rate of every pass play
+  in those games on the same down, with the yards to go in four bands (1-3, 4-6, 7-10, 11 or more). It runs from
+  2.9% on first and 1-3 to 11.0% on third and 11 or more (the fourth-down cells, with few plays, reach 14.8%), and
+  nets out to zero over all pass plays. It adjusts for down and distance only, not for opponent or score.
+- **Yards per sack** uses the feed's sack yardage (6.4 a sack). Intentional grounding and the 9 unflagged sacks
+  carry none and are left out.
+- **EPA** is cfbfastR's expected points added on the sack plays, fumbles on them included: about -1.7 a sack, -3.8
+  when the ball is lost. The ball is fumbled on 386 sacks (11%) and lost on 228. The feed does not say who forced a
+  fumble.
+- **Situations:** first and second down, third and fourth down, third or fourth with 7 or more to go, and the fourth
+  quarter with overtime. A team has as few as 25 pass plays on third or fourth and long, so a cell under 50 pass
+  plays is greyed.
+- **Defenders:** the text names one or two; a shared sack (593 in the file, 17%) counts half for each, as in the box
+  score. 38 sacks in the file (1%) name a defender the feed could not match, or nobody; they count for the team and
+  for no player. Position is the feed's roster label, and it does not use one word for an edge rusher (DE, DL, EDGE
+  and LB all appear).
+- **Quarterbacks** need 12 pass plays per game their team has played (152 qualify); **defenders** need 3 sacks (386).
+- **Checked:** against the box scores' defensive lines (the team box score has no sack column, so a defense's total
+  is the sum of its players'): FBS defenses match exactly in 97.0% of 1,655 team-games and within one in 99.8%,
+  season total 3,434 against 3,436.5. A team's season total is within one for 95% of offenses and 97% of defenses,
+  largest gap 3 (USC's defense, 21 against 24). All 137 defenders with 5 or more box-score sacks are within one; of
+  the 386 listed, 89% match exactly. An independent recount from the play-by-play, taking the plays that stood
+  from the scoreboard, matches every column of all 138 offense and 138 defense rows, pass plays, sacks and games for all 152 quarterbacks, and every count for all 386
+  defenders.
+- **Weak spots:** nothing is adjusted for opponent. Scrambles are missing from the denominator, as above. EPA on the
+  unflagged sacks is the feed's for a play it typed as a penalty, and is positive when the foul gave the offense a
+  first down. The Success-by-down notes in `meta.json` count 3,474 "sacks among pass plays": those are the flagged
+  sacks with a yardage, so intentional grounding is not in that figure.
+
 ## Run/pass tendencies
 
 Built by `pipeline/tendencies.py` from the play-by-play (`tendencies_neutral`, `tendencies_all`; the /cfb/tendencies
@@ -195,9 +333,10 @@ page). Figures below are for FBS offenses in the 891 games through 2026-11-28 un
   about 22% of runs overall but 57% of the runs on third and 7-10, where the recorded pass rate (79%) would be 91%
   if every one of those runs had been a scramble.
 - **Plays wiped out by a penalty count** when the text still describes the play ("... rush left for 7 yards ...
-  PENALTY ... Holding ... NO PLAY"): 4,452 in the file. The offense made the call, and leaving them out would drop
+  PENALTY ... Holding ... NO PLAY"): 4,414 in the file. The offense made the call, and leaving them out would drop
   every pass that drew an interference flag; counting them moves the FBS pass rate from 48.7% to 49.5%. The other
-  3,655 wiped snaps are pre-snap fouls with no play to count. Play counts here are therefore higher than the Passing
+  3,654 wiped snaps are pre-snap fouls with no play to count. A touchdown the feed marks wiped out for a flag on the
+  try is not one of these: it stood (see "Plays wiped out by a penalty"). Play counts here are therefore higher than the Passing
   page's attempts plus sacks plus the Rushing page's runs.
 - **Neutral situations** are quarters 1-3 with the margin within 14 at the snap, outside the last two minutes of
   the second quarter. The score and the clock move the mix far more than preference does: on first and 10 in the
@@ -237,11 +376,12 @@ page). Figures below are for FBS offenses in the 891 games through 2026-11-28 un
   protan/deutan, 16.0 unsimulated).
 - **Checked:** a play-by-play recount in plain Python for Georgia, Air Force, Hawai'i, Notre Dame, Alabama, Auburn,
   Army and TCU matches both tables on plays, the pass rate overall and in all seven groups, the fourth-down go
-  rate, fourth-and-1-2 tries and their pass rate, and the shotgun columns. Runs that stood number 59,408 in the file
-  against the rushing tables' 59,411 (two snaps with no distance to go and one garbled row the feed types as a
+  rate, fourth-and-1-2 tries and their pass rate, and the shotgun columns. Runs that stood number 59,426 in the file
+  against the rushing tables' 59,429 (two snaps with no distance to go and one garbled row the feed types as a
   punt). Passes that stood reconcile with the
-  Passing page: 53,552 attempts on downs 1-4, minus 116 spikes, plus 3,571 sacks and other dropbacks that ended
-  without an attempt, is 57,007. Pass+/- nets to zero across FBS (asserted in the build and in the site's tests).
+  Passing page: 53,570 of its 53,572 attempts (one snap has no distance to go, and one touchdown pass the feed does
+  not flag as a pass play), minus 116 spikes and one garbled row the feed types as a punt, plus the 3,573 flagged
+  sacks, is 57,026. Pass+/- nets to zero across FBS (asserted in the build and in the site's tests).
   The build gives identical tables from the cached counts in `data/derived/tendencies_by_game.csv` without the
   play-by-play file.
 - **Weak spots:** nothing is adjusted for opponent or field position. Neutral situations keep a little over half
@@ -254,20 +394,20 @@ success rows in the team stat profile). It answers how good an offense is, and h
 passing in each down-and-distance spot.
 
 - **Plays:** the ones the tendencies tables count (`read_plays` in `tendencies.py`, shared so the two cannot drift),
-  minus the plays wiped out by a penalty, which have no result: 116,414 in the file, 59,408 runs and 57,006 pass
-  plays. A pass play is a pass attempt or a sack (3,472 sacks), so these numbers are per pass play, not per attempt
+  minus the plays wiped out by a penalty, which have no result: 116,452 in the file, 59,426 runs and 57,026 pass
+  plays. A pass play is a pass attempt or a sack (3,474 sacks), so these numbers are per pass play, not per attempt
   as in the passing tables. A quarterback scramble is written like a designed run and is a run here too.
 - **Success:** the play gained 50% of the yards to go on first down, 70% on second, all of them on third or fourth,
   or scored a touchdown for the offense. Yards are rushing yards on a run, receiving yards on a completion, the loss
   on a sack and nothing on an incompletion or an interception. A first down handed over by a penalty is not a
-  success. FBS offenses succeed on 43.4% of plays (44.7% of runs, 42.0% of pass plays); FBS defenses allow 41.6%,
+  success. FBS offenses succeed on 43.4% of plays (44.7% of runs, 42.0% of pass plays); FBS defenses allow 41.7%,
   lower because they also face FCS offenses.
-- **By down and distance** (FBS offenses, run / pass play): 1st and 10, 41.8% / 48.2%; 2nd and 1-3, 67.9% / 55.4%;
+- **By down and distance** (FBS offenses, run / pass play): 1st and 10, 41.8% / 48.2%; 2nd and 1-3, 68.0% / 55.4%;
   2nd and 4-6, 50.2% / 51.8%; 2nd and 7 or more, 30.4% / 37.1%; 3rd and 1-2, 72.5% / 57.4%; 3rd and 3-6, 49.1% /
   43.4%; 3rd and 7 or more, 22.5% / 25.8%.
-- **Conversions:** on third and fourth down success is a conversion. FBS offenses convert 40.6% of third downs and
-  54.2% of the fourth downs they go for. Against the box scores: third-down attempts 21,999 against 22,112 (the box
-  also counts kneel-downs and spikes) and conversions 8,940 against 8,903, within one in 98.4% and 99.8% of 1,655
+- **Conversions:** on third and fourth down success is a conversion. FBS offenses convert 40.7% of third downs and
+  54.2% of the fourth downs they go for. Against the box scores: third-down attempts 22,004 against 22,112 (the box
+  also counts kneel-downs and spikes) and conversions 8,945 against 8,903, within one in 98.5% and 99.8% of 1,655
   team-games. The feed's own first-down flag is not used: it leaves out touchdowns and marks only 34.5% of third
   downs converted.
 - **Every snap counts**, as in the passing and rushing tables: there is no neutral-situations version. EPA is
@@ -279,7 +419,7 @@ passing in each down-and-distance spot.
   under simulated colour blindness (the target is 8), so the page relies on ranks and the team profile strips.
 - **Checked:** a play-by-play recount in plain Python for eight offenses and eight defenses (Georgia, Air Force,
   Hawai'i, Notre Dame, Texas, Auburn, Colorado State, New Mexico) matches all 41 columns. Runs and their successes
-  equal the rushing tables' (59,408 against 59,411 runs, 26,062 against 26,064 successes; the difference is the
+  equal the rushing tables' (59,426 against 59,429 runs, 26,080 against 26,082 successes; the difference is the
   three rows described under tendencies), and no team's run success rate differs from the Rushing page's by more
   than 0.15 points. The build gives identical tables from `data/derived/downs_by_game.csv` without the play-by-play
   file, and the refactor that shares `read_plays` left the tendencies cache byte-for-byte unchanged.
@@ -422,8 +562,8 @@ Built by `pipeline/availability.py` for the "Who played" block on team pages and
 - **Checked against reports.** Florida 2026: the rules flag Aaron Philo out at Texas, a change inside the Georgia
   game and Vernell Brown III out from the Missouri game on. The AP reported a throwing-shoulder injury for Philo
   late against South Carolina, his benching in the second quarter against Georgia, and a knee sprain for Brown
-  against Ole Miss. The file's projections reproduce the published model: an average miss of 12.23 over the 607
-  FBS games of weeks 4-13, against 12.24 on the model page (the file rounds each game).
+  against Ole Miss. The file's projections reproduce the published model: an average miss of 12.24 over the 607
+  FBS games of weeks 4-13, as on the model page (12.236 against 12.238; the file rounds each game).
 - **Weak spots.** An average over hundreds of team-games says little about one player: a single game lands about
   16 points from its projection on its own. Absences are not random. A quarterback is often lost in a game that
   is already going badly (the game before a first absence averages about 6 points under its projection), and

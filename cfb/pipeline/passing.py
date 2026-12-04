@@ -5,8 +5,9 @@ caught or aimed. That gives air yards: how far past the line of scrimmage the ba
 turns the play-by-play file into pass attempts with a depth and adds them up by offense, defense and passer.
 
 Pass attempts: plays the feed flags as an attempt, minus intentional grounding (the feed types it as a sack,
-as official scoring does) and minus plays wiped out by a penalty. Season totals land within about 0.2% of the
-box scores; single games can be off by one where a penalty leaves the play standing.
+as official scoring does) and minus plays wiped out by a penalty. A touchdown pass is not wiped out by a flag on
+the try that followed it, whatever the feed's flag says (pipeline/wiped.py). Season totals land within about 0.2%
+of the box scores; single games can be off by one where a penalty leaves the play standing.
 
 Depth of a throw:
 - Completions and incompletions use the feed's `air_yards` (spot caught or thrown to, minus the line of scrimmage).
@@ -28,6 +29,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from wiped import wiped_out
 
 PBP_COLUMNS = [
     "game_id", "game_play_number", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone",
@@ -77,7 +80,7 @@ def build_passing(pbp_path):
     """
     d = pd.read_parquet(pbp_path, columns=PBP_COLUMNS).sort_values(["game_id", "game_play_number"])
     same_play = ["game_id", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone", "pos_team_id", "type.text"]
-    is_pass = (d.pass_attempt == 1) & (d["type.text"] != "Sack") & (d.penalty_no_play != True)  # noqa: E712
+    is_pass = (d.pass_attempt == 1) & (d["type.text"] != "Sack") & ~wiped_out(d)
     repeated = d.duplicated(same_play, keep="last")
     p = d[is_pass & ~repeated].copy()
     notes = {"games": int(p.game_id.nunique()), "attempts": int(len(p)), "repeated_plays_dropped": int((is_pass & repeated).sum())}

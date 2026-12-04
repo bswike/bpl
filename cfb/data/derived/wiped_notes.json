@@ -1,0 +1,13 @@
+{
+  "touchdowns_marked_wiped_out": 40,
+  "counted_as_standing": 39,
+  "standing_whose_points_stayed_on_the_scoreboard": 39,
+  "left_wiped_out": 1,
+  "left_wiped_out_whose_points_stayed_on_the_scoreboard": 0,
+  "standing_by_type": {
+    "Passing": 18,
+    "Rushing": 18,
+    "Fumble Recovery (Opponent)": 2,
+    "Kickoff Return": 1
+  }
+}

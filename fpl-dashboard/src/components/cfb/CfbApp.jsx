@@ -20,6 +20,7 @@ const Player = lazy(() => import('./Player'));
 const PowerModel = lazy(() => import('./PowerModel.jsx')); // with its extension: on a Mac './PowerModel' finds powerModel.js
 const Resume = lazy(() => import('./Resume'));
 const Rushing = lazy(() => import('./Rushing'));
+const Sacks = lazy(() => import('./Sacks'));
 const Signals = lazy(() => import('./Signals'));
 const Team = lazy(() => import('./Team'));
 const Tendencies = lazy(() => import('./Tendencies'));
@@ -41,6 +42,7 @@ const NAV = [
   ['/cfb/control', 'Game Control'],
   ['/cfb/passing', 'Passing'],
   ['/cfb/rushing', 'Rushing'],
+  ['/cfb/sacks', 'Sacks'],
   ['/cfb/tendencies', 'Tendencies'],
   ['/cfb/downs', 'Down & Distance'],
   ['/cfb/signals', 'Signals'],
@@ -94,6 +96,7 @@ export default function CfbApp() {
             <Route path="control" element={<Control />} />
             <Route path="passing" element={<Passing />} />
             <Route path="rushing" element={<Rushing />} />
+            <Route path="sacks" element={<Sacks />} />
             <Route path="tendencies" element={<Tendencies />} />
             <Route path="downs" element={<Downs />} />
             <Route path="signals" element={<Signals />} />

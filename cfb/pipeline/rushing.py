@@ -2,8 +2,9 @@
 
 A run here is a play the feed flags as a rush with a ball carrier. Not counted: sacks (the feed types them
 separately; college box scores fold them into rushing), kneel-downs, snaps that got away and were charged to
-the team, and plays wiped out by a penalty. A stat correction sometimes enters a play twice (same sequence
-number, down, distance and spot); the last entry is kept.
+the team, and plays wiped out by a penalty (a touchdown run is not wiped out by a flag on the try that followed
+it, whatever the feed's flag says: pipeline/wiped.py). A stat correction sometimes enters a play twice (same
+sequence number, down, distance and spot); the last entry is kept.
 
 What the feed lacks: the kind of run. There is no label for zone, power, counter, draw, option or sweep, and a
 quarterback scramble is written exactly like a designed quarterback run. The text does say left, middle or
@@ -28,6 +29,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from wiped import wiped_out
+
 PBP_COLUMNS = [
     "game_id", "game_play_number", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone",
     "pos_team_id", "def_pos_team_id", "type.text", "text", "rush", "pass", "kneel_down", "penalty_no_play",
@@ -43,7 +46,7 @@ def build_rushing(pbp_path):
     """Return (per-game sums, notes): one row per game, offense, defense and ball carrier."""
     d = pd.read_parquet(pbp_path, columns=PBP_COLUMNS).sort_values(["game_id", "game_play_number"])
     same_play = ["game_id", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone", "pos_team_id", "type.text"]
-    is_run = (d["rush"] == 1) & (d["pass"] != 1) & (d.penalty_no_play != True)  # noqa: E712
+    is_run = (d["rush"] == 1) & (d["pass"] != 1) & ~wiped_out(d)
     repeated = d.duplicated(same_play, keep="last")
     r = d[is_run & ~repeated]
     kneel = r.kneel_down == True  # noqa: E712

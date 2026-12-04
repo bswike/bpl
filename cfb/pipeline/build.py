@@ -21,10 +21,16 @@ from downs import build_downs, downs_tables  # noqa: E402
 from game_control import build_game_control  # noqa: E402
 from passing import BUCKET_LABELS, MIN_ATT_PER_TEAM_GAME, box_check, build_passing, passing_tables  # noqa: E402
 from ratings import ratings  # noqa: E402
+from receiving import MIN_TGT_PER_TEAM_GAME, build_receiving, receiving_tables  # noqa: E402
+from receiving import box_check as receiving_box_check  # noqa: E402
 from rushing import MIN_CARRIES_PER_TEAM_GAME, QB_MIN_PASS_ATT, build_rushing, rushing_tables  # noqa: E402
 from rushing import box_check as rushing_box_check  # noqa: E402
+from sacks import MIN_PLAYS_PER_TEAM_GAME as SACK_MIN_PLAYS_PER_TEAM_GAME  # noqa: E402
+from sacks import MIN_SACKS, build_sacks, sacks_tables  # noqa: E402
+from sacks import box_check as sacks_box_check  # noqa: E402
 from schema import SCHEMA  # noqa: E402
 from tendencies import GROUP_LABELS, NEUTRAL_LABEL, build_tendencies, shotgun_check, tendency_tables  # noqa: E402
+from wiped import scoreboard_check as wiped_scoreboard_check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW, MANUAL, DERIVED = ROOT / "data" / "raw", ROOT / "data" / "manual", ROOT / "data" / "derived"
@@ -233,6 +239,15 @@ def main():
     gc_games = gc_games[gc_games.game_id.isin(set(done.id.astype(int)))]
     gc = {(int(r.game_id), int(r.team_id)): r for r in gc_games.itertuples()}
 
+    # ---------------------------------------------------------------- plays wiped out by a penalty: the rule every table below uses, against the scoreboard
+    wiped_cache = DERIVED / "wiped_notes.json"
+    if pbp_path.exists():
+        wiped_cache.write_text(json.dumps(wiped_scoreboard_check(pbp_path), indent=2))
+    wiped_notes = json.loads(wiped_cache.read_text())
+    if (wiped_notes["standing_whose_points_stayed_on_the_scoreboard"] != wiped_notes["counted_as_standing"]
+            or wiped_notes["left_wiped_out_whose_points_stayed_on_the_scoreboard"]):
+        warn(f"the rule for touchdowns the feed marks as wiped out disagrees with the scoreboard: {wiped_notes}; read pipeline/wiped.py and check those plays")
+
     # ---------------------------------------------------------------- passing by throw depth (per game, cached the same way)
     pass_cache = DERIVED / "passing_by_game.csv"
     if pbp_path.exists():
@@ -309,6 +324,49 @@ def main():
     if abs(down_notes["runs"] - runs_in_rushing) > 0.001 * runs_in_rushing or abs(down_notes["run_successes"] - rushing_in_file.succ) > 0.001 * rushing_in_file.succ:
         warn(f"down-and-distance counts {down_notes['runs']} runs and {down_notes['run_successes']} successes where the rushing tables count "
              f"{runs_in_rushing} and {int(rushing_in_file.succ)}; the two no longer agree on a run or on success")
+
+    # ---------------------------------------------------------------- receivers: the passing tables' throws by who was thrown to (same pattern)
+    recv_cache = DERIVED / "receiving_by_game.csv"
+    if pbp_path.exists():
+        recv_sums, recv_notes = build_receiving(pbp_path)
+        recv_sums.to_csv(recv_cache, index=False)
+        (DERIVED / "receiving_notes.json").write_text(json.dumps(recv_notes, indent=2))
+    recv_sums = pd.read_csv(recv_cache, keep_default_na=False)
+    recv_notes = json.loads((DERIVED / "receiving_notes.json").read_text())
+    missing = set(done.id.astype(int)) - set(recv_sums.game_id.astype(int))
+    assert not missing, f"{len(missing)} completed games have no receiving numbers; run pipeline/fetch_raw.sh and rebuild"
+    recv_sums = recv_sums[recv_sums.game_id.isin(set(done.id.astype(int)))]
+    recv_players, recv_overall = receiving_tables(recv_sums, set(fbs), name)
+    recv_box = receiving_box_check(recv_sums, RAW / "box" / f"player_box_{SEASON}.parquet", set(fbs))
+    if recv_box and recv_box["player_games_within_one_catch"] < 0.98:
+        warn(f"only {recv_box['player_games_within_one_catch']:.1%} of receivers' games match the box score within a catch; check the play-by-play feed")
+    # its throws are the Passing page's attempts
+    if recv_notes["attempts"] != pass_notes["attempts"] or recv_notes["interceptions"] != pass_notes["interceptions"]:
+        warn(f"receiving counts {recv_notes['attempts']} attempts and {recv_notes['interceptions']} interceptions where the passing tables count "
+             f"{pass_notes['attempts']} and {pass_notes['interceptions']}; the two no longer define a pass attempt the same way")
+
+    # ---------------------------------------------------------------- sacks: taken, made, and by whom (same pattern, two caches)
+    sack_cache, sacker_cache = DERIVED / "sacks_by_game.csv", DERIVED / "sackers_by_game.csv"
+    if pbp_path.exists():
+        sack_sums, sack_credits, sack_notes = build_sacks(pbp_path)
+        sack_sums.to_csv(sack_cache, index=False)
+        sack_credits.to_csv(sacker_cache, index=False)
+        (DERIVED / "sacks_notes.json").write_text(json.dumps(sack_notes, indent=2))
+    sack_sums = pd.read_csv(sack_cache, keep_default_na=False)
+    sack_credits = pd.read_csv(sacker_cache, keep_default_na=False)
+    sack_notes = json.loads((DERIVED / "sacks_notes.json").read_text())
+    missing = set(done.id.astype(int)) - set(sack_sums.game_id.astype(int))
+    assert not missing, f"{len(missing)} completed games have no sack numbers; run pipeline/fetch_raw.sh and rebuild"
+    sack_sums = sack_sums[sack_sums.game_id.isin(set(done.id.astype(int)))]
+    sack_credits = sack_credits[sack_credits.game_id.isin(set(done.id.astype(int)))]
+    sack_offense, sack_defense, sack_passers, sack_players, sack_overall = sacks_tables(sack_sums, sack_credits, set(fbs), name)
+    sack_box = sacks_box_check(sack_sums, sack_credits, RAW / "box" / f"player_box_{SEASON}.parquet", set(fbs))
+    if sack_box and sack_box["team_games_within_one"] < 0.98:
+        warn(f"only {sack_box['team_games_within_one']:.1%} of team-games match the box score's sacks within one; check the play-by-play feed")
+    # its pass plays are the Down & Distance page's, plus the few sacks the feed leaves without a flag or a play type
+    if sack_notes["pass_plays"] - sack_notes["sacks_the_feed_did_not_flag"] != down_notes["pass_plays"]:
+        warn(f"sacks counts {sack_notes['pass_plays'] - sack_notes['sacks_the_feed_did_not_flag']} flagged pass plays where down-and-distance counts "
+             f"{down_notes['pass_plays']}; the two no longer define a pass play the same way")
 
     # ---------------------------------------------------------------- records and the game log
     def blank():
@@ -481,7 +539,9 @@ def main():
               "passing_offense": pass_offense, "passing_defense": pass_defense, "passing_players": pass_players,
               "rushing_offense": rush_offense, "rushing_defense": rush_defense, "rushing_players": rush_players,
               "tendencies_neutral": tend_neutral, "tendencies_all": tend_all,
-              "downs_offense": downs_offense, "downs_defense": downs_defense}
+              "downs_offense": downs_offense, "downs_defense": downs_defense,
+              "receiving_players": recv_players,
+              "sacks_offense": sack_offense, "sacks_defense": sack_defense, "sacks_passers": sack_passers, "sacks_players": sack_players}
     nullable_ints = {"conf_w", "conf_l", "ap_rank", "ap_points", "ap_best_rank", "cfp_rank", "top50_rank", "biggest_deficit_overcome", "biggest_lead_lost",
                      "opp_talent_rank", "opp_cur_rank", "opp_id", "ap_rank_in", "cfp_rank_in", "points", "first_place_votes"}
     OUT_CSV.mkdir(parents=True, exist_ok=True)
@@ -539,6 +599,26 @@ def main():
                           "that stood. Success is 50% of the yards to go on first down, 70% on second, all of them on third or "
                           "fourth, or a touchdown; on third and fourth down that is a conversion. The play counts above cover every "
                           "game in the file; 'fbs' has one row for FBS offenses and one for FBS defenses, with the tables' columns."},
+        "wiped_by_penalty": {**wiped_notes,
+                             "note": "The feed marks a touchdown as wiped out by a penalty when the flag came on the extra point or "
+                                     "two-point try that followed it. Every play-by-play table counts those touchdowns: a play the "
+                                     "feed marks wiped out stood when it is typed as a touchdown and its text does not say the "
+                                     "touchdown was nullified. The counts cover every game in the file and are checked against "
+                                     "the running score: a touchdown that stood puts 6 to 8 points on the board that never come off."},
+        "receiving": {**recv_notes, "overall": recv_overall, "min_targets_per_team_game": MIN_TGT_PER_TEAM_GAME, "box_score_check": recv_box,
+                      "note": "A target is a pass attempt whose play text names the player thrown to. An interception names the defender, "
+                              "never the intended receiver, and about 1 incompletion in 20 names nobody (spikes, and throws the stat "
+                              "crew gave no receiver for), so those are no one's target. Depth and buckets are the passing tables'. "
+                              "The counts above cover every game in the "
+                              "file; 'overall' covers every named target in these games, FCS opponents' included."},
+        "sacks": {**sack_notes, "overall": sack_overall, "min_pass_plays_per_team_game": SACK_MIN_PLAYS_PER_TEAM_GAME, "min_sacks": MIN_SACKS,
+                  "box_score_check": sack_box,
+                  "note": "Sacks per pass play (attempts plus sacks, on plays that stood; a scramble is written as a run). A sack is a "
+                          "play the feed flags as one, intentional grounding included, as in official scoring, plus the few whose "
+                          "text says 'sacked' that the feed leaves without a flag or a play type. A shared sack counts half for "
+                          "each defender. The feed charts no pressures, blitzes or blocking, and its QB-hurry note follows the home "
+                          "stat crew, so neither is here. The counts above cover every game in the file; 'overall' covers every "
+                          "pass play in these games, FCS opponents' included."},
         "sources": {
             "games_and_polls": "ESPN data via https://github.com/sportsdataverse/cfbfastR-cfb-raw and https://github.com/sportsdataverse/cfbfastR-cfb-data",
             "play_by_play": "ESPN play-by-play via https://github.com/sportsdataverse/cfbfastR-cfb-data",

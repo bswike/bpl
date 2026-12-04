@@ -504,9 +504,11 @@ def main():
             "l_int": il,
         })
 
-    # Coaching & play-calling audit vs FBS
+    # Coaching & play-calling audit vs FBS. The ranks quoted in the first note are computed like the row's own
+    # rank: other teams' numbers move a rank without Florida's changing.
+    uf_rank = lambda col: int((sig_df[col] > float(sig_uf[col])).sum() + 1)
     audit_spec = [
-        ("d1_pass_rate", "1st & 10 neutral pass rate", "pct", "Stubbornly run-heavy (#110 of 138) despite passing at 51.8% success (#36) vs rushing at 40.0% (#85)."),
+        ("d1_pass_rate", "1st & 10 neutral pass rate", "pct", f"Stubbornly run-heavy (#{uf_rank('d1_pass_rate')} of 138) despite passing at 51.8% success (#{uf_rank('d1_pass_succ')}) vs rushing at 40.0% (#{uf_rank('d1_run_succ')})."),
         ("first_down_leak", "1st-down play-calling leak", "pct", "18th-worst play-calling leak in FBS — left free early-down efficiency on the table every Saturday."),
         ("behind_share", "Behind-the-line / LOS throw share", "pct", "#5 highest screen/LOS throw rate in America (nearly 3 in 10 passes!)."),
         ("pass_mix", "Pass depth mix value (EPA/att)", "epa", "#134 of 138 in FBS — one of the 5 most conservative throw-depth profiles in college football."),

@@ -640,12 +640,13 @@ def predict(ta: dict, tb: dict, site: str, home_edge: float) -> dict:
     parts = {k: round(ta[f"{k}_part"] - tb[f"{k}_part"], 2) for k in ("results", "plays", "prior")}
     parts["hfa"] = round(hf * home_edge, 2)
     margin = round(parts["results"] + parts["plays"] + parts["prior"] + parts["hfa"], 2)
+    half_up = lambda x, per: math.floor(x * per + 0.5) / per     # halves round up as Math.round does; round() sends 62.25 to 62.2
     return {
         "margin": margin,
-        "spread": math.floor(-margin * 2.0 + 0.5) / 2.0,     # nearest half point, halves rounding up as Math.round does
+        "spread": half_up(-margin, 2.0),                     # nearest half point
         "win_prob": round(E.win_prob(margin), 4),
-        "pace_a": round(0.5 * ta["vec"]["pace_o"] + 0.5 * tb["vec"]["pace_d"], 1),
-        "pace_b": round(0.5 * tb["vec"]["pace_o"] + 0.5 * ta["vec"]["pace_d"], 1),
+        "pace_a": half_up(0.5 * ta["vec"]["pace_o"] + 0.5 * tb["vec"]["pace_d"], 10.0),
+        "pace_b": half_up(0.5 * tb["vec"]["pace_o"] + 0.5 * ta["vec"]["pace_d"], 10.0),
         "parts": parts,
     }
 

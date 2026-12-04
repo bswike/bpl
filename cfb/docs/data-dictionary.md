@@ -614,6 +614,157 @@ The same columns as downs_offense for each FBS defense: every number is what opp
 | `d4_plays` | Fourth-down plays: the ones the offense went for. |
 | `d4_conv_pct` | Fourth-down conversion rate on those plays (0-1). Empty when there were none. |
 
+## receiving_players
+
+Receivers on FBS teams with at least 3 targets per game their team has played (meta.json receiving.min_targets_per_team_game), from play-by-play (pipeline/receiving.py). The same throws, depths and buckets as the passing tables, counted by who was thrown to. Not adjusted for opponent or for who was throwing.
+
+461 rows.
+
+| Column | Meaning |
+|---|---|
+| `athlete_id` | ESPN athlete id, as in the player pages. |
+| `player` | Receiver's name. |
+| `pos` | Position, as the feed's roster lists him (WR, TE, RB ...). |
+| `team_id` | ESPN team id of his team. |
+| `team` | Short team name. |
+| `games` | Games in which he was targeted at least once. |
+| `tgt_share` | His share of his team's targets in those games (0-1). |
+| `tgt` | Targets: pass attempts whose play text names him as the player thrown to. An interception names the defender, never the intended receiver, and about 1 incompletion in 20 names nobody (spikes, and throws the stat crew gave no receiver for), so those are no one's target. |
+| `rec` | Receptions. |
+| `catch_pct` | Catch rate: receptions per target (0-1). |
+| `yds` | Receiving yards. |
+| `ypt` | Receiving yards per target. |
+| `td` | Touchdown catches. |
+| `epa` | Expected points added per target (ESPN-derived EPA from cfbfastR). No interception is charged to a receiver, so this runs higher than a passer's EPA per attempt. |
+| `depth_tgt` | Targets with a known depth. The rest (about 1 touchdown catch in 9, where ESPN's scoring sentence replaces the play text) count in tgt, rec, yds and epa but in none of the depth columns. |
+| `catch_oe` | Catch rate over expected (-1 to 1): receptions minus the receptions an average target of the same depth produces, per target with a known depth. The expectation is the catch rate of every named target in the file in eight depth bands (5 air yards wide up to 20, then 20-29 and 30+). |
+| `adot` | Average depth of target: mean air yards per target with a known depth. Air yards run from the line of scrimmage to where the ball was caught or aimed. |
+| `yac` | Yards after the catch per reception. |
+| `behind_tgt` | Targets thrown at or behind the line of scrimmage (air yards of 0 or less: screens, swing passes and checkdowns together). |
+| `behind_share` | Share of his targets with a known depth that were thrown at or behind the line of scrimmage (air yards of 0 or less: screens, swing passes and checkdowns together) (0-1). |
+| `behind_catch_pct` | Catch rate on targets at or behind the line of scrimmage (air yards of 0 or less: screens, swing passes and checkdowns together) (0-1). |
+| `behind_epa` | Expected points added per target on throws at or behind the line of scrimmage (air yards of 0 or less: screens, swing passes and checkdowns together). |
+| `short_tgt` | Targets thrown 1-9 yards past the line. |
+| `short_share` | Share of his targets with a known depth that were thrown 1-9 yards past the line (0-1). |
+| `short_catch_pct` | Catch rate on targets 1-9 yards past the line (0-1). |
+| `short_epa` | Expected points added per target on throws 1-9 yards past the line. |
+| `mid_tgt` | Targets thrown 10-19 yards past the line. |
+| `mid_share` | Share of his targets with a known depth that were thrown 10-19 yards past the line (0-1). |
+| `mid_catch_pct` | Catch rate on targets 10-19 yards past the line (0-1). |
+| `mid_epa` | Expected points added per target on throws 10-19 yards past the line. |
+| `deep_tgt` | Targets thrown 20 or more yards past the line. |
+| `deep_share` | Share of his targets with a known depth that were thrown 20 or more yards past the line (0-1). |
+| `deep_catch_pct` | Catch rate on targets 20 or more yards past the line (0-1). |
+| `deep_epa` | Expected points added per target on throws 20 or more yards past the line. |
+
+## sacks_offense
+
+Sacks taken by each FBS offense, from play-by-play (pipeline/sacks.py). Not adjusted for opponent or score. Sacks are the only pass-rush result used: the feed charts no pressures, blitzes or blocking, and its QB-hurry note follows the home stat crew.
+
+138 rows.
+
+| Column | Meaning |
+|---|---|
+| `team_id` | ESPN team id. |
+| `team` | Short team name. |
+| `games` | Games played; for a quarterback, games in which he had a pass play. |
+| `plays` | Pass plays: pass attempts plus sacks on plays that stood, spikes left out (the Down & Distance page's pass plays, plus the few sacks the feed leaves without a play type). A scramble is written as a run and is not in here. |
+| `sacks` | Sacks: plays the feed flags as one, plus the few it types as a penalty or a return whose text says the quarterback was sacked. Intentional grounding counts, as in official scoring. |
+| `sack_pct` | Sacks per pass play (0-1). |
+| `sack_oe` | Sack rate over expected (-1 to 1): sacks minus the sacks an average team has on the same pass plays, per pass play. The expectation is the sack rate of every pass play in the file on the same down, with the yards to go in four bands (1-3, 4-6, 7-10, 11 or more). |
+| `yds_per_sack` | Yards lost per sack, over the sacks that carry a yardage (intentional grounding and the sacks the feed does not flag carry none). |
+| `epa_pg` | Expected points added on sack plays, per game (ESPN-derived EPA from cfbfastR). Negative, since a sack costs the offense; fumbles on those sacks are in it. |
+| `fum` | Sacks on which the ball was fumbled. |
+| `fum_lost` | Of those, fumbles the offense lost. |
+| `early_plays` | Pass plays on first and second down. |
+| `early_sack_pct` | Sacks per pass play on first and second down (0-1). |
+| `third_plays` | Pass plays on third and fourth down. |
+| `third_sack_pct` | Sacks per pass play on third and fourth down (0-1). |
+| `long_plays` | Pass plays on third or fourth down with 7 or more yards to go. |
+| `long_sack_pct` | Sacks per pass play on third or fourth down with 7 or more yards to go (0-1). |
+| `late_plays` | Pass plays in the fourth quarter and overtime. |
+| `late_sack_pct` | Sacks per pass play in the fourth quarter and overtime (0-1). |
+
+## sacks_defense
+
+The same columns as sacks_offense for each FBS defense: every number is what happened to opposing passers against this team (FCS opponents included).
+
+138 rows.
+
+| Column | Meaning |
+|---|---|
+| `team_id` | ESPN team id. |
+| `team` | Short team name. |
+| `games` | Games played; for a quarterback, games in which he had a pass play. |
+| `plays` | Pass plays: pass attempts plus sacks on plays that stood, spikes left out (the Down & Distance page's pass plays, plus the few sacks the feed leaves without a play type). A scramble is written as a run and is not in here. |
+| `sacks` | Sacks: plays the feed flags as one, plus the few it types as a penalty or a return whose text says the quarterback was sacked. Intentional grounding counts, as in official scoring. |
+| `sack_pct` | Sacks per pass play (0-1). |
+| `sack_oe` | Sack rate over expected (-1 to 1): sacks minus the sacks an average team has on the same pass plays, per pass play. The expectation is the sack rate of every pass play in the file on the same down, with the yards to go in four bands (1-3, 4-6, 7-10, 11 or more). |
+| `yds_per_sack` | Yards lost per sack, over the sacks that carry a yardage (intentional grounding and the sacks the feed does not flag carry none). |
+| `epa_pg` | Expected points added on sack plays, per game (ESPN-derived EPA from cfbfastR). Negative, since a sack costs the offense; fumbles on those sacks are in it. |
+| `fum` | Sacks on which the ball was fumbled. |
+| `fum_lost` | Of those, fumbles the offense lost. |
+| `early_plays` | Pass plays on first and second down. |
+| `early_sack_pct` | Sacks per pass play on first and second down (0-1). |
+| `third_plays` | Pass plays on third and fourth down. |
+| `third_sack_pct` | Sacks per pass play on third and fourth down (0-1). |
+| `long_plays` | Pass plays on third or fourth down with 7 or more yards to go. |
+| `long_sack_pct` | Sacks per pass play on third or fourth down with 7 or more yards to go (0-1). |
+| `late_plays` | Pass plays in the fourth quarter and overtime. |
+| `late_sack_pct` | Sacks per pass play in the fourth quarter and overtime (0-1). |
+
+## sacks_passers
+
+The same columns for each quarterback on an FBS team with at least 12 pass plays per game his team has played (meta.json sacks.min_pass_plays_per_team_game): the sacks he took.
+
+152 rows.
+
+| Column | Meaning |
+|---|---|
+| `athlete_id` | ESPN athlete id, as in the player pages. |
+| `player` | Quarterback's name. |
+| `team_id` | ESPN team id of his team. |
+| `team` | Short team name. |
+| `games` | Games played; for a quarterback, games in which he had a pass play. |
+| `plays` | Pass plays: pass attempts plus sacks on plays that stood, spikes left out (the Down & Distance page's pass plays, plus the few sacks the feed leaves without a play type). A scramble is written as a run and is not in here. |
+| `sacks` | Sacks: plays the feed flags as one, plus the few it types as a penalty or a return whose text says the quarterback was sacked. Intentional grounding counts, as in official scoring. |
+| `sack_pct` | Sacks per pass play (0-1). |
+| `sack_oe` | Sack rate over expected (-1 to 1): sacks minus the sacks an average team has on the same pass plays, per pass play. The expectation is the sack rate of every pass play in the file on the same down, with the yards to go in four bands (1-3, 4-6, 7-10, 11 or more). |
+| `yds_per_sack` | Yards lost per sack, over the sacks that carry a yardage (intentional grounding and the sacks the feed does not flag carry none). |
+| `epa_pg` | Expected points added on sack plays, per game (ESPN-derived EPA from cfbfastR). Negative, since a sack costs the offense; fumbles on those sacks are in it. |
+| `fum` | Sacks on which the ball was fumbled. |
+| `fum_lost` | Of those, fumbles the offense lost. |
+| `early_plays` | Pass plays on first and second down. |
+| `early_sack_pct` | Sacks per pass play on first and second down (0-1). |
+| `third_plays` | Pass plays on third and fourth down. |
+| `third_sack_pct` | Sacks per pass play on third and fourth down (0-1). |
+| `long_plays` | Pass plays on third or fourth down with 7 or more yards to go. |
+| `long_sack_pct` | Sacks per pass play on third or fourth down with 7 or more yards to go (0-1). |
+| `late_plays` | Pass plays in the fourth quarter and overtime. |
+| `late_sack_pct` | Sacks per pass play in the fourth quarter and overtime (0-1). |
+
+## sacks_players
+
+Defenders on FBS teams credited with at least 3 sacks (meta.json sacks.min_sacks), from the names in the play-by-play.
+
+386 rows.
+
+| Column | Meaning |
+|---|---|
+| `athlete_id` | ESPN athlete id, as in the player pages. |
+| `player` | Defender's name. |
+| `pos` | Position, as the feed's roster lists him. |
+| `team_id` | ESPN team id of his team. |
+| `team` | Short team name. |
+| `games` | Games in which he was credited with at least half a sack. |
+| `sacks` | Sacks credited to him in the play-by-play. A shared sack counts half, as in the box score. |
+| `solo` | Sacks credited to him alone. |
+| `yds` | Yards lost on his sacks (half on a shared one). |
+| `third` | His sacks on third or fourth down. |
+| `late` | His sacks in the fourth quarter or overtime. |
+| `fum` | His sacks on which the ball was fumbled. |
+| `epa` | Expected points his sacks took from the offense: minus the EPA of those plays, half on a shared one. |
+
 ## signals
 
 Second-order numbers for each FBS team, worked out from the other tables by pipeline/signals.py after build.py and resume.py (docs/methodology.md, 'Signals'). Written to data/json/signals.json under 'teams', beside the league-wide constants, fits, noise table and carry-over table they rest on.

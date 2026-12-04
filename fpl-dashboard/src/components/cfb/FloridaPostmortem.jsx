@@ -284,7 +284,7 @@ export default function FloridaPostmortem() {
       <h3>3. The midseason defensive rebirth (Weeks 1–6 vs. Weeks 7–13)</h3>
       <p className="note">
         Usually when a defense improves midseason, it’s because the schedule got softer. Florida’s got <b>harder</b>{' '}
-        (average FBS opponent Power rank jumped from #31.4 to #23.8, adding #4 Texas, #1 Georgia, and #17 Oklahoma) —
+        (average FBS opponent Power rank jumped from #{fixed(d.def_transform[0].avg_opp_pwr, 1)} to #{fixed(d.def_transform[1].avg_opp_pwr, 1)}, adding #4 Texas, #1 Georgia, and #17 Oklahoma) —
         and the defense STILL cut opponent EPA/play by <b>0.240 points per snap</b>.
       </p>
       <div className="cfb-scroll">

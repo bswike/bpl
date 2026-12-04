@@ -1,0 +1,13 @@
+{
+  "games": 899,
+  "attempts": 53572,
+  "targets": 51274,
+  "completions": 33116,
+  "completions_with_a_receiver": 33084,
+  "incompletions": 19170,
+  "incompletions_with_a_target": 18190,
+  "interceptions": 1286,
+  "interceptions_with_a_target": 0,
+  "targets_with_depth": 50729,
+  "receivers": 3500
+}

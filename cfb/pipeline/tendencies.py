@@ -11,8 +11,9 @@ runs on third and 7 or more. The split is what happened, not what was called.
 
 Plays wiped out by a penalty count when the text still describes the play ("... rush left for 7 yards ... PENALTY
 ... Holding ... NO PLAY"): the offense made the call, and leaving them out would drop every pass that drew an
-interference flag. A snap with only a pre-snap foul has no play to count. A stat correction sometimes enters a
-play twice (same sequence number, down, distance and spot); the last entry is kept.
+interference flag. A snap with only a pre-snap foul has no play to count. A touchdown is not wiped out by a flag
+on the try that followed it, whatever the feed's flag says (pipeline/wiped.py). A stat correction sometimes
+enters a play twice (same sequence number, down, distance and spot); the last entry is kept.
 
 Neutral situations: the score and the clock change what an offense calls far more than its preferences do. On
 first and 10 in the fourth quarter, teams ahead by 1-8 pass about 24% of the time and teams behind by 1-8 about
@@ -30,6 +31,8 @@ way and are left out of the shotgun split. The "No Huddle" tag does follow the s
 """
 import numpy as np
 import pandas as pd
+
+from wiped import wiped_out
 
 PBP_COLUMNS = [
     "game_id", "game_play_number", "sequenceNumber", "period.number", "start.down", "start.distance", "start.yardsToEndzone",
@@ -66,7 +69,8 @@ def dist_bin(dist):
 def read_plays(pbp_path, extra_columns=()):
     """Every snap on downs 1-4, with what it was. Shared with pipeline/downs.py so both count the same plays.
 
-    Returns (plays, flags, repeated plays dropped). `flags` has one row per play: wiped (by a penalty), is_pass,
+    Returns (plays, flags, repeated plays dropped). `flags` has one row per play: wiped (by a penalty, as
+    pipeline/wiped.py decides it), is_pass,
     is_run, is_punt, is_fg (each already clear of spikes, kneel-downs and team snaps), kneel, team_run, spiked,
     no_play_text (a wiped snap whose text describes no play), crew_wording and shotgun.
     """
@@ -76,7 +80,7 @@ def read_plays(pbp_path, extra_columns=()):
     d = d[~repeated & d["start.down"].between(1, 4) & (d["start.distance"] > 0)]
 
     text = d.text.fillna("")
-    wiped = d.penalty_no_play == True  # noqa: E712
+    wiped = wiped_out(d)                                                 # the feed's flag, less the touchdowns that stood
     play_text = text.str.split("PENALTY", n=1).str[0]                    # the play itself, before any foul
     said = play_text.str.extract(_FIRST_ACTION)[0]
     kind_of = d["type.text"].fillna("")

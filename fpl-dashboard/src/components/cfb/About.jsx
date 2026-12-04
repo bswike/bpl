@@ -82,6 +82,16 @@ export default function About() {
           on throws of the same depth. EPA is per pass attempt, so sacks and scrambles are not in it. About 1 touchdown pass
           in 9 has no catch spot in the feed and is left out of the depth columns. Nothing is adjusted for opponent.
         </dd>
+        <dt>Receivers</dt>
+        <dd>
+          The passing tables’ throws, counted by who was thrown to. A target is a pass attempt whose play text names the
+          receiver. An interception names the defender who caught it, never the intended receiver, and about 1 incompletion
+          in 20 names nobody (spikes, and throws the stat crew gave no receiver for), so those are nobody’s target; that is
+          why a receiver’s EPA per target runs
+          higher than his quarterback’s EPA per attempt. Tgt% is his share of the team’s targets in the games he was
+          targeted in. Catch+/- compares his catch rate with how often an average target of the same depth is caught.
+          Position is the feed’s roster label. Nothing is adjusted for opponent or for who was throwing.
+        </dd>
         <dt>Rushing</dt>
         <dd>
           A run is a rush with a ball carrier: sacks, kneel-downs and snaps charged to the team are not counted, so attempts
@@ -91,6 +101,16 @@ export default function About() {
           fourth down with 2 or fewer to go, or goal to go from the 2 or closer. Quarterback runs are scrambles and designed
           runs together. The play-by-play does not say what kind of run it was, and its left/middle/right mark follows the
           home stat crew more than the offense, so neither is shown. Nothing is adjusted for opponent.
+        </dd>
+        <dt>Sacks</dt>
+        <dd>
+          Sack% is sacks per pass play: pass attempts plus sacks, on plays that stood. The play-by-play does not mark
+          scrambles, so a scramble is a run and not a pass play here. Sacks are counted as official scoring counts
+          them, so intentional grounding is one. Sack+/- compares the rate with what an average team has
+          on the same downs and distances, since sacks come about twice as often on third and long as on first down.
+          Defenders are credited as the play text names them, half each on a shared sack. The feed charts no pressures,
+          blitzes or blocking, and the QB hurries its stat crews note follow the stadium rather than the defense, so they
+          are not shown; a sack rate says how often a pass play ended in a sack, not why. Nothing is adjusted for opponent.
         </dd>
         <dt>Run/pass tendencies</dt>
         <dd>

@@ -433,13 +433,15 @@ def main():
             "l_int": il,
         })
 
-    # Coaching & Scheme Audit (Indiana vs FBS)
+    # Coaching & Scheme Audit (Indiana vs FBS). The ranks quoted in the third-down note are computed like the row's
+    # own rank: other teams' numbers move a rank without Indiana's changing.
+    iu_rank = lambda col: int((sig_df[col] > float(sig_iu[col])).sum() + 1)
     audit_spec = [
         ("behind_share", "Behind-the-line / LOS throw share", "pct", "DEAD LAST IN FBS (#138 of 138!) — almost no checkdowns, swings or behind-the-line throws; the exact anti-Florida passing diet."),
         ("pass_mix", "Pass depth mix value (EPA/att)", "epa", "#3 in all of college football — Curt Cignetti’s passing tree attacks Intermediate & Deep windows relentlessly."),
         ("boom", "Offensive Boom (explosive fireworks)", "epa", "#3 in FBS — explosive plays break open games in 10-second bursts (75-yd at Nebraska, 74-yd at Washington)."),
         ("first_down_leak", "1st-down play-calling leak", "pct", "#12 worst leak in FBS: IU passed at 56.9% success (#11) on 1st & 10 vs 42.4% rushing (#61), yet still ran 54.8%."),
-        ("third_down_luck", "3rd-down conversion vs expected", "pct", "#120 in FBS (−5.4%): converted only 39.0% despite yardage expecting 44.4% (#22) — and 32.3% in the 2 losses."),
+        ("third_down_luck", "3rd-down conversion vs expected", "pct", f"#{iu_rank('third_down_luck')} in FBS (−5.4%): converted only 39.0% despite yardage expecting 44.4% (#{iu_rank('d3_expected')}) — and 32.3% in the 2 losses."),
         ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Below FBS median (#80), though the 4th & 1 at Nebraska won the game."),
     ]
     coaching_audit = []

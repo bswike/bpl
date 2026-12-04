@@ -76,6 +76,67 @@ _RUSHING_SPLIT_COLUMNS = {
     "qb_share": "Share of the team's runs carried by quarterbacks (0-1).",
 }
 
+
+def _target_bucket(key, what):
+    return {
+        f"{key}_tgt": f"Targets thrown {what}.",
+        f"{key}_share": f"Share of his targets with a known depth that were thrown {what} (0-1).",
+        f"{key}_catch_pct": f"Catch rate on targets {what} (0-1).",
+        f"{key}_epa": f"Expected points added per target on throws {what}.",
+    }
+
+
+_RECEIVING_COLUMNS = {
+    "games": "Games in which he was targeted at least once.",
+    "tgt_share": "His share of his team's targets in those games (0-1).",
+    "tgt": "Targets: pass attempts whose play text names him as the player thrown to. An interception names the defender, never the intended receiver, and about 1 incompletion in 20 names nobody (spikes, and throws the stat crew gave no receiver for), so those are no one's target.",
+    "rec": "Receptions.",
+    "catch_pct": "Catch rate: receptions per target (0-1).",
+    "yds": "Receiving yards.",
+    "ypt": "Receiving yards per target.",
+    "td": "Touchdown catches.",
+    "epa": "Expected points added per target (ESPN-derived EPA from cfbfastR). No interception is charged to a receiver, so this runs higher than a passer's EPA per attempt.",
+    "depth_tgt": "Targets with a known depth. The rest (about 1 touchdown catch in 9, where ESPN's scoring sentence replaces the play text) count in tgt, rec, yds and epa but in none of the depth columns.",
+    "catch_oe": "Catch rate over expected (-1 to 1): receptions minus the receptions an average target of the same depth produces, per target with a known depth. The expectation is the catch rate of every named target in the file in eight depth bands (5 air yards wide up to 20, then 20-29 and 30+).",
+    "adot": "Average depth of target: mean air yards per target with a known depth. Air yards run from the line of scrimmage to where the ball was caught or aimed.",
+    "yac": "Yards after the catch per reception.",
+    **_target_bucket("behind", "at or behind the line of scrimmage (air yards of 0 or less: screens, swing passes and checkdowns together)"),
+    **_target_bucket("short", "1-9 yards past the line"),
+    **_target_bucket("mid", "10-19 yards past the line"),
+    **_target_bucket("deep", "20 or more yards past the line"),
+}
+
+_SACK_COLUMNS = {
+    "games": "Games played; for a quarterback, games in which he had a pass play.",
+    "plays": "Pass plays: pass attempts plus sacks on plays that stood, spikes left out (the Down & Distance page's pass plays, plus the few sacks the feed leaves without a play type). A scramble is written as a run and is not in here.",
+    "sacks": "Sacks: plays the feed flags as one, plus the few it types as a penalty or a return whose text says the quarterback was sacked. Intentional grounding counts, as in official scoring.",
+    "sack_pct": "Sacks per pass play (0-1).",
+    "sack_oe": "Sack rate over expected (-1 to 1): sacks minus the sacks an average team has on the same pass plays, per pass play. The expectation is the sack rate of every pass play in the file on the same down, with the yards to go in four bands (1-3, 4-6, 7-10, 11 or more).",
+    "yds_per_sack": "Yards lost per sack, over the sacks that carry a yardage (intentional grounding and the sacks the feed does not flag carry none).",
+    "epa_pg": "Expected points added on sack plays, per game (ESPN-derived EPA from cfbfastR). Negative, since a sack costs the offense; fumbles on those sacks are in it.",
+    "fum": "Sacks on which the ball was fumbled.",
+    "fum_lost": "Of those, fumbles the offense lost.",
+    "early_plays": "Pass plays on first and second down.",
+    "early_sack_pct": "Sacks per pass play on first and second down (0-1).",
+    "third_plays": "Pass plays on third and fourth down.",
+    "third_sack_pct": "Sacks per pass play on third and fourth down (0-1).",
+    "long_plays": "Pass plays on third or fourth down with 7 or more yards to go.",
+    "long_sack_pct": "Sacks per pass play on third or fourth down with 7 or more yards to go (0-1).",
+    "late_plays": "Pass plays in the fourth quarter and overtime.",
+    "late_sack_pct": "Sacks per pass play in the fourth quarter and overtime (0-1).",
+}
+
+_SACKER_COLUMNS = {
+    "games": "Games in which he was credited with at least half a sack.",
+    "sacks": "Sacks credited to him in the play-by-play. A shared sack counts half, as in the box score.",
+    "solo": "Sacks credited to him alone.",
+    "yds": "Yards lost on his sacks (half on a shared one).",
+    "third": "His sacks on third or fourth down.",
+    "late": "His sacks in the fourth quarter or overtime.",
+    "fum": "His sacks on which the ball was fumbled.",
+    "epa": "Expected points his sacks took from the offense: minus the EPA of those plays, half on a shared one.",
+}
+
 def _group(key, what):
     return {
         f"{key}_plays": f"Called plays on {what}.",
@@ -329,6 +390,44 @@ SCHEMA = {
         "team": "Short team name.",
         "is_qb": "True for a quarterback (at least 10 pass attempts this season). His runs are scrambles and designed runs together.",
         **_RUSHING_COLUMNS,
+    },
+    "receiving_players": {
+        "_about": "Receivers on FBS teams with at least 3 targets per game their team has played (meta.json receiving.min_targets_per_team_game), from play-by-play (pipeline/receiving.py). The same throws, depths and buckets as the passing tables, counted by who was thrown to. Not adjusted for opponent or for who was throwing.",
+        "athlete_id": "ESPN athlete id, as in the player pages.",
+        "player": "Receiver's name.",
+        "pos": "Position, as the feed's roster lists him (WR, TE, RB ...).",
+        "team_id": "ESPN team id of his team.",
+        "team": "Short team name.",
+        **_RECEIVING_COLUMNS,
+    },
+    "sacks_offense": {
+        "_about": "Sacks taken by each FBS offense, from play-by-play (pipeline/sacks.py). Not adjusted for opponent or score. Sacks are the only pass-rush result used: the feed charts no pressures, blitzes or blocking, and its QB-hurry note follows the home stat crew.",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_SACK_COLUMNS,
+    },
+    "sacks_defense": {
+        "_about": "The same columns as sacks_offense for each FBS defense: every number is what happened to opposing passers against this team (FCS opponents included).",
+        "team_id": "ESPN team id.",
+        "team": "Short team name.",
+        **_SACK_COLUMNS,
+    },
+    "sacks_passers": {
+        "_about": "The same columns for each quarterback on an FBS team with at least 12 pass plays per game his team has played (meta.json sacks.min_pass_plays_per_team_game): the sacks he took.",
+        "athlete_id": "ESPN athlete id, as in the player pages.",
+        "player": "Quarterback's name.",
+        "team_id": "ESPN team id of his team.",
+        "team": "Short team name.",
+        **_SACK_COLUMNS,
+    },
+    "sacks_players": {
+        "_about": "Defenders on FBS teams credited with at least 3 sacks (meta.json sacks.min_sacks), from the names in the play-by-play.",
+        "athlete_id": "ESPN athlete id, as in the player pages.",
+        "player": "Defender's name.",
+        "pos": "Position, as the feed's roster lists him.",
+        "team_id": "ESPN team id of his team.",
+        "team": "Short team name.",
+        **_SACKER_COLUMNS,
     },
     "tendencies_neutral": {
         "_about": "Run/pass mix by down and distance for each FBS offense in neutral situations: quarters 1-3, score within 14 at the snap, not the last 2:00 of the second quarter (pipeline/tendencies.py). Not adjusted for opponent. The feed does not mark scrambles, play action or RPOs.",

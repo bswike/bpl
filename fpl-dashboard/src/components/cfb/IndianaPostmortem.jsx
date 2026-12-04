@@ -95,6 +95,7 @@ export default function IndianaPostmortem() {
   const losses = d.games.filter((g) => g.loss_dossier);
   const escapes = d.games.filter((g) => g.escape_dossier);
   const title = d.b1g_title;
+  const thirdDownRank = d.coaching_audit.find((r) => r.key === 'third_down_luck')?.rank;
   const lincolnLed = Math.round((d.games.find((g) => g.opp === 'Nebraska')?.led_pct ?? 0) * 100);
 
   return (
@@ -146,10 +147,10 @@ export default function IndianaPostmortem() {
             11.7 ADOT) and backup Grant Wilson (6 TD / 1 INT, 13.4 ADOT, <b>+1.43 EPA deep!</b>) threw <b>zero deep-ball picks all year</b>.
           </li>
           <li>
-            <b>The 1st-down leak (#12) &amp; 3rd-down curse (#120):</b> Indiana’s passing game was lethal on 1st &amp; 10
+            <b>The 1st-down leak (#12) &amp; 3rd-down curse (#{thirdDownRank}):</b> Indiana’s passing game was lethal on 1st &amp; 10
             (<b>56.9% success, #11 in FBS</b> vs 42.4% rushing), yet IU still ran 54.8% of the time (<b>#12 worst 1st-down leak</b>).
             Then on 3rd down, IU converted just <b>39.0% (#84)</b> despite yardage predicting <b>44.4% (#22)</b> — a brutal{' '}
-            <b>−5.4% 3rd-down shortfall (#120)</b> that dropped to <b>32.3%</b> against Ohio State and Washington.
+            <b>−5.4% 3rd-down shortfall (#{thirdDownRank})</b> that dropped to <b>32.3%</b> against Ohio State and Washington.
           </li>
           <li>
             <b>Bizarre bounce-of-the-ball defense &amp; overtime heroics:</b> Despite producing <b>38 sacks, 96 TFLs, and 13 INTs</b>{' '}
