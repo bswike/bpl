@@ -10,7 +10,7 @@
   "ap_latest": {
     "week": 15,
     "released": "2026-12-06",
-    "source": "AP poll of Dec 6, 2026 (final before the playoff), as reported by ABC7 and Field Level Media; points and first-place votes from the cfbfastR poll feed (ESPN). Ranks match both articles. ESPN's rankings API was not reachable, so others receiving votes were not entered.",
+    "source": "AP poll of Dec 6, 2026 (final before the playoff). Top 25, points, first-place votes and others receiving votes from ESPN's rankings data (read in a browser on 2026-12-14, since ESPN's API could not be reached from the build machine); ranks also match ABC7 and Field Level Media.",
     "top25": [
       "Georgia",
       "Utah",

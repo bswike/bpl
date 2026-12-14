@@ -13,13 +13,17 @@ they reacted, then `docs/methodology.md` for how each number is defined and what
 - Games through Saturday 2026-12-12: 902 completed regular-season games, 138 FBS teams. The regular season is over,
   conference title games and Army-Navy included; `upcoming` now holds the bowls and the playoff.
 - AP poll of 2026-12-06 (week 15, the last before the bowls) and the final CFP ranking of 2026-12-06, both from the poll
-  feed and checked against published lists. ESPN's rankings API could not be reached on the 2026-12-14 refresh, so
-  `ap_receiving_votes.csv` still holds week 14 and the ranking goes from the AP Top 25 straight to the model.
-- The Indiana post-mortem was not rebuilt on 2026-12-14: Indiana's Big Ten title game (2026-12-05) is now in
-  `games.json`, so the page is waiting on the user's call (see "Post-mortem dossiers"). Only its typed Michigan EPA
-  figures were corrected in the script.
-- ESPN FPI, strength of record and strength of schedule from the weekly snapshot of 2026-12-07 (ESPN's daily FPI page
-  could not be reached on 2026-12-14). The featured FCS team pages (Lamar) were not refreshed then either, for the same reason.
+  feed and checked against published lists. ESPN's API hosts are blocked from the build machine, so on 2026-12-14 the
+  AP week 15 others receiving votes and ESPN's daily FPI page were read in the user's own Chrome and entered by hand:
+  `ap_receiving_votes.csv` (week 15) and `data/raw/espn_fpi_2026.json`, which now holds only the fields `resume.py`
+  reads (FPI, FPI rank, SOR rank, SOS rank; ESPN's update of 2026-12-11). `fetch_raw.sh` writes the full file again
+  when it can reach ESPN.
+- The Indiana post-mortem covers all 13 games, including the 31-21 Big Ten title win over UCLA (user's call,
+  2026-12-14). Its title-game section is a result built from the box score, set against the site's pregame projection,
+  which the script keeps as a constant (`B1G_PREGAME`) because the model drops played games from `upcoming`.
+- The featured FCS team page (Lamar) was not refreshed: `fcs_fetch.py` needs ESPN's full game files, which can't be
+  downloaded from the build machine. Lamar's season ended with a 43-37 FCS second-round loss to Austin Peay on
+  2026-12-05; the page still lists that game as upcoming.
 - The play-by-play feed revises its EPA values. The 2026-12-01 refresh changed nearly every play's EPA a little
   (team EPA per play by at most 0.011), with the play counts all but unchanged.
 - 247Sports Team Talent Composite as last updated 2026-08-28 (a preseason roster-talent ranking).

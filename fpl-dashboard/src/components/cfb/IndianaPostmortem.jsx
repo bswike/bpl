@@ -83,7 +83,7 @@ export default function IndianaPostmortem() {
   const { data, error } = useCfb('indiana_postmortem');
 
   useEffect(() => {
-    document.title = '2026 Indiana Post-Mortem: Seven Points (and Four Missed Kicks) From 12-0 · CFB';
+    document.title = '2026 Indiana Post-Mortem: Seven Points (and Four Missed Kicks) From 13-0 · CFB';
   }, []);
 
   if (!data) return <Status error={error} />;
@@ -97,12 +97,19 @@ export default function IndianaPostmortem() {
   const title = d.b1g_title;
   const thirdDownRank = d.coaching_audit.find((r) => r.key === 'third_down_luck')?.rank;
   const lincolnLed = Math.round((d.games.find((g) => g.opp === 'Nebraska')?.led_pct ?? 0) * 100);
+  const audit = Object.fromEntries(d.coaching_audit.map((r) => [r.key, r]));
+  const losAtt = d.depth.filter((r) => r.key === 'behind').reduce((n, r) => n + r.w_att + r.l_att, 0);
+  const losEpa = d.depth.filter((r) => r.key === 'behind').reduce((n, r) => n + r.w_epa * r.w_att + r.l_epa * r.l_att, 0) / Math.max(losAtt, 1);
+  const hoover = d.qbs.find((q) => q.player === 'Josh Hoover');
+  const wilson = d.qbs.find((q) => q.player === 'Grant Wilson');
+  const osun = d.stars.find((st) => st.name === 'Tobi Osunsanmi');
+  const wl = `${s.wins}–${s.losses}`;
 
   return (
     <article className="pm-article">
-      <h2>2026 Indiana Post-Mortem: Seven Points (and Four Missed Kicks) From 12–0</h2>
+      <h2>2026 Indiana Post-Mortem: Seven Points (and Four Missed Kicks) From 13–0</h2>
       <p className="asof">
-        Pre-championship forensic audit of <TeamLink id={d.team_id}>Indiana</TeamLink> through {fmtDate(d.games_through, true)} ·{' '}
+        Forensic audit of Big Ten champion <TeamLink id={d.team_id}>Indiana</TeamLink>, all {d.games.length} games through the title game (data through {fmtDate(d.games_through, true)}) ·{' '}
         AP #{s.ap_rank} / CFP #{s.cfp_rank} · <Link to="/cfb/model">Power Model #{s.power_rank}</Link> ·{' '}
         <Link to="/cfb/model/fun">Eye Test #{s.eye_rank} ({s.archetype} · Avalanche #{s.avalanche_rank})</Link> · ESPN FPI #{s.fpi_rank} · Actual record <b>{s.record}</b>
       </p>
@@ -110,20 +117,20 @@ export default function IndianaPostmortem() {
       <div className="pm-summary">
         <div>
           <b>The Paradox:</b> Unlike <Link to="/cfb/lsu/postmortum">7–5 LSU</Link> or{' '}
-          <Link to="/cfb/florida/postmortum">8–4 Florida</Link>, Indiana is alive and playing for the{' '}
-          <b>Big Ten Championship</b> — yet the Hoosiers are just <b className="loss">7 combined points</b> (a 4-pt loss to #{s.osu_power_rank} Ohio State
-          and a 3-pt OT loss at #{s.wash_power_rank} Washington) away from being <b>12–0</b>.
+          <Link to="/cfb/florida/postmortum">8–4 Florida</Link>, Indiana won the{' '}
+          <b>Big Ten Championship</b> ({title.pf}–{title.pa} over {title.opp}) — yet the Hoosiers are just <b className="loss">7 combined points</b> (a 4-pt loss to #{s.osu_power_rank} Ohio State
+          and a 3-pt OT loss at #{s.wash_power_rank} Washington) away from being <b>13–0</b>.
         </div>
         <div>
           <b>The Smoking Gun:</b> Indiana’s quarterbacks threw <b>{s.qb_td_int} TD-to-INT</b> (with <b>ZERO interceptions in both losses</b> and{' '}
-          <b>ZERO interceptions on 59 deep passes all season!</b>), yet the kicking unit went <b className="loss">{s.fg_str} FG ({pct(s.fg_pct)}%)</b> —
+          <b>{s.deep_ints === 0 ? 'ZERO' : s.deep_ints} interceptions on {s.deep_att} deep passes all season!</b>), yet the kicking unit went <b className="loss">{s.fg_str} FG ({pct(s.fg_pct)}%)</b> —
           including <b className="loss">{s.loss_fg_str} in the two defeats</b> (a 32-yd shank vs OSU and <b>TWO kicks blocked by the same Washington lineman</b>,
           ending on a 37-yd OT walk-off block!).
         </div>
         <div>
           <b>The Thriller Reel:</b> <b>{s.one_score}</b> in 1-score games · <b>{s.ot_record} in overtime</b> (three OT games in five weeks!) ·{' '}
           <b>#{s.def_rank}</b> Power Defense ({s.sacks_tot} sacks, {s.tfl_tot} TFL, {s.ints_forced} INT — yet only <b>{s.fums_rec} fumble recoveries</b> all year!) ·{' '}
-          Next up: <Link to={`/cfb/matchups?a=${d.team_id}&b=${title.opp_id}`}><b>Big Ten Title vs #{title.opp_power_rank} {title.opp}</b></Link> (this site’s projection: Indiana {signed(title.spread, 1)}).
+          Big Ten title: <Link to={`/cfb/game/${title.game_id}`}><b>beat #{title.opp_power_rank} {title.opp} {title.pf}–{title.pa}</b></Link> (this site’s pregame projection: Indiana {signed(title.pregame_spread, 1)}).
         </div>
       </div>
 
@@ -135,32 +142,33 @@ export default function IndianaPostmortem() {
         </p>
         <ol className="pm-ol">
           <li>
-            <b>A 10-miss kicking &amp; protection crisis:</b> Nico Radicic (15/22) and Paddy McAteer (3/6) combined for{' '}
-            <b>18-of-28 on field goals (64.3%, ST −0.361)</b> — including <b>three misses from 32 yards or closer</b> (22, 31, 32) and{' '}
+            <b>A 10-miss kicking &amp; protection crisis:</b> Nico Radicic ({s.radicic_fg}) and Paddy McAteer ({s.mcateer_fg}) combined for{' '}
+            <b>{s.fg_str.replace('/', '-of-')} on field goals ({pct(s.fg_pct)}%, ST {signed(s.st_sc, 3)})</b> — including <b>three misses from 32 yards or closer</b> (22, 31, 32) and{' '}
             <b>three blocked kicks in four weeks</b> (one before and two after the long snapper changed). Going <b>1-for-5 on field goals</b>{' '}
             left 12 points on the grass across two games lost by a combined 7 points.
           </li>
           <li>
             <b>No behind-the-line crutch — pure vertical artillery (what makes IU terrifying):</b> Indiana threw{' '}
-            <b>dead last in America (#138 of 138!)</b> in at-or-behind-the-line passes (<b>8.9%</b> — the exact anti-Florida scheme), while ranking{' '}
-            <b>#3 in Pass Depth Mix (+0.064)</b>, <b>#3 in Boom (+0.106)</b>, and <b>#14 in Deep Share (19.5%)</b>. Josh Hoover (23 TD / 2 INT,
-            11.7 ADOT) and backup Grant Wilson (6 TD / 1 INT, 13.4 ADOT, <b>+1.43 EPA deep!</b>) threw <b>zero deep-ball picks all year</b>.
+            <b>dead last in America (#{audit.behind_share.rank} of 138!)</b> in at-or-behind-the-line passes (<b>{pct(audit.behind_share.value)}%</b> — the exact anti-Florida scheme), while ranking{' '}
+            <b>#{audit.pass_mix.rank} in Pass Depth Mix ({signed(audit.pass_mix.value, 3)})</b>, <b>#{audit.boom.rank} in Boom ({signed(audit.boom.value, 3)})</b>, and <b>#12 in Deep Share (20.2%)</b>. Josh Hoover ({hoover.td} TD / {hoover.ints} INT,{' '}
+            {fixed(hoover.adot, 1)} ADOT) and backup Grant Wilson ({wilson.td} TD / {wilson.ints} INT, {fixed(wilson.adot, 1)} ADOT, <b>{signed(wilson.deep_epa, 2)} EPA deep!</b>) threw <b>zero deep-ball picks all year</b>.
           </li>
           <li>
-            <b>The 1st-down leak (#12) &amp; 3rd-down curse (#{thirdDownRank}):</b> Indiana’s passing game was lethal on 1st &amp; 10
-            (<b>56.9% success, #11 in FBS</b> vs 42.4% rushing), yet IU still ran 54.8% of the time (<b>#12 worst 1st-down leak</b>).
-            Then on 3rd down, IU converted just <b>39.0% (#84)</b> despite yardage predicting <b>44.4% (#22)</b> — a brutal{' '}
-            <b>−5.4% 3rd-down shortfall (#{thirdDownRank})</b> that dropped to <b>32.3%</b> against Ohio State and Washington.
+            <b>The 1st-down leak (#{audit.first_down_leak.rank}) &amp; 3rd-down curse (#{thirdDownRank}):</b> Indiana’s passing game was lethal on 1st &amp; 10
+            (<b>56.6% success, #11 in FBS</b> vs 42.9% rushing), yet IU still ran 56.9% of the time (<b>#{audit.first_down_leak.rank} worst 1st-down leak</b>).
+            Then on 3rd down, IU converted just <b>37.5% (#94)</b> despite yardage predicting <b>44.4% (#19)</b> — a brutal{' '}
+            <b>{signed(audit.third_down_luck.value * 100, 1)}% 3rd-down shortfall (#{thirdDownRank})</b> that dropped to <b>{pct(l.d3_conv)}%</b> against Ohio State and Washington
+            (and 2 of 11 in the Big Ten title game).
           </li>
           <li>
-            <b>Bizarre bounce-of-the-ball defense &amp; overtime heroics:</b> Despite producing <b>38 sacks, 96 TFLs, and 13 INTs</b>{' '}
-            (Power Def <b>#7</b>), Indiana recovered only <b>2 opponent fumbles all season</b> (meanwhile losing 2 Q3 fumbles vs Ohio State!).
-            Still, Tobi Osunsanmi (10.0 sacks / 16.5 TFL) and the defense closed out Nebraska, Michigan OT, and Minnesota OT on fourth down.
+            <b>Bizarre bounce-of-the-ball defense &amp; overtime heroics:</b> Despite producing <b>{s.sacks_tot} sacks, {s.tfl_tot} TFLs, and {s.ints_forced} INTs</b>{' '}
+            (Power Def <b>#{s.def_rank}</b>), Indiana recovered only <b>{s.fums_rec} opponent fumbles all season</b> (meanwhile losing 2 Q3 fumbles vs Ohio State!).
+            Still, Tobi Osunsanmi ({osun?.stat.split(' · ').slice(0, 2).join(' / ')}) and the defense closed out Nebraska, Michigan OT, and Minnesota OT on fourth down.
           </li>
         </ol>
       </div>
 
-      <h3>1. The Post-Mortem Trilogy: Indiana (10–2) vs. Florida (8–4) vs. LSU (7–5)</h3>
+      <h3>1. The Post-Mortem Trilogy: Indiana ({wl}) vs. Florida (8–4) vs. LSU (7–5)</h3>
       <p className="note">
         Three completely different ways to experience a 2026 power-conference season. Compare directly with{' '}
         <Link to="/cfb/florida/postmortum">Florida’s post-mortem</Link> and{' '}
@@ -171,7 +179,7 @@ export default function IndianaPostmortem() {
           <thead>
             <tr>
               <th className="l">Dimension</th>
-              <th>Indiana (10–2)</th>
+              <th>Indiana ({wl})</th>
               <th>Florida (8–4)</th>
               <th>LSU (7–5)</th>
             </tr>
@@ -189,7 +197,7 @@ export default function IndianaPostmortem() {
         </table>
       </div>
 
-      <h3>2. The 12-game forensic log (6 one-score games, 3 OTs, 2 losses by 7 pts)</h3>
+      <h3>2. The {d.games.length}-game forensic log (6 one-score games, 3 OTs, 2 losses by 7 pts)</h3>
       <p className="note">
         Red rows = the two heartbreak losses (−4 vs #{s.osu_power_rank} Ohio State, −3 OT at #{s.wash_power_rank} Washington); green rows = the three wildest
         comebacks &amp; OT escapes (Nebraska, Michigan, Minnesota). Click any score for the full box score.
@@ -251,7 +259,7 @@ export default function IndianaPostmortem() {
 
       <WhoPlayed teamId={d.team_id} title="Who played, game by game" />
 
-      <h3>3. The Smoking Gun: 2026 Indiana Field Goal Horror Ledger (18/28 · 64.3%)</h3>
+      <h3>3. The Smoking Gun: 2026 Indiana Field Goal Horror Ledger ({s.fg_str} · {pct(s.fg_pct)}%)</h3>
       <p className="note">
         Every single one of Indiana’s 10 missed field goals — plus Paddy McAteer’s surreal 60-yard buzzer-beater vs
         Minnesota. Notice the pattern: three misses from 32 yards or closer, three blocked kicks in four weeks, and{' '}
@@ -291,8 +299,8 @@ export default function IndianaPostmortem() {
 
       <h3>4. The QB room &amp; star cast: why Indiana’s offense has ZERO drop-off</h3>
       <p className="note">
-        Both Josh Hoover and backup Grant Wilson posted ~+0.39 EPA/att with ADOTs over 11.7 yards — and combined for{' '}
-        <b>29 touchdowns against just 3 interceptions</b>.
+        Both Josh Hoover and backup Grant Wilson posted ~+0.36–0.38 EPA/att with ADOTs of 12 yards or more — and combined for{' '}
+        <b>{s.qb_td_int.split('-')[0]} touchdowns against just {s.qb_td_int.split('-')[1]} interceptions</b>.
       </p>
       <div className="cfb-scroll">
         <table className="cfb-t">
@@ -360,14 +368,14 @@ export default function IndianaPostmortem() {
         </table>
       </div>
 
-      <h3>5. What flipped in the two losses (10 wins vs. 2 losses)</h3>
+      <h3>5. What flipped in the two losses ({w.games} wins vs. {l.games} losses)</h3>
       <div className="cfb-scroll">
         <table className="cfb-t">
           <thead>
             <tr>
               <th className="l">Category</th>
-              <th>10 Wins</th>
-              <th>2 Losses</th>
+              <th>{w.games} Wins</th>
+              <th>{l.games} Losses</th>
               <th className="l">Diagnosis</th>
             </tr>
           </thead>
@@ -414,16 +422,16 @@ export default function IndianaPostmortem() {
 
       <h3>6. Vertical-first DNA: passing depth &amp; coaching audit</h3>
       <p className="note">
-        Dead last in FBS (#138 of 138) in at-or-behind-the-line throws — and <b>zero interceptions on 59 deep passes</b>{' '}
-        all season! When Indiana did throw at or behind the line, those passes went for −0.50 EPA/att, so Curt Cignetti largely cut them out.
+        Dead last in FBS (#{audit.behind_share.rank} of 138) in at-or-behind-the-line throws — and <b>{s.deep_ints === 0 ? 'zero' : s.deep_ints} interceptions on {s.deep_att} deep passes</b>{' '}
+        all season! When Indiana did throw at or behind the line, those passes went for {signed(losEpa, 2)} EPA/att, so Curt Cignetti largely cut them out.
       </p>
       <div className="cfb-scroll">
         <table className="cfb-t">
           <thead>
             <tr className="grp">
               <th className="blank" />
-              <th className="g" colSpan={5}>10 Wins</th>
-              <th className="g" colSpan={5}>2 Losses</th>
+              <th className="g" colSpan={5}>{w.games} Wins</th>
+              <th className="g" colSpan={5}>{l.games} Losses</th>
             </tr>
             <tr>
               <th className="l">Air-yard depth</th>
@@ -502,28 +510,31 @@ export default function IndianaPostmortem() {
         <DossierCard key={g.game_id} g={g} idx={idx} prefix="Thriller" dossier={g.escape_dossier} />
       ))}
 
-      <h3>9. What happens next: Big Ten Championship scouting report (vs. #{title.opp_power_rank} {title.opp})</h3>
+      <h3>9. How it ended: Indiana {title.pf}, {title.opp} {title.pa} in the Big Ten Championship</h3>
       <div className="pm-summary">
         <div>
           <b>{fmtDate(title.date, true)} · {title.venue}:</b>{' '}
-          <TeamLink id={d.team_id}><b>Indiana (10–2)</b></TeamLink> vs.{' '}
-          <TeamLink id={title.opp_id}><b>{title.opp} ({title.opp_record})</b></TeamLink> —{' '}
-          Power Model: <b className="proj">Indiana {signed(title.spread, 1)}</b> (margin +{fixed(title.margin, 1)}, win prob{' '}
-          <b>{(title.win_prob * 100).toFixed(1)}%</b>) ·{' '}
-          <Link to={`/cfb/matchups?a=${d.team_id}&b=${title.opp_id}`}>Open full situational matchup →</Link>
+          <TeamLink id={d.team_id}><b>Indiana</b></TeamLink>{' '}
+          <Link to={`/cfb/game/${title.game_id}`} className="score"><b className="win">{title.pf}–{title.pa}</b></Link>{' '}
+          <TeamLink id={title.opp_id}><b>{title.opp} ({title.opp_record})</b></TeamLink> · Quarters {fmtLines(title.iu_lines)} vs {fmtLines(title.opp_lines)}
         </div>
         <div>
-          <b>Matchup clash:</b> Indiana Off <b>#{s.off_rank}</b> / Def <b>#{s.def_rank}</b> (Eye #{s.eye_rank} {s.archetype}) vs.{' '}
+          <b>Against the projection:</b> this site’s Power Model had <b className="proj">Indiana {signed(title.pregame_spread, 1)}</b> before kickoff
+          (margin +{fixed(title.pregame_margin, 1)}, win prob <b>{(title.pregame_win_prob * 100).toFixed(1)}%</b>). Indiana won by{' '}
+          <b>{title.margin}</b>.
+        </div>
+        <div>
+          <b>Matchup:</b> Indiana Off <b>#{s.off_rank}</b> / Def <b>#{s.def_rank}</b> (Eye #{s.eye_rank} {s.archetype}) vs.{' '}
           {title.opp} Off <b>#{title.opp_off_rank}</b> / Def <b>#{title.opp_def_rank}</b> (Eye #{title.opp_eye_rank} {title.opp_archetype}, QB {title.opp_qb}).
         </div>
       </div>
       <div className="prose">
         <ol className="pm-ol">
-          {title.keys.map((k, idx) => <li key={idx}>{k}</li>)}
+          {title.facts.map((k, idx) => <li key={idx}>{k}</li>)}
         </ol>
         <p className="note">
           Explore more: <TeamLink id={d.team_id}>Indiana team page</TeamLink> ·{' '}
-          <Link to={`/cfb/matchups?a=${d.team_id}&b=${title.opp_id}`}>Indiana vs. UCLA Big Ten Title matchup</Link> ·{' '}
+          <Link to={`/cfb/game/${title.game_id}`}>Indiana vs. UCLA box score</Link> ·{' '}
           <Link to="/cfb/florida/postmortum">2026 Florida post-mortem</Link> ·{' '}
           <Link to="/cfb/lsu/postmortum">2026 LSU post-mortem</Link> ·{' '}
           <Link to="/cfb/model/fun">Eye Test / Fun Model</Link>

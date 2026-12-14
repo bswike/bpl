@@ -499,7 +499,7 @@ export default function FunModel() {
         <Link to="/cfb/model">serious 4-layer Power Model →</Link> ·{' '}
         <Link to="/cfb/lsu/postmortum">LSU 7–5 post-mortem →</Link> ·{' '}
         <Link to="/cfb/florida/postmortum">Florida 8–4 post-mortem →</Link> ·{' '}
-        <Link to="/cfb/indiana/postmortum">Indiana 10–2 post-mortem →</Link>
+        <Link to="/cfb/indiana/postmortum">Indiana 11–2 post-mortem →</Link>
       </p>
       <ViewLinks views={VIEWS} view={view} />
 

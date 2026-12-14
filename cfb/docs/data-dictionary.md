@@ -188,7 +188,7 @@ Every 2026 AP Top 25, one row per ranked team per poll.
 
 Teams outside the Top 25 that received votes in the latest AP poll. Hand-entered from published results; update data/manual/ap_receiving_votes.csv when a new poll comes out.
 
-0 rows.
+11 rows.
 
 | Column | Meaning |
 |---|---|

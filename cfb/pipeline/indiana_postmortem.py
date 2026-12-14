@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""2026 Indiana 10-2 Post-Mortem data generator (/cfb/indiana/postmortum).
+"""2026 Indiana 11-2 Post-Mortem data generator (/cfb/indiana/postmortum).
 
     python3 cfb/pipeline/indiana_postmortem.py
 
-Forensic breakdown of Indiana's 2026 regular season (10-2, Big Ten Championship
-bound): how 7 points, 4 missed/blocked field goals, and a 3rd-down shortfall
-separated the Hoosiers from a 12-0 #1 overall seed — plus the vertical passing
+Forensic breakdown of Indiana's 2026 season through the Big Ten Championship
+(11-2, a 31-21 title-game win over UCLA): how 7 points, 4 missed/blocked field
+goals, and a 3rd-down shortfall separated the Hoosiers from 13-0 — plus the vertical passing
 attack (#138/138 behind-LOS, #3 Pass Depth Mix, #3 Boom), QB room audit
 (Josh Hoover vs Grant Wilson), complete 10-miss Field Goal Horror Ledger,
 hand-written dossiers checked against ESPN's play-by-play (dossier_check.py)
 for both losses and the three wildest escapes (including dueling 60-yard field
-goals vs Minnesota), a three-way comparison with 2026 Florida & LSU, and a Big
-Ten Championship preview vs UCLA.
+goals vs Minnesota), a three-way comparison with 2026 Florida & LSU, and the Big
+Ten Championship result vs UCLA, set against this site's pregame projection.
 """
 import datetime as dt
 import json
@@ -31,6 +31,11 @@ UF_ID = 57
 LSU_ID = 99
 UCLA_ID = 26
 SEASON = 2026
+BIG_TEN_TITLE_GID = 401869534
+
+# This site's Power Model projection for the Big Ten title game, as published on the page before kickoff
+# (build of 2026-12-04). The model drops a game from its projections once it is played, so it is kept here.
+B1G_PREGAME = {"spread": -7.0, "margin": 7.2, "win_prob": 0.6731}
 
 # Turning-point play sequences for Indiana's 2 losses (combined margin: -7 pts).
 # Checked against ESPN's play-by-play by dossier_check.check() on every build;
@@ -154,7 +159,7 @@ def main():
 
     game_rows = []
     tot_fgm = tot_fga = 0
-    qb_box, ru_box, rec_box, def_box, int_box = {}, {}, {}, {}, {}
+    qb_box, ru_box, rec_box, def_box, int_box, kick_tot = {}, {}, {}, {}, {}, {}
 
     for g in iu_games:
         gid = int(g["game_id"])
@@ -251,6 +256,9 @@ def main():
                 m, a = str(row[2]).split("/")
                 fg_m += int(m)
                 fg_a += int(a)
+                k = kick_tot.setdefault(row[0], [0, 0])
+                k[0] += int(m)
+                k[1] += int(a)
             except Exception:
                 pass
         tot_fgm += fg_m
@@ -373,8 +381,8 @@ def main():
     usc_rk = pm_by_id[30]["power_rank"]
     qb_rows = []
     for name, role_note in [
-        ("Josh Hoover", "Started 18 straight TDs with 0 INTs through Week 7, owned Nebraska & Purdue, and finished 23 TD / 2 INT (0.8% INT%) with an 11.7 ADOT."),
-        ("Grant Wilson", f"Stepped in during Weeks 9–12 and went full Gunslinger: 305 yds vs #{usc_rk} USC, 74-yd bomb at Washington, and the 0:13 + OT heroics vs Minnesota (+1.43 EPA deep!)."),
+        ("Josh Hoover", lambda q: f"Started 18 straight TDs with 0 INTs through Week 7, owned Nebraska & Purdue, threw 2 TDs on 13 passes in the Big Ten title win, and finished {q['td']} TD / {q['ints']} INT ({q['int_rate'] * 100:.1f}% INT%) with a {q['adot']:.1f} ADOT."),
+        ("Grant Wilson", lambda q: f"Stepped in during Weeks 9–12 and went full Gunslinger: 305 yds vs #{usc_rk} USC, 74-yd bomb at Washington, and the 0:13 + OT heroics vs Minnesota ({q['deep_epa']:+.2f} EPA deep!)."),
     ]:
         sub = passing[(passing.off_id == IU_ID) & (passing.passer == name)]
         sub_d = sub[sub.bin >= 0]
@@ -406,10 +414,10 @@ def main():
             "deep_share": round(float(deep.att.sum() / max(d_att, 1)), 4),
             "deep_cmp_pct": round(float(deep.cmp.sum() / max(deep.att.sum(), 1)), 4),
             "deep_epa": round(float(deep.epa.sum() / max(deep.att.sum(), 1)), 2),
-            "note": role_note,
         })
+        qb_rows[-1]["note"] = role_note(qb_rows[-1])
 
-    # Passing depth breakdown (10 wins vs 2 losses)
+    # Passing depth breakdown (wins vs losses)
     depth_rows = []
     tot_w = int(passing[(passing.game_id.isin(win_gids)) & (passing.off_id == IU_ID) & (passing.bin >= 0)].att.sum())
     tot_l = int(passing[(passing.game_id.isin(loss_gids)) & (passing.off_id == IU_ID) & (passing.bin >= 0)].att.sum())
@@ -436,19 +444,23 @@ def main():
     # Coaching & Scheme Audit (Indiana vs FBS). The ranks quoted in the third-down note are computed like the row's
     # own rank: other teams' numbers move a rank without Indiana's changing.
     iu_rank = lambda col: int((sig_df[col] > float(sig_iu[col])).sum() + 1)
+    sv = lambda col: float(sig_iu[col])
+    loss_d3 = split_block(loss_gids)["d3_conv"]
+    n_losses = len(loss_gids)
     audit_spec = [
-        ("behind_share", "Behind-the-line / LOS throw share", "pct", "DEAD LAST IN FBS (#138 of 138!) — almost no checkdowns, swings or behind-the-line throws; the exact anti-Florida passing diet."),
-        ("pass_mix", "Pass depth mix value (EPA/att)", "epa", "#3 in all of college football — Curt Cignetti’s passing tree attacks Intermediate & Deep windows relentlessly."),
-        ("boom", "Offensive Boom (explosive fireworks)", "epa", "#3 in FBS — explosive plays break open games in 10-second bursts (75-yd at Nebraska, 74-yd at Washington)."),
-        ("first_down_leak", "1st-down play-calling leak", "pct", "#12 worst leak in FBS: IU passed at 56.9% success (#11) on 1st & 10 vs 42.4% rushing (#61), yet still ran 54.8%."),
-        ("third_down_luck", "3rd-down conversion vs expected", "pct", f"#{iu_rank('third_down_luck')} in FBS (−5.4%): converted only 39.0% despite yardage expecting 44.4% (#{iu_rank('d3_expected')}) — and 32.3% in the 2 losses."),
-        ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Below FBS median (#80), though the 4th & 1 at Nebraska won the game."),
+        ("behind_share", "Behind-the-line / LOS throw share", "pct", lambda rk, med: f"{'DEAD LAST IN FBS' if rk == len(sig_df) else 'Near the bottom of FBS'} (#{rk} of {len(sig_df)}!) — almost no checkdowns, swings or behind-the-line throws; the exact anti-Florida passing diet."),
+        ("pass_mix", "Pass depth mix value (EPA/att)", "epa", lambda rk, med: f"#{rk} in all of college football — Curt Cignetti’s passing tree attacks Intermediate & Deep windows relentlessly."),
+        ("boom", "Offensive Boom (explosive fireworks)", "epa", lambda rk, med: f"#{rk} in FBS — explosive plays break open games in 10-second bursts (75-yd at Nebraska, 74-yd at Washington)."),
+        ("first_down_leak", "1st-down play-calling leak", "pct", lambda rk, med: f"#{rk} worst leak in FBS: IU passed at {sv('d1_pass_succ') * 100:.1f}% success (#{iu_rank('d1_pass_succ')}) on 1st & 10 vs {sv('d1_run_succ') * 100:.1f}% rushing (#{iu_rank('d1_run_succ')}), yet still ran {(1 - sv('d1_pass_rate')) * 100:.1f}%."),
+        ("third_down_luck", "3rd-down conversion vs expected", "pct", lambda rk, med: f"#{rk} in FBS ({sv('third_down_luck') * 100:+.1f}%): converted only {sv('d3_conv_pct') * 100:.1f}% despite yardage expecting {sv('d3_expected') * 100:.1f}% (#{iu_rank('d3_expected')}) — and {loss_d3 * 100:.1f}% in the {n_losses} losses.".replace("-", "−")),
+        ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", lambda rk, med: f"{'Below' if sv('d4_short_go_pct') < med else 'At or above'} FBS median (#{rk}), though the 4th & 1 at Nebraska won the game."),
     ]
     coaching_audit = []
-    for col, label, fmt, note in audit_spec:
+    for col, label, fmt, note_of in audit_spec:
         val = float(sig_iu[col])
         med = float(sig_df[col].median())
         rk = int((sig_df[col] > val).sum() + 1)
+        note = note_of(rk, med)
         coaching_audit.append({
             "key": col,
             "label": label,
@@ -459,7 +471,9 @@ def main():
             "note": note,
         })
 
-    # Three-Way Post-Mortem Showdown: Indiana (10-2) vs Florida (8-4) vs LSU (7-5)
+    # Three-Way Post-Mortem Showdown: Indiana vs Florida (8-4) vs LSU (7-5)
+    n_w = sum(r["result"] == "W" for r in game_rows)
+    n_l = sum(r["result"] == "L" for r in game_rows)
     pm_iu, pm_uf, pm_lsu = pm_by_id[IU_ID], pm_by_id[UF_ID], pm_by_id[LSU_ID]
     eye_iu, eye_uf, eye_lsu = eye_by_id[IU_ID], eye_by_id[UF_ID], eye_by_id[LSU_ID]
     rk_col = lambda col, team: int((sig_df[col] > float(team[col])).sum() + 1)
@@ -469,7 +483,7 @@ def main():
     lsu_flaw = (f"{sum(g['sacks_allowed'] for g in lsu_lost)} sacks in {len(lsu_lost)} losses + "
                 f"{lsu_doc['summary']['nov_q4_for']}–{lsu_doc['summary']['nov_q4_against']} Q4s in 3 Nov losses")
     tri_comparison = [
-        {"metric": "Record (Power / Eye Rank)", "iu": f"10–2 (#{pm_iu['power_rank']} / #{eye_iu['eye_rank']})", "uf": f"8–4 (#{pm_uf['power_rank']} / #{eye_uf['eye_rank']})", "lsu": f"7–5 (#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']})"},
+        {"metric": "Record (Power / Eye Rank)", "iu": f"{n_w}–{n_l} (#{pm_iu['power_rank']} / #{eye_iu['eye_rank']})", "uf": f"8–4 (#{pm_uf['power_rank']} / #{eye_uf['eye_rank']})", "lsu": f"7–5 (#{pm_lsu['power_rank']} / #{eye_lsu['eye_rank']})"},
         {"metric": "Played-Like Wins (Luck)", "iu": f"{sig_iu['played_like']:.2f} ({sig_iu['luck']:+.2f})", "uf": f"{sig_uf['played_like']:.2f} ({sig_uf['luck']:+.2f})", "lsu": f"{sig_lsu['played_like']:.2f} ({sig_lsu['luck']:+.2f})"},
         {"metric": "1-Score W-L (OT W-L)", "iu": f"{eye_iu['os_w']}–{eye_iu['os_l']} (2–1 OT)", "uf": f"{eye_uf['os_w']}–{eye_uf['os_l']} (0–0 OT)", "lsu": f"{eye_lsu['os_w']}–{eye_lsu['os_l']} (0–1 OT)"},
         {"metric": "Avg Loss Margin (Closest)", "iu": "−3.5 (−3 OT)", "uf": f"{uf_doc['summary']['avg_loss_margin']:+.1f} (−16)", "lsu": f"{lsu_doc['summary']['avg_loss_margin']:+.1f} (−1)"},
@@ -488,24 +502,39 @@ def main():
     # Season EPA per play allowed, all games: the same number as Indiana's row on /cfb/downs (defense)
     dd_all = downs[downs.def_id == IU_ID]
     def_epa_all = f"{float(dd_all.epa.sum() / dd_all.plays.sum()):+.3f}".replace("-", "−")
+    ro_all = rushing[rushing.off_id == IU_ID]
+    expl_all = float(ro_all.expl.sum() / ro_all.att.sum())
     stars = [
         {"name": "Charlie Becker", "athlete_id": cb["athlete_id"], "role": "WR1 · Deep Threat God", "stat": f"{cb['rec']} rec · {cb['yds']} yds ({cb['yds']/cb['rec']:.1f} YPR) · {cb['td']} TD", "note": "74-yd 1-play bomb at Washington; 33-yd grab at 0:13 + 25-yd OT game-winning TD vs Minnesota."},
         {"name": "Nick Marsh", "athlete_id": nm["athlete_id"], "role": "WR2 · Big-Game Detonator", "stat": f"{nm['rec']} rec · {nm['yds']} yds ({nm['yds']/nm['rec']:.1f} YPR) · {nm['td']} TD", "note": "Single-handedly flipped Nebraska (75-yd TD + 4th-and-1 44-yd TD in 4:38); 35-yd go-ahead TD at Washington."},
-        {"name": "Turbo Richard & Lee Beebe Jr.", "athlete_id": tr["athlete_id"], "role": "RB · Thunder & Lightning", "stat": f"Beebe {lb['yds']}y ({lb['car']} car) · Turbo {tr['yds']}y ({tr['yds']/tr['car']:.1f} YPC, {tr['td']} TD)", "note": "Powered an elite 17.0% explosive rush rate and 4.42 highlight yards/opportunity."},
+        {"name": "Turbo Richard & Lee Beebe Jr.", "athlete_id": tr["athlete_id"], "role": "RB · Thunder & Lightning", "stat": f"Beebe {lb['yds']}y ({lb['car']} car) · Turbo {tr['yds']}y ({tr['yds']/tr['car']:.1f} YPC, {tr['td']} TD)", "note": f"Powered a {expl_all * 100:.1f}% explosive rush rate and {float(sig_iu['hilite_ypo']):.2f} highlight yards/opportunity; 182 rushing yards between them in the Big Ten title game."},
         {"name": "Tobi Osunsanmi", "athlete_id": to_d["athlete_id"], "role": "EDGE · 4th-Down Closer", "stat": f"{to_d['sacks']:.1f} sacks · {to_d['tfl']:.1f} TFL · {int(to_d['tot'])} tackles", "note": "4th & 10 sack at Nebraska, −13 yd goal-line sack at Michigan, and 4th & 4 OT walk-off sack vs Minnesota!"},
         {"name": "Stephen Daley & Byron Baldwin Jr.", "athlete_id": sd_d["athlete_id"], "role": "DL/DB · Backfield Wreckers", "stat": f"Daley {sd_d['sacks']:.1f} sck / {sd_d['tfl']:.1f} TFL · Baldwin {def_box['Byron Baldwin Jr.']['sacks']:.1f} sck / {int(def_box['Byron Baldwin Jr.']['tot'])} tot", "note": f"Helped anchor the #{pm_iu['def_rank']} defense in FBS ({int(round(eye_iu['sacks']))} sacks, {int(round(eye_iu['tfl']))} TFLs, {def_epa_all} Def EPA/play)."},
-        {"name": "Preston Zachman & Amare Ferrell", "athlete_id": pz["athlete_id"], "role": "DB · Ballhawks", "stat": f"Zachman {pz['ints']} INT · Ferrell {af['ints']} INT (2 vs #{osu_rk} OSU, 1 @ Mich)", "note": "Engineered 13 interceptions to offset an absurdly unlucky 2 fumble recoveries all season."},
+        {"name": "Preston Zachman & Amare Ferrell", "athlete_id": pz["athlete_id"], "role": "DB · Ballhawks", "stat": f"Zachman {pz['ints']} INT · Ferrell {af['ints']} INT (2 vs #{osu_rk} OSU, 1 @ Mich, 1 vs UCLA)", "note": f"Engineered {int(eye_iu['ints_forced'])} interceptions to offset an absurdly unlucky {int(eye_iu['fums_rec'])} fumble recoveries all season."},
     ]
 
-    # Big Ten Championship preview vs UCLA (Dec 5, Lucas Oil Stadium)
+    # Big Ten Championship result vs UCLA (Dec 5, Lucas Oil Stadium), set against this site's pregame projection.
+    # Every number below comes from the game's box score.
     ucla_pm = pm_by_id[UCLA_ID]
     ucla_eye = eye_by_id[UCLA_ID]
-    up = next((u for u in pm.get("upcoming", []) if u["a_id"] == IU_ID and u["b_id"] == UCLA_ID), None)
-    proj_margin = round(float(up["margin"]), 1) if up else 7.2
-    proj_prob = round(float(up["win_prob"]), 4) if up else 0.6726
+    tg = next(r for r in game_rows if r["game_id"] == BIG_TEN_TITLE_GID)
+    tb = json.loads((BOX / f"{BIG_TEN_TITLE_GID % 2000}.json").read_text())[str(BIG_TEN_TITLE_GID)]
+    t_side = "away" if int(tb["away"]["id"]) == IU_ID else "home"
+    o_side = "home" if t_side == "away" else "away"
+    t_si = 0 if t_side == "away" else 1
+    t_stats = {r[0]: (r[1], r[2]) for r in tb.get("team_stats", [])}
+    ts = lambda k, mine=True: t_stats[k][t_si if mine else 1 - t_si]
+    tp = lambda cat, side: tb["players"].get(cat, {}).get(side, [])
+    hoover = next(r for r in tp("passing", t_side) if r[0] == "Josh Hoover")
+    opp_qb = tp("passing", o_side)[0]
+    iu_rush = sorted(tp("rushing", t_side), key=lambda r: -int(r[3]))[:2]
+    def_td = [r[0] for r in tp("defensive", t_side) if int(r[-1] or 0) > 0]
+    picks = [r[0] for r in tp("interceptions", t_side) if int(r[2]) > 0]
+    fg_row = next(r for r in tp("kicking", t_side) if str(r[2]) != "0/0")
     b1g_title = {
-        "date": up["date"] if up else "2026-12-05",
-        "venue": up["venue"] if up else "Lucas Oil Stadium",
+        "game_id": BIG_TEN_TITLE_GID,
+        "date": tg["date"],
+        "venue": tb.get("venue") or "Lucas Oil Stadium",
         "opp_id": UCLA_ID,
         "opp": "UCLA",
         "opp_record": f"{ucla_pm['wins']}-{ucla_pm['losses']}",
@@ -514,14 +543,27 @@ def main():
         "opp_def_rank": ucla_pm["def_rank"],
         "opp_eye_rank": ucla_eye["eye_rank"],
         "opp_archetype": ucla_eye["archetype"],
-        "opp_qb": ucla_pm["active_qb"],
-        "spread": up["spread"] if up else -7.0,
-        "margin": proj_margin,
-        "win_prob": proj_prob,
-        "keys": [
-            f"Keep it out of the kicking game: UCLA brings the #{ucla_pm['def_rank']} defense and #{ucla_eye['havoc_rank']} Havoc unit ({ucla_eye['archetype']}). If Indy turns red-zone drives into 40-yard field goals, their 64.3% kicking / protection bug is the one way UCLA steals Lucas Oil Stadium.",
-            "Throw on 1st & 10: Indiana passes at 56.9% success (#11 in FBS) on 1st & 10. Don’t fall into the #12 1st-down run leak against UCLA’s stout front.",
-            f"Unleash Hoover + Becker + Marsh vertically: this site’s Power Model projects Indiana by {proj_margin:.1f} points ({proj_prob * 100:.1f}% win prob) largely because Indiana’s #3 vertical passing attack and #{pm_iu['def_rank']} defense match up cleanly against UCLA’s #{ucla_pm['off_rank']} offense ({ucla_pm['active_qb']}).",
+        "opp_qb": opp_qb[0],
+        "result": tg["result"],
+        "pf": tg["pf"],
+        "pa": tg["pa"],
+        "margin": tg["margin"],
+        "iu_lines": tg["iu_lines"],
+        "opp_lines": tg["opp_lines"],
+        "pregame_spread": B1G_PREGAME["spread"],
+        "pregame_margin": B1G_PREGAME["margin"],
+        "pregame_win_prob": B1G_PREGAME["win_prob"],
+        "facts": [
+            f"Ground and pound: Indiana ran {ts('Rushing attempts')} times for {ts('Rushing yards')} yards "
+            f"({iu_rush[0][0]} {iu_rush[0][3]}, {iu_rush[1][0]} {iu_rush[1][3]}) and held the ball "
+            f"{ts('Time of possession')} to {ts('Time of possession', False)}. Josh Hoover threw just {hoover[2].split('/')[1]} "
+            f"passes ({hoover[2]}, {hoover[3]} yds, {hoover[5]} TD, {hoover[6]} INT).",
+            f"The kicking game behaved: {fg_row[0]} made his only field goal ({fg_row[4]} yds) and all {fg_row[5].split('/')[1]} extra points.",
+            f"Takeaways and discipline: {picks[0]} picked off {opp_qb[0]} ({opp_qb[2]}, {opp_qb[3]} yds), {def_td[0]} scored a defensive "
+            f"touchdown, and UCLA was flagged {ts('Penalties-yards', False).split('-')[0]} times for {ts('Penalties-yards', False).split('-')[1]} "
+            f"yards to Indiana's {ts('Penalties-yards').split('-')[0]} for {ts('Penalties-yards').split('-')[1]}.",
+            f"Third down stayed a problem: Indiana converted {ts('3rd down').replace('-', ' of ')} (UCLA {ts('3rd down', False).replace('-', ' of ')}), "
+            f"and total yards finished Indiana {ts('Total yards')}, UCLA {ts('Total yards', False)}.",
         ],
     }
 
@@ -537,9 +579,9 @@ def main():
         "built_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "team_id": IU_ID,
         "summary": {
-            "record": "10-2",
-            "wins": 10,
-            "losses": 2,
+            "record": f"{n_w}-{n_l}",
+            "wins": n_w,
+            "losses": n_l,
             "power_rank": pm_iu["power_rank"],
             "power_rating": pm_iu["power_rating"],
             "off_rank": pm_iu["off_rank"],
@@ -567,8 +609,13 @@ def main():
             "loss_fg_str": f"{loss_fgm}/{loss_fga}",
             "loss_fg_pct": round(loss_fgm / max(loss_fga, 1), 4),
             "combined_loss_margin": sum(r["margin"] for r in losses_list),
-            "avg_win_margin": round(sum(r["margin"] for r in game_rows if r["result"] == "W") / 10, 1),
-            "avg_loss_margin": round(sum(r["margin"] for r in losses_list) / 2, 1),
+            "avg_win_margin": round(sum(r["margin"] for r in game_rows if r["result"] == "W") / n_w, 1),
+            "avg_loss_margin": round(sum(r["margin"] for r in losses_list) / n_l, 1),
+            "st_sc": eye_iu["st_sc"],
+            "radicic_fg": "{}/{}".format(*kick_tot.get("Nico Radicic", (0, 0))),
+            "mcateer_fg": "{}/{}".format(*kick_tot.get("Paddy McAteer", (0, 0))),
+            "deep_att": int(passing[(passing.off_id == IU_ID) & passing.bin.isin([6, 7])].att.sum()),
+            "deep_ints": int(passing[(passing.off_id == IU_ID) & passing.bin.isin([6, 7])].ints.sum()),
             "qb_td_int": f"{tot_td}-{tot_int}",
             "sacks_tot": int(round(eye_iu["sacks"])),
             "tfl_tot": int(round(eye_iu["tfl"])),

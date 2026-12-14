@@ -24,25 +24,25 @@ rank,basis,team_id,team,conference,wins,losses,ap_points,cfp_rank,model_rank,tal
 23,AP Top 25,2,Auburn,SEC,8,4,253,23,26,18
 24,AP Top 25,145,Ole Miss,SEC,8,4,239,21,17,14
 25,AP Top 25,167,New Mexico,Mountain West,11,2,137,,25,112
-26,Projected,99,LSU,SEC,7,5,,,23,8
-27,Projected,2636,UTSA,American,11,2,,,24,72
-28,Projected,96,Kentucky,SEC,8,4,,24,27,23
-29,Projected,97,Louisville,ACC,8,4,,,28,41
-30,Projected,275,Wisconsin,Big Ten,8,4,,25,29,30
-31,Projected,197,Oklahoma State,Big 12,8,4,,,31,65
-32,Projected,142,Missouri,SEC,7,5,,,32,19
-33,Projected,2335,Liberty,C-USA,11,2,,,33,79
-34,Projected,290,Georgia Southern,Sun Belt,9,4,,,34,78
-35,Projected,228,Clemson,ACC,8,4,,,35,16
-36,Projected,2449,North Dakota State,Mountain West,10,3,,,36,131
-37,Projected,2649,Toledo,MAC,11,2,,,37,116
-38,Projected,158,Nebraska,Big Ten,7,5,,,38,22
-39,Projected,77,Northwestern,Big Ten,7,5,,,39,60
-40,Projected,256,James Madison,Sun Belt,9,3,,,40,101
-41,Projected,150,Duke,ACC,7,5,,,41,69
-42,Projected,213,Penn State,Big Ten,7,5,,,42,26
-43,Projected,2005,Air Force,Mountain West,9,3,,,43,137
-44,Projected,55,Jacksonville State,C-USA,10,3,,,44,93
+26,AP receiving votes,96,Kentucky,SEC,8,4,117,24,27,23
+27,AP receiving votes,2636,UTSA,American,11,2,60,,24,72
+28,AP receiving votes,2649,Toledo,MAC,11,2,35,,37,116
+29,AP receiving votes,55,Jacksonville State,C-USA,10,3,10,,44,93
+30,AP receiving votes,2335,Liberty,C-USA,11,2,10,,33,79
+31,AP receiving votes,97,Louisville,ACC,8,4,8,,28,41
+32,AP receiving votes,275,Wisconsin,Big Ten,8,4,6,25,29,30
+33,AP receiving votes,197,Oklahoma State,Big 12,8,4,5,,31,65
+34,AP receiving votes,2449,North Dakota State,Mountain West,10,3,3,,36,131
+35,AP receiving votes,290,Georgia Southern,Sun Belt,9,4,2,,34,78
+36,AP receiving votes,142,Missouri,SEC,7,5,2,,32,19
+37,Projected,99,LSU,SEC,7,5,,,23,8
+38,Projected,228,Clemson,ACC,8,4,,,35,16
+39,Projected,158,Nebraska,Big Ten,7,5,,,38,22
+40,Projected,77,Northwestern,Big Ten,7,5,,,39,60
+41,Projected,256,James Madison,Sun Belt,9,3,,,40,101
+42,Projected,150,Duke,ACC,7,5,,,41,69
+43,Projected,213,Penn State,Big Ten,7,5,,,42,26
+44,Projected,2005,Air Force,Mountain West,9,3,,,43,137
 45,Projected,239,Baylor,Big 12,6,6,,,45,43
 46,Projected,2579,South Carolina,SEC,6,6,,,46,15
 47,Projected,249,North Texas,American,8,5,,,47,95

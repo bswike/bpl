@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "built_at_utc": "2026-12-14T16:25Z",
+  "built_at_utc": "2026-12-14T17:28Z",
   "games_through": "2026-12-12",
   "completed_games": 902,
   "fbs_teams": 138,
@@ -38,8 +38,9 @@
   },
   "top50": {
     "basis_counts": {
-      "Projected": 113,
-      "AP Top 25": 25
+      "Projected": 102,
+      "AP Top 25": 25,
+      "AP receiving votes": 11
     },
     "note": "Projected rows are this project's estimate, not a published ranking."
   },
