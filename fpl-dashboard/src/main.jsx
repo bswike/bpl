@@ -20,6 +20,7 @@ const Rounds = lazy(() => import('./components/Rounds.jsx'));
 const CourseMap = lazy(() => import('./components/CourseMap.jsx'));
 const GolfTrip = lazy(() => import('./components/GolfTrip.jsx'));
 const CfbApp = lazy(() => import('./components/cfb/CfbApp.jsx'));
+const TestPage = lazy(() => import('./components/TestPage.jsx'));
 
 const DarkFallback = <div className="min-h-screen bg-slate-950" />;
 const LightFallback = <div style={{ minHeight: '100vh', background: '#fff' }} />;
@@ -40,6 +41,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/golftrip/:tripId?" element={<Suspense fallback={DarkFallback}><GolfTrip /></Suspense>} />
         <Route path="/cfb/*" element={<Suspense fallback={LightFallback}><CfbApp /></Suspense>} />
         <Route path="/map" element={<Suspense fallback={DarkFallback}><CourseMap /></Suspense>} />
+        <Route path="/test" element={<Suspense fallback={DarkFallback}><TestPage /></Suspense>} />
       </Routes>
     </BrowserRouter>
     <Analytics />
