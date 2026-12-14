@@ -1,13 +1,13 @@
 {
-  "games": 899,
-  "pass_plays": 57035,
-  "sacks": 3582,
-  "sacks_from_intentional_grounding": 98,
-  "sacks_the_feed_did_not_flag": 9,
-  "sacks_with_yards": 3474,
-  "sacks_with_a_fumble": 388,
-  "sacks_with_a_fumble_lost": 229,
-  "shared_sacks": 593,
-  "sacks_credited_to_players": 3544.0,
-  "sacks_with_no_player_credited": 38
+  "games": 923,
+  "pass_plays": 58669,
+  "sacks": 3681,
+  "sacks_from_intentional_grounding": 101,
+  "sacks_the_feed_did_not_flag": 10,
+  "sacks_with_yards": 3569,
+  "sacks_with_a_fumble": 400,
+  "sacks_with_a_fumble_lost": 238,
+  "shared_sacks": 610,
+  "sacks_credited_to_players": 3642.0,
+  "sacks_with_no_player_credited": 39
 }

@@ -76,7 +76,7 @@ export default function LsuPostmortem() {
           </li>
           <li>
             <b>Zero vertical stretch (~20%):</b> Contrary to lazy narratives, LSU was <i>not</i> a stubborn run-run-pass staff
-            (<b>#18 in FBS</b> in 1st &amp; 10 neutral pass rate). Its real scheme ceiling was horizontal passing: LSU threw 20+ air yards on
+            (<b>#19 in FBS</b> in 1st &amp; 10 neutral pass rate). Its real scheme ceiling was horizontal passing: LSU threw 20+ air yards on
             just <b>9.9%</b> of attempts (<b>#127 of 138</b> in FBS) — and attempted only <b>11 deep passes total</b> across all 5 losses
             (5.9% of throws), while throwing <b>42 passes at or behind the line</b> for <b>−0.21 EPA/att</b>.
           </li>

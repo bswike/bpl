@@ -1,107 +1,107 @@
 rank,basis,team_id,team,conference,wins,losses,ap_points,cfp_rank,model_rank,talent_rank
-1,AP Top 25,61,Georgia,SEC,11,1,1738,1,2,1
-2,AP Top 25,254,Utah,Big 12,12,0,1686,2,1,58
-3,AP Top 25,87,Notre Dame,Ind,11,1,1612,4,4,6
-4,AP Top 25,2390,Miami,ACC,11,1,1527,6,5,12
-5,AP Top 25,251,Texas,SEC,10,2,1462,3,3,2
-6,AP Top 25,2633,Tennessee,SEC,10,2,1367,5,7,13
-7,AP Top 25,154,Wake Forest,ACC,11,1,1348,7,6,63
-8,AP Top 25,2641,Texas Tech,Big 12,11,1,1278,9,8,29
-9,AP Top 25,252,BYU,Big 12,10,2,1172,8,9,59
-10,AP Top 25,84,Indiana,Big Ten,10,2,1124,11,11,37
-11,AP Top 25,2294,Iowa,Big Ten,10,2,1069,10,13,44
-12,AP Top 25,30,USC,Big Ten,9,3,942,12,14,9
-13,AP Top 25,333,Alabama,SEC,9,3,899,13,10,4
-14,AP Top 25,12,Arizona,Big 12,9,3,788,16,22,54
-15,AP Top 25,26,UCLA,Big Ten,10,2,771,14,12,25
-16,AP Top 25,248,Houston,Big 12,9,3,649,18,17,57
-17,AP Top 25,201,Oklahoma,SEC,8,4,554,15,19,17
-18,AP Top 25,57,Florida,SEC,8,4,450,19,20,10
-19,AP Top 25,264,Washington,Big Ten,8,4,313,22,32,24
-20,AP Top 25,194,Ohio State,Big Ten,8,4,303,20,15,5
-21,AP Top 25,2483,Oregon,Big Ten,8,4,299,17,16,3
-22,AP Top 25,2335,Liberty,C-USA,11,1,281,,30,79
-23,AP Top 25,68,Boise State,Pac-12,10,2,276,,21,74
-24,AP Top 25,145,Ole Miss,SEC,8,4,252,21,18,14
-25,AP Top 25,2,Auburn,SEC,8,4,247,23,24,18
-26,AP receiving votes,96,Kentucky,SEC,8,4,118,24,25,23
-27,AP receiving votes,167,New Mexico,Mountain West,10,2,107,,28,112
-28,AP receiving votes,2636,UTSA,American,10,2,48,,26,72
-29,AP receiving votes,2649,Toledo,MAC,10,2,27,,41,116
-30,AP receiving votes,2449,North Dakota State,Mountain West,10,2,14,,34,131
-31,AP receiving votes,197,Oklahoma State,Big 12,8,4,9,,31,65
-32,AP receiving votes,97,Louisville,ACC,8,4,8,,27,41
-33,AP receiving votes,275,Wisconsin,Big Ten,8,4,5,25,29,30
-34,AP receiving votes,55,Jacksonville State,C-USA,9,3,3,,57,93
-35,AP receiving votes,2084,Buffalo,MAC,9,3,2,,63,120
-36,AP receiving votes,142,Missouri,SEC,7,5,2,,33,19
-37,Projected,99,LSU,SEC,7,5,,,23,8
-38,Projected,228,Clemson,ACC,8,4,,,35,16
-39,Projected,77,Northwestern,Big Ten,7,5,,,36,60
-40,Projected,158,Nebraska,Big Ten,7,5,,,37,22
-41,Projected,256,James Madison,Sun Belt,9,3,,,38,101
-42,Projected,150,Duke,ACC,7,5,,,39,69
-43,Projected,2348,Louisiana Tech,Sun Belt,9,3,,,40,124
-44,Projected,213,Penn State,Big Ten,7,5,,,42,26
-45,Projected,290,Georgia Southern,Sun Belt,8,4,,,43,78
-46,Projected,249,North Texas,American,8,4,,,44,95
-47,Projected,2005,Air Force,Mountain West,9,3,,,45,137
-48,Projected,239,Baylor,Big 12,6,6,,,46,43
-49,Projected,2579,South Carolina,SEC,6,6,,,47,15
-50,Projected,326,Texas State,Pac-12,7,5,,,48,83
-51,Projected,2567,SMU,ACC,7,5,,,49,31
-52,Projected,2226,Florida Atlantic,American,8,4,,,50,98
-53,Projected,153,North Carolina,ACC,6,6,,,51,28
-54,Projected,258,Virginia,ACC,7,5,,,52,53
-55,Projected,130,Michigan,Big Ten,6,6,,,53,11
-56,Projected,24,Stanford,ACC,7,5,,,54,50
-57,Projected,309,Louisiana,Sun Belt,9,3,,,55,99
-58,Projected,235,Memphis,American,8,4,,,56,67
-59,Projected,66,Iowa State,Big 12,6,6,,,58,68
-60,Projected,2439,UNLV,Mountain West,8,4,,,59,56
-61,Projected,204,Oregon State,Pac-12,7,5,,,60,76
-62,Projected,2132,Cincinnati,Big 12,6,6,,,61,77
-63,Projected,356,Illinois,Big Ten,6,6,,,62,51
-64,Projected,2711,Western Michigan,MAC,8,4,,,64,108
+1,AP Top 25,61,Georgia,SEC,12,1,1641,1,1,1
+2,AP Top 25,254,Utah,Big 12,13,0,1591,2,2,58
+3,AP Top 25,87,Notre Dame,Ind,11,1,1505,3,3,6
+4,AP Top 25,154,Wake Forest,ACC,12,1,1465,4,5,63
+5,AP Top 25,251,Texas,SEC,10,3,1314,5,4,2
+6,AP Top 25,2390,Miami,ACC,11,2,1291,7,6,12
+7,AP Top 25,2633,Tennessee,SEC,10,2,1268,6,7,13
+8,AP Top 25,84,Indiana,Big Ten,11,2,1205,9,8,37
+9,AP Top 25,2641,Texas Tech,Big 12,11,2,1135,10,9,29
+10,AP Top 25,252,BYU,Big 12,10,2,1088,8,10,59
+11,AP Top 25,2294,Iowa,Big Ten,10,2,1007,11,12,44
+12,AP Top 25,30,USC,Big Ten,9,3,895,12,13,9
+13,AP Top 25,333,Alabama,SEC,9,3,854,13,11,4
+14,AP Top 25,12,Arizona,Big 12,9,3,756,16,22,54
+15,AP Top 25,26,UCLA,Big Ten,10,3,659,15,14,25
+16,AP Top 25,248,Houston,Big 12,9,3,612,18,16,57
+17,AP Top 25,201,Oklahoma,SEC,8,4,572,14,19,17
+18,AP Top 25,57,Florida,SEC,8,4,452,19,20,10
+19,AP Top 25,264,Washington,Big Ten,8,4,376,22,30,24
+20,AP Top 25,2483,Oregon,Big Ten,8,4,309,17,18,3
+21,AP Top 25,68,Boise State,Pac-12,11,2,291,,21,74
+22,AP Top 25,194,Ohio State,Big Ten,8,4,277,20,15,5
+23,AP Top 25,2,Auburn,SEC,8,4,253,23,26,18
+24,AP Top 25,145,Ole Miss,SEC,8,4,239,21,17,14
+25,AP Top 25,167,New Mexico,Mountain West,11,2,137,,25,112
+26,Projected,99,LSU,SEC,7,5,,,23,8
+27,Projected,2636,UTSA,American,11,2,,,24,72
+28,Projected,96,Kentucky,SEC,8,4,,24,27,23
+29,Projected,97,Louisville,ACC,8,4,,,28,41
+30,Projected,275,Wisconsin,Big Ten,8,4,,25,29,30
+31,Projected,197,Oklahoma State,Big 12,8,4,,,31,65
+32,Projected,142,Missouri,SEC,7,5,,,32,19
+33,Projected,2335,Liberty,C-USA,11,2,,,33,79
+34,Projected,290,Georgia Southern,Sun Belt,9,4,,,34,78
+35,Projected,228,Clemson,ACC,8,4,,,35,16
+36,Projected,2449,North Dakota State,Mountain West,10,3,,,36,131
+37,Projected,2649,Toledo,MAC,11,2,,,37,116
+38,Projected,158,Nebraska,Big Ten,7,5,,,38,22
+39,Projected,77,Northwestern,Big Ten,7,5,,,39,60
+40,Projected,256,James Madison,Sun Belt,9,3,,,40,101
+41,Projected,150,Duke,ACC,7,5,,,41,69
+42,Projected,213,Penn State,Big Ten,7,5,,,42,26
+43,Projected,2005,Air Force,Mountain West,9,3,,,43,137
+44,Projected,55,Jacksonville State,C-USA,10,3,,,44,93
+45,Projected,239,Baylor,Big 12,6,6,,,45,43
+46,Projected,2579,South Carolina,SEC,6,6,,,46,15
+47,Projected,249,North Texas,American,8,5,,,47,95
+48,Projected,2567,SMU,ACC,7,5,,,48,31
+49,Projected,326,Texas State,Pac-12,7,5,,,49,83
+50,Projected,2348,Louisiana Tech,Sun Belt,9,4,,,50,124
+51,Projected,2226,Florida Atlantic,American,8,4,,,51,98
+52,Projected,153,North Carolina,ACC,6,6,,,52,28
+53,Projected,258,Virginia,ACC,7,5,,,53,53
+54,Projected,24,Stanford,ACC,7,5,,,54,50
+55,Projected,130,Michigan,Big Ten,6,6,,,55,11
+56,Projected,309,Louisiana,Sun Belt,9,3,,,56,99
+57,Projected,235,Memphis,American,8,4,,,57,67
+58,Projected,66,Iowa State,Big 12,6,6,,,58,68
+59,Projected,2439,UNLV,Mountain West,8,4,,,59,56
+60,Projected,204,Oregon State,Pac-12,7,5,,,60,76
+61,Projected,2132,Cincinnati,Big 12,6,6,,,61,77
+62,Projected,356,Illinois,Big Ten,6,6,,,62,51
+63,Projected,2711,Western Michigan,MAC,8,4,,,63,108
+64,Projected,135,Minnesota,Big Ten,6,6,,,64,40
 65,Projected,202,Tulsa,American,7,5,,,65,84
-66,Projected,135,Minnesota,Big Ten,6,6,,,66,40
+66,Projected,2084,Buffalo,MAC,9,4,,,66,120
 67,Projected,2116,UCF,Big 12,6,6,,,67,66
 68,Projected,193,Miami (OH),MAC,8,4,,,68,86
-69,Projected,9,Arizona State,Big 12,6,6,,,69,45
-70,Projected,2628,TCU,Big 12,5,7,,,70,39
-71,Projected,344,Mississippi State,SEC,5,7,,,71,20
-72,Projected,8,Arkansas,SEC,4,8,,,72,36
-73,Projected,41,UConn,Ind,7,5,,,73,73
-74,Projected,349,Army,American,6,5,,,74,136
+69,Projected,349,Army,American,7,5,,,69,136
+70,Projected,9,Arizona State,Big 12,6,6,,,70,45
+71,Projected,2628,TCU,Big 12,5,7,,,71,39
+72,Projected,344,Mississippi State,SEC,5,7,,,72,20
+73,Projected,8,Arkansas,SEC,4,8,,,73,36
+74,Projected,195,Ohio,MAC,8,4,,,74,129
 75,Projected,277,West Virginia,Big 12,5,7,,,75,49
-76,Projected,195,Ohio,MAC,8,4,,,76,129
-77,Projected,221,Pittsburgh,ACC,6,6,,,77,64
-78,Projected,38,Colorado,Big 12,5,7,,,78,38
+76,Projected,41,UConn,Ind,7,5,,,76,73
+77,Projected,38,Colorado,Big 12,5,7,,,77,38
+78,Projected,221,Pittsburgh,ACC,6,6,,,78,64
 79,Projected,245,Texas A&M,SEC,4,8,,,79,7
 80,Projected,58,South Florida,American,7,5,,,80,52
 81,Projected,52,Florida State,ACC,5,7,,,81,21
-82,Projected,259,Virginia Tech,ACC,6,6,,,82,27
-83,Projected,278,Fresno State,Pac-12,6,6,,,83,88
+82,Projected,278,Fresno State,Pac-12,6,6,,,82,88
+83,Projected,259,Virginia Tech,ACC,6,6,,,83,27
 84,Projected,127,Michigan State,Big Ten,4,8,,,84,61
 85,Projected,6,South Alabama,Sun Belt,7,5,,,85,107
-86,Projected,21,San Diego State,Pac-12,6,6,,,86,89
-87,Projected,238,Vanderbilt,SEC,4,8,,,87,42
-88,Projected,2426,Navy,American,5,6,,,88,138
-89,Projected,183,Syracuse,ACC,5,7,,,89,35
-90,Projected,2305,Kansas,Big 12,4,8,,,90,62
-91,Projected,2751,Wyoming,Mountain West,7,5,,,91,127
-92,Projected,151,East Carolina,American,7,5,,,92,82
-93,Projected,152,NC State,ACC,5,7,,,93,32
-94,Projected,2655,Tulane,American,6,6,,,94,70
+86,Projected,238,Vanderbilt,SEC,4,8,,,86,42
+87,Projected,21,San Diego State,Pac-12,6,7,,,87,89
+88,Projected,183,Syracuse,ACC,5,7,,,88,35
+89,Projected,2305,Kansas,Big 12,4,8,,,89,62
+90,Projected,2751,Wyoming,Mountain West,7,5,,,90,127
+91,Projected,151,East Carolina,American,7,5,,,91,82
+92,Projected,152,NC State,ACC,5,7,,,92,32
+93,Projected,2655,Tulane,American,6,6,,,93,70
+94,Projected,2426,Navy,American,5,7,,,94,138
 95,Projected,103,Boston College,ACC,5,7,,,95,71
 96,Projected,2393,Middle Tennessee,C-USA,7,5,,,96,109
 97,Projected,2509,Purdue,Big Ten,3,9,,,97,55
 98,Projected,328,Utah State,Pac-12,5,7,,,98,123
 99,Projected,2117,Central Michigan,MAC,6,6,,,99,125
-100,Projected,5,UAB,American,6,6,,,100,92
-101,Projected,276,Marshall,Sun Belt,7,5,,,101,97
-102,Projected,120,Maryland,Big Ten,4,8,,,102,46
-103,Projected,2026,App State,Sun Belt,7,5,,,103,85
+100,Projected,276,Marshall,Sun Belt,7,5,,,100,97
+101,Projected,5,UAB,American,6,6,,,101,92
+102,Projected,2026,App State,Sun Belt,7,5,,,102,85
+103,Projected,120,Maryland,Big Ten,4,8,,,103,46
 104,Projected,48,Delaware,C-USA,6,6,,,104,134
 105,Projected,338,Kennesaw State,C-USA,6,6,,,105,133
 106,Projected,2306,Kansas State,Big 12,4,8,,,106,47
@@ -112,12 +112,12 @@ rank,basis,team_id,team,conference,wins,losses,ap_points,cfp_rank,model_rank,tal
 111,Projected,2229,Florida International,C-USA,5,7,,,111,90
 112,Projected,23,San José State,Mountain West,5,8,,,112,110
 113,Projected,113,Massachusetts,MAC,6,6,,,113,128
-114,Projected,2032,Arkansas State,Sun Belt,5,7,,,114,91
-115,Projected,164,Rutgers,Big Ten,3,9,,,115,48
+114,Projected,164,Rutgers,Big Ten,3,9,,,114,48
+115,Projected,2032,Arkansas State,Sun Belt,5,7,,,115,91
 116,Projected,324,Coastal Carolina,Sun Belt,4,8,,,116,106
 117,Projected,2199,Eastern Michigan,MAC,5,7,,,117,103
-118,Projected,36,Colorado State,Pac-12,3,9,,,118,75
-119,Projected,98,Western Kentucky,C-USA,4,8,,,119,87
+118,Projected,98,Western Kentucky,C-USA,4,8,,,118,87
+119,Projected,36,Colorado State,Pac-12,3,9,,,119,75
 120,Projected,265,Washington State,Pac-12,3,9,,,120,81
 121,Projected,2572,Southern Miss,Sun Belt,4,8,,,121,94
 122,Projected,2653,Troy,Sun Belt,4,8,,,122,96

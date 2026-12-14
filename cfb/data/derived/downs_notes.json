@@ -1,9 +1,9 @@
 {
-  "games": 899,
-  "plays": 116452,
-  "runs": 59426,
-  "pass_plays": 57026,
-  "sacks_among_pass_plays": 3474,
-  "run_successes": 26080,
-  "completions_without_receiving_yards": 4
+  "games": 923,
+  "plays": 119731,
+  "runs": 61072,
+  "pass_plays": 58659,
+  "sacks_among_pass_plays": 3569,
+  "run_successes": 26752,
+  "completions_without_receiving_yards": 0
 }

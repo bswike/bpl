@@ -20,14 +20,14 @@
   "pos":"DE",
   "team_id":2649,
   "team":"Toledo",
-  "games":11,
-  "sacks":13.0,
-  "solo":11,
-  "yds":103.0,
+  "games":12,
+  "sacks":14.0,
+  "solo":12,
+  "yds":111.0,
   "third":2.5,
   "late":3.0,
-  "fum":4.0,
-  "epa":29.35
+  "fum":5.0,
+  "epa":31.04
  },
  {
   "athlete_id":5220652,
@@ -50,14 +50,14 @@
   "pos":"LB",
   "team_id":2348,
   "team":"Louisiana Tech",
-  "games":8,
-  "sacks":12.0,
+  "games":9,
+  "sacks":12.5,
   "solo":11,
-  "yds":55.0,
+  "yds":57.5,
   "third":5.0,
   "late":2.0,
   "fum":1.0,
-  "epa":21.46
+  "epa":22.01
  },
  {
   "athlete_id":5083313,
@@ -73,6 +73,21 @@
   "late":2.0,
   "fum":4.0,
   "epa":18.69
+ },
+ {
+  "athlete_id":4702828,
+  "player":"A.J. Holmes Jr.",
+  "pos":"DL",
+  "team_id":2641,
+  "team":"Texas Tech",
+  "games":9,
+  "sacks":11.0,
+  "solo":9,
+  "yds":79.0,
+  "third":6.5,
+  "late":3.0,
+  "fum":0.0,
+  "epa":17.77
  },
  {
   "athlete_id":5141766,
@@ -105,6 +120,21 @@
   "epa":16.52
  },
  {
+  "athlete_id":5220449,
+  "player":"Brett Karhu",
+  "pos":"DE",
+  "team_id":167,
+  "team":"New Mexico",
+  "games":8,
+  "sacks":10.0,
+  "solo":9,
+  "yds":101.0,
+  "third":4.0,
+  "late":3.0,
+  "fum":3.0,
+  "epa":26.12
+ },
+ {
   "athlete_id":5079689,
   "player":"Colin Simmons",
   "pos":"EDGE",
@@ -135,6 +165,21 @@
   "epa":15.15
  },
  {
+  "athlete_id":4857878,
+  "player":"Tobi Osunsanmi",
+  "pos":"DL",
+  "team_id":84,
+  "team":"Indiana",
+  "games":7,
+  "sacks":9.0,
+  "solo":9,
+  "yds":61.0,
+  "third":4.0,
+  "late":3.0,
+  "fum":0.0,
+  "epa":17.45
+ },
+ {
   "athlete_id":4872750,
   "player":"Takari Hickle",
   "pos":"LB",
@@ -148,21 +193,6 @@
   "late":4.0,
   "fum":1.0,
   "epa":16.97
- },
- {
-  "athlete_id":4857878,
-  "player":"Tobi Osunsanmi",
-  "pos":"DL",
-  "team_id":84,
-  "team":"Indiana",
-  "games":7,
-  "sacks":9.0,
-  "solo":9,
-  "yds":61.0,
-  "third":4.0,
-  "late":3.0,
-  "fum":0.0,
-  "epa":15.64
  },
  {
   "athlete_id":5082149,
@@ -193,21 +223,6 @@
   "late":1.0,
   "fum":1.0,
   "epa":14.17
- },
- {
-  "athlete_id":4702828,
-  "player":"A.J. Holmes Jr.",
-  "pos":"DL",
-  "team_id":2641,
-  "team":"Texas Tech",
-  "games":8,
-  "sacks":9.0,
-  "solo":7,
-  "yds":62.0,
-  "third":5.5,
-  "late":3.0,
-  "fum":0.0,
-  "epa":14.16
  },
  {
   "athlete_id":4571284,
@@ -315,6 +330,21 @@
   "epa":14.1
  },
  {
+  "athlete_id":4912558,
+  "player":"Stephen Daley",
+  "pos":"DL",
+  "team_id":84,
+  "team":"Indiana",
+  "games":6,
+  "sacks":8.5,
+  "solo":8,
+  "yds":45.5,
+  "third":2.0,
+  "late":2.0,
+  "fum":2.0,
+  "epa":13.35
+ },
+ {
   "athlete_id":5201870,
   "player":"Daeden Hopkins",
   "pos":"EDGE",
@@ -328,21 +358,6 @@
   "late":3.5,
   "fum":2.0,
   "epa":10.43
- },
- {
-  "athlete_id":5220449,
-  "player":"Brett Karhu",
-  "pos":"DE",
-  "team_id":167,
-  "team":"New Mexico",
-  "games":7,
-  "sacks":8.0,
-  "solo":7,
-  "yds":85.0,
-  "third":3.0,
-  "late":1.0,
-  "fum":3.0,
-  "epa":23.44
  },
  {
   "athlete_id":5084770,
@@ -735,6 +750,21 @@
   "epa":14.52
  },
  {
+  "athlete_id":4683727,
+  "player":"Langston Hardy",
+  "pos":"DL",
+  "team_id":154,
+  "team":"Wake Forest",
+  "games":6,
+  "sacks":6.5,
+  "solo":6,
+  "yds":27.0,
+  "third":3.0,
+  "late":2.0,
+  "fum":0.0,
+  "epa":12.97
+ },
+ {
   "athlete_id":5076101,
   "player":"Brenton Williams",
   "pos":"DB",
@@ -855,21 +885,6 @@
   "epa":6.27
  },
  {
-  "athlete_id":4912558,
-  "player":"Stephen Daley",
-  "pos":"DL",
-  "team_id":84,
-  "team":"Indiana",
-  "games":5,
-  "sacks":6.5,
-  "solo":6,
-  "yds":41.5,
-  "third":1.0,
-  "late":1.0,
-  "fum":1.0,
-  "epa":5.29
- },
- {
   "athlete_id":4870961,
   "player":"Blake Purchase",
   "pos":"DE",
@@ -883,6 +898,21 @@
   "late":0.0,
   "fum":2.0,
   "epa":23.09
+ },
+ {
+  "athlete_id":4899483,
+  "player":"Sammy Omosigho",
+  "pos":"LB",
+  "team_id":26,
+  "team":"UCLA",
+  "games":4,
+  "sacks":6.0,
+  "solo":6,
+  "yds":40.0,
+  "third":2.0,
+  "late":1.0,
+  "fum":2.0,
+  "epa":22.75
  },
  {
   "athlete_id":4871079,
@@ -942,7 +972,22 @@
   "third":3.0,
   "late":1.0,
   "fum":1.0,
-  "epa":13.14
+  "epa":14.45
+ },
+ {
+  "athlete_id":5089193,
+  "player":"Gabe Kirschke",
+  "pos":"DL",
+  "team_id":154,
+  "team":"Wake Forest",
+  "games":5,
+  "sacks":6.0,
+  "solo":6,
+  "yds":55.0,
+  "third":4.0,
+  "late":2.0,
+  "fum":1.0,
+  "epa":12.88
  },
  {
   "athlete_id":4917620,
@@ -958,21 +1003,6 @@
   "late":1.0,
   "fum":1.0,
   "epa":11.89
- },
- {
-  "athlete_id":5089193,
-  "player":"Gabe Kirschke",
-  "pos":"DL",
-  "team_id":154,
-  "team":"Wake Forest",
-  "games":5,
-  "sacks":6.0,
-  "solo":6,
-  "yds":55.0,
-  "third":4.0,
-  "late":2.0,
-  "fum":1.0,
-  "epa":11.55
  },
  {
   "athlete_id":4432655,
@@ -1048,6 +1078,36 @@
   "late":1.0,
   "fum":2.0,
   "epa":8.95
+ },
+ {
+  "athlete_id":5224703,
+  "player":"Festus Davies",
+  "pos":"LB",
+  "team_id":290,
+  "team":"Georgia Southern",
+  "games":6,
+  "sacks":6.0,
+  "solo":5,
+  "yds":33.5,
+  "third":2.5,
+  "late":3.5,
+  "fum":0.0,
+  "epa":8.65
+ },
+ {
+  "athlete_id":5145410,
+  "player":"Chris Cole",
+  "pos":"LB",
+  "team_id":61,
+  "team":"Georgia",
+  "games":7,
+  "sacks":6.0,
+  "solo":4,
+  "yds":32.5,
+  "third":2.0,
+  "late":1.0,
+  "fum":0.0,
+  "epa":8.59
  },
  {
   "athlete_id":5167702,
@@ -1155,21 +1215,6 @@
   "epa":12.12
  },
  {
-  "athlete_id":4683727,
-  "player":"Langston Hardy",
-  "pos":"DL",
-  "team_id":154,
-  "team":"Wake Forest",
-  "games":5,
-  "sacks":5.5,
-  "solo":5,
-  "yds":19.0,
-  "third":3.0,
-  "late":2.0,
-  "fum":0.0,
-  "epa":11.26
- },
- {
   "athlete_id":5086180,
   "player":"Mateen Ibirogba",
   "pos":"DL",
@@ -1245,6 +1290,21 @@
   "epa":9.31
  },
  {
+  "athlete_id":5280093,
+  "player":"LaDamion Guyton",
+  "pos":"LB",
+  "team_id":2641,
+  "team":"Texas Tech",
+  "games":5,
+  "sacks":5.5,
+  "solo":5,
+  "yds":46.0,
+  "third":3.0,
+  "late":2.5,
+  "fum":0.0,
+  "epa":9.29
+ },
+ {
   "athlete_id":4912301,
   "player":"Ethan Wesloski",
   "pos":"LB",
@@ -1303,6 +1363,21 @@
   "late":1.5,
   "fum":0.0,
   "epa":8.75
+ },
+ {
+  "athlete_id":4838553,
+  "player":"MJ Stroud",
+  "pos":"LB",
+  "team_id":290,
+  "team":"Georgia Southern",
+  "games":4,
+  "sacks":5.5,
+  "solo":5,
+  "yds":32.0,
+  "third":3.5,
+  "late":1.0,
+  "fum":0.0,
+  "epa":8.51
  },
  {
   "athlete_id":5141730,
@@ -1378,21 +1453,6 @@
   "late":0.5,
   "fum":2.0,
   "epa":7.46
- },
- {
-  "athlete_id":5145410,
-  "player":"Chris Cole",
-  "pos":"LB",
-  "team_id":61,
-  "team":"Georgia",
-  "games":6,
-  "sacks":5.5,
-  "solo":4,
-  "yds":28.0,
-  "third":1.5,
-  "late":1.0,
-  "fum":0.0,
-  "epa":7.43
  },
  {
   "athlete_id":5079711,
@@ -1498,21 +1558,6 @@
   "late":1.0,
   "fum":1.0,
   "epa":12.82
- },
- {
-  "athlete_id":4899483,
-  "player":"Sammy Omosigho",
-  "pos":"LB",
-  "team_id":26,
-  "team":"UCLA",
-  "games":3,
-  "sacks":5.0,
-  "solo":5,
-  "yds":40.0,
-  "third":2.0,
-  "late":1.0,
-  "fum":1.0,
-  "epa":11.34
  },
  {
   "athlete_id":5222397,
@@ -1740,19 +1785,19 @@
   "epa":8.66
  },
  {
-  "athlete_id":5280093,
-  "player":"LaDamion Guyton",
-  "pos":"LB",
-  "team_id":2641,
-  "team":"Texas Tech",
+  "athlete_id":5092439,
+  "player":"David Onuoha",
+  "pos":"DL",
+  "team_id":249,
+  "team":"North Texas",
   "games":4,
   "sacks":5.0,
-  "solo":5,
-  "yds":43.0,
-  "third":3.0,
-  "late":2.0,
-  "fum":0.0,
-  "epa":8.6
+  "solo":4,
+  "yds":26.0,
+  "third":2.0,
+  "late":2.5,
+  "fum":1.0,
+  "epa":8.35
  },
  {
   "athlete_id":5394594,
@@ -1830,6 +1875,21 @@
   "epa":8.11
  },
  {
+  "athlete_id":5083183,
+  "player":"Xavier Slayton",
+  "pos":"DT",
+  "team_id":167,
+  "team":"New Mexico",
+  "games":4,
+  "sacks":5.0,
+  "solo":4,
+  "yds":31.5,
+  "third":3.0,
+  "late":1.5,
+  "fum":0.0,
+  "epa":7.96
+ },
+ {
   "athlete_id":5295936,
   "player":"Javen Gibson",
   "pos":"DL",
@@ -1888,6 +1948,36 @@
   "late":2.0,
   "fum":0.0,
   "epa":7.73
+ },
+ {
+  "athlete_id":5091748,
+  "player":"Jayden Virgin-Morgan",
+  "pos":"LB",
+  "team_id":68,
+  "team":"Boise State",
+  "games":5,
+  "sacks":5.0,
+  "solo":3,
+  "yds":43.5,
+  "third":2.0,
+  "late":2.0,
+  "fum":0.0,
+  "epa":7.69
+ },
+ {
+  "athlete_id":4871089,
+  "player":"Damon Wilson II",
+  "pos":"DL",
+  "team_id":2390,
+  "team":"Miami",
+  "games":4,
+  "sacks":5.0,
+  "solo":4,
+  "yds":30.0,
+  "third":2.5,
+  "late":2.0,
+  "fum":0.0,
+  "epa":7.64
  },
  {
   "athlete_id":5226569,
@@ -1963,21 +2053,6 @@
   "late":1.0,
   "fum":1.0,
   "epa":6.83
- },
- {
-  "athlete_id":5224703,
-  "player":"Festus Davies",
-  "pos":"LB",
-  "team_id":290,
-  "team":"Georgia Southern",
-  "games":5,
-  "sacks":5.0,
-  "solo":4,
-  "yds":25.5,
-  "third":2.5,
-  "late":2.5,
-  "fum":0.0,
-  "epa":6.58
  },
  {
   "athlete_id":5252597,
@@ -2100,6 +2175,21 @@
   "epa":9.04
  },
  {
+  "athlete_id":5148358,
+  "player":"Eli Anders",
+  "pos":"LB",
+  "team_id":290,
+  "team":"Georgia Southern",
+  "games":5,
+  "sacks":4.5,
+  "solo":4,
+  "yds":23.0,
+  "third":1.0,
+  "late":1.0,
+  "fum":0.0,
+  "epa":8.63
+ },
+ {
   "athlete_id":4868407,
   "player":"Jayden Montgomery",
   "pos":"LB",
@@ -2175,21 +2265,6 @@
   "epa":7.91
  },
  {
-  "athlete_id":4838553,
-  "player":"MJ Stroud",
-  "pos":"LB",
-  "team_id":290,
-  "team":"Georgia Southern",
-  "games":3,
-  "sacks":4.5,
-  "solo":4,
-  "yds":26.0,
-  "third":3.5,
-  "late":1.0,
-  "fum":0.0,
-  "epa":7.48
- },
- {
   "athlete_id":5142694,
   "player":"Tah'j Butler",
   "pos":"LB",
@@ -2218,6 +2293,21 @@
   "late":2.0,
   "fum":0.0,
   "epa":7.31
+ },
+ {
+  "athlete_id":5197086,
+  "player":"Sahir West",
+  "pos":"DL",
+  "team_id":26,
+  "team":"UCLA",
+  "games":4,
+  "sacks":4.5,
+  "solo":4,
+  "yds":38.0,
+  "third":2.0,
+  "late":2.0,
+  "fum":0.0,
+  "epa":7.29
  },
  {
   "athlete_id":4832020,
@@ -2263,21 +2353,6 @@
   "late":3.0,
   "fum":0.0,
   "epa":6.95
- },
- {
-  "athlete_id":4871089,
-  "player":"Damon Wilson II",
-  "pos":"DL",
-  "team_id":2390,
-  "team":"Miami",
-  "games":3,
-  "sacks":4.5,
-  "solo":4,
-  "yds":26.0,
-  "third":2.5,
-  "late":2.0,
-  "fum":0.0,
-  "epa":6.9
  },
  {
   "athlete_id":4870593,
@@ -2385,6 +2460,21 @@
   "epa":6.41
  },
  {
+  "athlete_id":5102758,
+  "player":"Max Stege",
+  "pos":"LB",
+  "team_id":68,
+  "team":"Boise State",
+  "games":6,
+  "sacks":4.5,
+  "solo":3,
+  "yds":20.5,
+  "third":0.5,
+  "late":2.0,
+  "fum":0.0,
+  "epa":6.28
+ },
+ {
   "athlete_id":4703026,
   "player":"Aiden Gobaira",
   "pos":"DL",
@@ -2490,6 +2580,21 @@
   "epa":9.98
  },
  {
+  "athlete_id":5382947,
+  "player":"Michael Floyde",
+  "pos":"DL",
+  "team_id":2335,
+  "team":"Liberty",
+  "games":4,
+  "sacks":4.0,
+  "solo":3,
+  "yds":29.0,
+  "third":2.5,
+  "late":1.5,
+  "fum":2.0,
+  "epa":9.41
+ },
+ {
   "athlete_id":5223133,
   "player":"David Santiago",
   "pos":"DE",
@@ -2548,6 +2653,21 @@
   "late":1.0,
   "fum":0.0,
   "epa":8.39
+ },
+ {
+  "athlete_id":5165982,
+  "player":"Nathaniel Chandler",
+  "pos":"DL",
+  "team_id":2649,
+  "team":"Toledo",
+  "games":3,
+  "sacks":4.0,
+  "solo":4,
+  "yds":24.0,
+  "third":2.0,
+  "late":1.0,
+  "fum":0.0,
+  "epa":8.11
  },
  {
   "athlete_id":5079582,
@@ -2610,6 +2730,21 @@
   "epa":7.5
  },
  {
+  "athlete_id":4870716,
+  "player":"Gabe Harris Jr.",
+  "pos":"LB",
+  "team_id":61,
+  "team":"Georgia",
+  "games":4,
+  "sacks":4.0,
+  "solo":4,
+  "yds":30.0,
+  "third":0.0,
+  "late":1.0,
+  "fum":1.0,
+  "epa":7.47
+ },
+ {
   "athlete_id":4921434,
   "player":"Collin Gill",
   "pos":"DB",
@@ -2668,21 +2803,6 @@
   "late":1.0,
   "fum":0.0,
   "epa":7.21
- },
- {
-  "athlete_id":5092439,
-  "player":"David Onuoha",
-  "pos":"DL",
-  "team_id":249,
-  "team":"North Texas",
-  "games":3,
-  "sacks":4.0,
-  "solo":3,
-  "yds":21.0,
-  "third":2.0,
-  "late":1.5,
-  "fum":0.0,
-  "epa":6.95
  },
  {
   "athlete_id":5145222,
@@ -2850,21 +2970,6 @@
   "epa":6.47
  },
  {
-  "athlete_id":5083183,
-  "player":"Xavier Slayton",
-  "pos":"DT",
-  "team_id":167,
-  "team":"New Mexico",
-  "games":3,
-  "sacks":4.0,
-  "solo":3,
-  "yds":26.5,
-  "third":3.0,
-  "late":1.5,
-  "fum":0.0,
-  "epa":6.46
- },
- {
   "athlete_id":4565306,
   "player":"Sterling Miles",
   "pos":"DE",
@@ -2923,6 +3028,21 @@
   "late":0.0,
   "fum":0.0,
   "epa":6.25
+ },
+ {
+  "athlete_id":5220131,
+  "player":"K'Von Sherman",
+  "pos":"LB",
+  "team_id":41,
+  "team":"UConn",
+  "games":5,
+  "sacks":4.0,
+  "solo":3,
+  "yds":29.0,
+  "third":0.0,
+  "late":1.5,
+  "fum":1.0,
+  "epa":6.22
  },
  {
   "athlete_id":5258047,
@@ -3075,19 +3195,19 @@
   "epa":5.76
  },
  {
-  "athlete_id":5220131,
-  "player":"K'Von Sherman",
-  "pos":"LB",
-  "team_id":41,
-  "team":"UConn",
-  "games":5,
+  "athlete_id":5196025,
+  "player":"Omar Thornton",
+  "pos":"DB",
+  "team_id":2390,
+  "team":"Miami",
+  "games":4,
   "sacks":4.0,
-  "solo":3,
-  "yds":29.0,
-  "third":0.0,
-  "late":1.5,
-  "fum":1.0,
-  "epa":5.75
+  "solo":4,
+  "yds":19.0,
+  "third":1.0,
+  "late":1.0,
+  "fum":0.0,
+  "epa":5.69
  },
  {
   "athlete_id":4870828,
@@ -3240,34 +3360,34 @@
   "epa":4.99
  },
  {
-  "athlete_id":5196025,
-  "player":"Omar Thornton",
-  "pos":"DB",
-  "team_id":2390,
-  "team":"Miami",
-  "games":4,
-  "sacks":4.0,
-  "solo":4,
-  "yds":19.0,
-  "third":1.0,
-  "late":1.0,
-  "fum":0.0,
-  "epa":4.97
- },
- {
-  "athlete_id":5102758,
-  "player":"Max Stege",
-  "pos":"LB",
-  "team_id":68,
-  "team":"Boise State",
+  "athlete_id":5153289,
+  "player":"Lucas Lambert-Pipkin",
+  "pos":"DT",
+  "team_id":2649,
+  "team":"Toledo",
   "games":5,
   "sacks":4.0,
   "solo":3,
-  "yds":12.5,
-  "third":0.0,
-  "late":2.0,
+  "yds":33.5,
+  "third":0.5,
+  "late":3.0,
   "fum":0.0,
-  "epa":4.87
+  "epa":4.96
+ },
+ {
+  "athlete_id":5296404,
+  "player":"Lane Condry",
+  "pos":"DL",
+  "team_id":2348,
+  "team":"Louisiana Tech",
+  "games":4,
+  "sacks":4.0,
+  "solo":3,
+  "yds":24.0,
+  "third":0.0,
+  "late":0.0,
+  "fum":0.0,
+  "epa":4.96
  },
  {
   "athlete_id":4702801,
@@ -3870,21 +3990,6 @@
   "epa":5.42
  },
  {
-  "athlete_id":5197086,
-  "player":"Sahir West",
-  "pos":"DL",
-  "team_id":26,
-  "team":"UCLA",
-  "games":3,
-  "sacks":3.5,
-  "solo":3,
-  "yds":31.0,
-  "third":1.0,
-  "late":2.0,
-  "fum":0.0,
-  "epa":5.41
- },
- {
   "athlete_id":4912224,
   "player":"Fisher Camac",
   "pos":"DE",
@@ -3900,19 +4005,19 @@
   "epa":5.37
  },
  {
-  "athlete_id":5091748,
-  "player":"Jayden Virgin-Morgan",
-  "pos":"LB",
-  "team_id":68,
-  "team":"Boise State",
-  "games":4,
+  "athlete_id":5376415,
+  "player":"Jeremy Lewis",
+  "pos":"DE",
+  "team_id":2509,
+  "team":"Purdue",
+  "games":2,
   "sacks":3.5,
-  "solo":2,
-  "yds":26.5,
-  "third":0.5,
-  "late":2.0,
+  "solo":3,
+  "yds":23.5,
+  "third":2.0,
+  "late":2.5,
   "fum":0.0,
-  "epa":5.32
+  "epa":5.31
  },
  {
   "athlete_id":4868896,
@@ -3930,19 +4035,19 @@
   "epa":5.28
  },
  {
-  "athlete_id":5376415,
-  "player":"Jeremy Lewis",
-  "pos":"DE",
-  "team_id":2509,
-  "team":"Purdue",
-  "games":2,
+  "athlete_id":5295191,
+  "player":"Julien Laventure",
+  "pos":"DL",
+  "team_id":2641,
+  "team":"Texas Tech",
+  "games":3,
   "sacks":3.5,
   "solo":3,
-  "yds":23.5,
+  "yds":18.0,
   "third":2.0,
-  "late":2.5,
+  "late":0.5,
   "fum":0.0,
-  "epa":5.13
+  "epa":5.17
  },
  {
   "athlete_id":5158382,
@@ -4065,21 +4170,6 @@
   "epa":4.56
  },
  {
-  "athlete_id":5296404,
-  "player":"Lane Condry",
-  "pos":"DL",
-  "team_id":2348,
-  "team":"Louisiana Tech",
-  "games":3,
-  "sacks":3.5,
-  "solo":3,
-  "yds":21.5,
-  "third":0.0,
-  "late":0.0,
-  "fum":0.0,
-  "epa":4.41
- },
- {
   "athlete_id":5167752,
   "player":"Walter Mathis Jr.",
   "pos":"DL",
@@ -4093,21 +4183,6 @@
   "late":1.5,
   "fum":0.0,
   "epa":4.27
- },
- {
-  "athlete_id":5148358,
-  "player":"Eli Anders",
-  "pos":"LB",
-  "team_id":290,
-  "team":"Georgia Southern",
-  "games":4,
-  "sacks":3.5,
-  "solo":3,
-  "yds":9.0,
-  "third":0.0,
-  "late":1.0,
-  "fum":0.0,
-  "epa":3.99
  },
  {
   "athlete_id":5079767,
@@ -4350,6 +4425,21 @@
   "epa":7.74
  },
  {
+  "athlete_id":5217698,
+  "player":"Brayden Knox",
+  "pos":"DL",
+  "team_id":249,
+  "team":"North Texas",
+  "games":4,
+  "sacks":3.0,
+  "solo":2,
+  "yds":24.5,
+  "third":1.5,
+  "late":0.0,
+  "fum":1.0,
+  "epa":7.71
+ },
+ {
   "athlete_id":5085110,
   "player":"Zakari Tillman",
   "pos":"LB",
@@ -4468,21 +4558,6 @@
   "late":0.0,
   "fum":1.0,
   "epa":6.56
- },
- {
-  "athlete_id":4870716,
-  "player":"Gabe Harris Jr.",
-  "pos":"LB",
-  "team_id":61,
-  "team":"Georgia",
-  "games":3,
-  "sacks":3.0,
-  "solo":3,
-  "yds":24.0,
-  "third":0.0,
-  "late":1.0,
-  "fum":1.0,
-  "epa":6.4
  },
  {
   "athlete_id":5079483,
@@ -4708,6 +4783,36 @@
   "late":0.0,
   "fum":0.0,
   "epa":5.69
+ },
+ {
+  "athlete_id":4869240,
+  "player":"Aaron Alexander",
+  "pos":"LB",
+  "team_id":249,
+  "team":"North Texas",
+  "games":3,
+  "sacks":3.0,
+  "solo":2,
+  "yds":34.0,
+  "third":2.0,
+  "late":0.0,
+  "fum":0.0,
+  "epa":5.65
+ },
+ {
+  "athlete_id":5152199,
+  "player":"Ethan Day",
+  "pos":"DE",
+  "team_id":254,
+  "team":"Utah",
+  "games":2,
+  "sacks":3.0,
+  "solo":3,
+  "yds":21.0,
+  "third":3.0,
+  "late":1.0,
+  "fum":1.0,
+  "epa":5.63
  },
  {
   "athlete_id":5213305,
@@ -4963,6 +5068,21 @@
   "late":1.0,
   "fum":0.0,
   "epa":5.06
+ },
+ {
+  "athlete_id":5297944,
+  "player":"Gavin Sell",
+  "pos":"LB",
+  "team_id":2449,
+  "team":"North Dakota State",
+  "games":3,
+  "sacks":3.0,
+  "solo":3,
+  "yds":18.0,
+  "third":1.0,
+  "late":0.0,
+  "fum":0.0,
+  "epa":5.04
  },
  {
   "athlete_id":4911953,
@@ -5340,6 +5460,21 @@
   "epa":4.5
  },
  {
+  "athlete_id":5387614,
+  "player":"Logan Goodwin",
+  "pos":"EDGE",
+  "team_id":2084,
+  "team":"Buffalo",
+  "games":3,
+  "sacks":3.0,
+  "solo":3,
+  "yds":10.0,
+  "third":0.0,
+  "late":0.0,
+  "fum":0.0,
+  "epa":4.5
+ },
+ {
   "athlete_id":5258304,
   "player":"Elijah Fears",
   "pos":"DL",
@@ -5473,21 +5608,6 @@
   "late":2.0,
   "fum":0.0,
   "epa":4.03
- },
- {
-  "athlete_id":5153289,
-  "player":"Lucas Lambert-Pipkin",
-  "pos":"DT",
-  "team_id":2649,
-  "team":"Toledo",
-  "games":4,
-  "sacks":3.0,
-  "solo":2,
-  "yds":26.5,
-  "third":0.5,
-  "late":2.0,
-  "fum":0.0,
-  "epa":4.02
  },
  {
   "athlete_id":5154004,
@@ -5653,6 +5773,21 @@
   "late":1.0,
   "fum":0.0,
   "epa":3.63
+ },
+ {
+  "athlete_id":5150374,
+  "player":"Jack Bousum",
+  "pos":"DL",
+  "team_id":349,
+  "team":"Army",
+  "games":3,
+  "sacks":3.0,
+  "solo":2,
+  "yds":18.0,
+  "third":3.0,
+  "late":2.5,
+  "fum":1.0,
+  "epa":3.42
  },
  {
   "athlete_id":5156925,

@@ -10,16 +10,16 @@ they reacted, then `docs/methodology.md` for how each number is defined and what
 
 ## Snapshot
 
-- Games through Saturday 2026-11-28: 891 completed regular-season games, 138 FBS teams. The regular season is
-  over except the ten conference championship games (Dec 4-5) and Army-Navy (Dec 12); those are the only rows left
-  in `upcoming`, and every one now has both teams (the Mountain West game is North Dakota State at New Mexico).
-- AP poll of 2026-11-29 (14 polls so far, preseason included; 42 teams ranked at least once). It was entered by
-  hand; the poll feed has it now and matches.
-- CFP committee ranking of 2026-12-01, the second to last, covering games through Nov 28. The final ranking and the
-  bracket come out on Selection Day, Sunday 2026-12-06. It was written by `fetch_polls.py` from ESPN's rankings data
-  and checked against the CFP's release article, because the poll feed still ends at the Nov 24 ranking. It is the
-  newest poll, so "currently ranked" uses it.
-- ESPN FPI, strength of record and strength of schedule as ESPN last updated them on 2026-12-01.
+- Games through Saturday 2026-12-12: 902 completed regular-season games, 138 FBS teams. The regular season is over,
+  conference title games and Army-Navy included; `upcoming` now holds the bowls and the playoff.
+- AP poll of 2026-12-06 (week 15, the last before the bowls) and the final CFP ranking of 2026-12-06, both from the poll
+  feed and checked against published lists. ESPN's rankings API could not be reached on the 2026-12-14 refresh, so
+  `ap_receiving_votes.csv` still holds week 14 and the ranking goes from the AP Top 25 straight to the model.
+- The Indiana post-mortem was not rebuilt on 2026-12-14: Indiana's Big Ten title game (2026-12-05) is now in
+  `games.json`, so the page is waiting on the user's call (see "Post-mortem dossiers"). Only its typed Michigan EPA
+  figures were corrected in the script.
+- ESPN FPI, strength of record and strength of schedule from the weekly snapshot of 2026-12-07 (ESPN's daily FPI page
+  could not be reached on 2026-12-14). The featured FCS team pages (Lamar) were not refreshed then either, for the same reason.
 - The play-by-play feed revises its EPA values. The 2026-12-01 refresh changed nearly every play's EPA a little
   (team EPA per play by at most 0.011), with the play counts all but unchanged.
 - 247Sports Team Talent Composite as last updated 2026-08-28 (a preseason roster-talent ranking).

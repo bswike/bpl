@@ -126,7 +126,7 @@ export default function FloridaPostmortem() {
           <li>
             <b>A midseason defensive rebirth out of thin air:</b> Through Week 6, Florida played pure Big-12 shootout defense
             (<b>29.0 PA/g</b>, <b>+0.138 Def EPA/play</b>, <b>+0.307 Opp Pass EPA/att</b>) against an average opponent rank of #31.
-            Starting in Week 7 AT #4 Texas — against a <i>harder</i> gauntlet (#4 Texas, #1 Georgia, #17 Oklahoma, @ Kentucky, Vandy, @ FSU) —
+            Starting in Week 7 AT #4 Texas — against a <i>harder</i> gauntlet (#4 Texas, #1 Georgia, #16 Oklahoma, @ Kentucky, Vandy, @ FSU) —
             Florida flipped into a legitimate top-15 SEC defense: <b>20.8 PA/g</b>, <b className="win">−0.102 Def EPA/play</b>{' '}
             (a massive <b>−0.240 EPA/play</b> turnaround!) and <b>+0.016 Opp Pass EPA/att</b>.
           </li>
@@ -138,9 +138,9 @@ export default function FloridaPostmortem() {
             and Oklahoma (<b>0 TD, 3 INT, and a 66-yd scoop-and-score</b>).
           </li>
           <li>
-            <b>Two self-imposed offensive handcuffs:</b> Florida’s staff had the <b>#18 worst 1st-down play-calling leak in FBS</b>{' '}
+            <b>Two self-imposed offensive handcuffs:</b> Florida’s staff had the <b>#15 worst 1st-down play-calling leak in FBS</b>{' '}
             (running <b>64.2%</b> on 1st &amp; 10 even though passing succeeded 51.8% vs rushing 40.0%) AND threw the{' '}
-            <b>#5 highest share of behind-the-line passes in America (29.5%)</b> — creating the <b>#134 pass depth mix</b> in FBS despite
+            <b>#5 highest share of behind-the-line passes in America (29.7%)</b> — creating the <b>#133 pass depth mix</b> in FBS despite
             ranking <b>#23 in passing execution</b> whenever QBs threw downfield! When SEC fronts stuffed Florida’s run game
             (<b>30.8% stuffed in losses!</b>), the offense died completely.
           </li>
@@ -284,7 +284,7 @@ export default function FloridaPostmortem() {
       <h3>3. The midseason defensive rebirth (Weeks 1–6 vs. Weeks 7–13)</h3>
       <p className="note">
         Usually when a defense improves midseason, it’s because the schedule got softer. Florida’s got <b>harder</b>{' '}
-        (average FBS opponent Power rank jumped from #{fixed(d.def_transform[0].avg_opp_pwr, 1)} to #{fixed(d.def_transform[1].avg_opp_pwr, 1)}, adding #4 Texas, #1 Georgia, and #17 Oklahoma) —
+        (average FBS opponent Power rank jumped from #{fixed(d.def_transform[0].avg_opp_pwr, 1)} to #{fixed(d.def_transform[1].avg_opp_pwr, 1)}, adding #4 Texas, #1 Georgia, and #16 Oklahoma) —
         and the defense STILL cut opponent EPA/play by <b>0.240 points per snap</b>.
       </p>
       <div className="cfb-scroll">
@@ -431,8 +431,8 @@ export default function FloridaPostmortem() {
 
       <h3>6. The screen-pass handcuff: passing depth &amp; coaching audit</h3>
       <p className="note">
-        Florida ranked <b>#5 in FBS</b> in throwing at or behind the line of scrimmage (29.5% of passes) and{' '}
-        <b>#134 in pass depth mix</b> — yet ranked <b>#23 in passing execution</b>! Notice how Intermediate (10–19 yds)
+        Florida ranked <b>#5 in FBS</b> in throwing at or behind the line of scrimmage (29.7% of passes) and{' '}
+        <b>#133 in pass depth mix</b> — yet ranked <b>#23 in passing execution</b>! Notice how Intermediate (10–19 yds)
         still posted <b>+0.54 EPA/att even in losses</b>, while behind-the-line throws went negative (−0.04).
       </p>
       <div className="cfb-scroll">
@@ -559,8 +559,8 @@ export default function FloridaPostmortem() {
           Yet the <Link to="/cfb/model/fun">Eye Test (#{s.eye_rank}, Complete Closer)</Link> spots why Gator fans should be
           genuinely excited: <b>Florida’s second-half defensive transformation (−0.102 Def EPA against Texas, Georgia, Oklahoma,
           Kentucky, Vandy, and FSU) and #9 Strip-Sack Havoc pass rush are real, repeatable SEC traits.</b> And the offense’s
-          biggest problems are <i>fixable coaching choices</i> — stop running into 30% stuff rates on 1st &amp; 10 (#18 worst leak),
-          cut the 29.5% behind-the-line screen diet (#5 highest in FBS), and let <b>Aaron Philo</b> (#23 pass execution, +0.96 EPA deep)
+          biggest problems are <i>fixable coaching choices</i> — stop running into 30% stuff rates on 1st &amp; 10 (#15 worst leak),
+          cut the 29.7% behind-the-line screen diet (#5 highest in FBS), and let <b>Aaron Philo</b> (#23 pass execution, +0.96 EPA deep)
           throw downfield on early downs. Pair Act I’s offense with Act III’s defense, and Florida stops needing miracles to win 10 games.
         </p>
         <p className="note">

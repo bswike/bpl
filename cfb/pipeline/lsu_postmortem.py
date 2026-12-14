@@ -44,7 +44,7 @@ LOSS_DOSSIERS = {
     },
     401856715: {
         "headline": "A strip-sack up 3, a conservative 4th-and-1 punt with 1:37 left, and an OT walk-off 2-pointer",
-        "verdict": "LSU’s offense averaged +0.32 EPA/play (Sam Leavitt 25/34) and led 27–24 inside the final five minutes — surviving a strip-sack when Kentucky missed its second straight field goal — before a punt on 4th & 1 and a 67-yard Kentucky drive sent it to overtime.",
+        "verdict": "LSU’s offense averaged +0.28 EPA/play (Sam Leavitt 25/34) and led 27–24 inside the final five minutes — surviving a strip-sack when Kentucky missed its second straight field goal — before a punt on 4th & 1 and a 67-yard Kentucky drive sent it to overtime.",
         "tags": ["Strip-sack in final 5 min", "4th & 1 punt @ 1:37", "0 takeaways forced"],
         "moments": [
             {"when": "Q3 13:11", "spot": "1st & 10 · LSU 38", "kind": "to", "text": "First play of the second-half drive: Leavitt is intercepted by T. Bryant at the LSU 45 (returned to the LSU 36)."},
@@ -321,12 +321,12 @@ def main():
 
     # Coaching & play-calling audit vs FBS
     audit_spec = [
-        ("d1_pass_rate", "1st & 10 neutral pass rate", "pct", "Aggressive early-down passing (#18 in FBS) — NOT a stubborn run-run-pass staff."),
+        ("d1_pass_rate", "1st & 10 neutral pass rate", "pct", "Aggressive early-down passing (#19 in FBS) — NOT a stubborn run-run-pass staff."),
         ("first_down_leak", "1st-down play-calling leak", "pct", "Better than FBS median — play selection on 1st down was mostly sound."),
         ("short_pass_tax", "3rd/4th & 1–2 pass tax", "pct", "Slightly better than FBS median — didn’t over-throw on short yardage."),
         ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Above FBS median overall — yet punted on 4th & 1 at Kentucky with 1:37 left and went 0-for-6 on 4th down vs Bama/Tennessee."),
         ("deep_share", "Deep throw share (20+ air yds)", "pct", "Glaring scheme flaw (#127 of 138): almost zero vertical threat when SEC fronts loaded up on the run & screens."),
-        ("d3_conv_pct", "3rd-down conversion rate", "pct", "Top-15 nationally (#13) — moving the chains wasn’t the issue; finishing red-zone & 4th-down drives was."),
+        ("d3_conv_pct", "3rd-down conversion rate", "pct", "Top-15 nationally (#12) — moving the chains wasn’t the issue; finishing red-zone & 4th-down drives was."),
     ]
     coaching_audit = []
     for col, label, fmt, note in audit_spec:

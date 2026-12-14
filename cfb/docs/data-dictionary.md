@@ -99,7 +99,7 @@ The full FBS ranking (named top50 from when it stopped at 50): latest AP Top 25,
 
 Every category split by where the game was played. One row per FBS team per site; a team has a Neutral row only if it played a neutral-site game. Rows for a team add up to its season totals.
 
-295 rows.
+304 rows.
 
 | Column | Meaning |
 |---|---|
@@ -135,7 +135,7 @@ Every category split by where the game was played. One row per FBS team per site
 
 One row per FBS team per completed game (so an FBS-vs-FBS game appears twice, once from each side).
 
-1655 rows.
+1677 rows.
 
 | Column | Meaning |
 |---|---|
@@ -172,7 +172,7 @@ One row per FBS team per completed game (so an FBS-vs-FBS game appears twice, on
 
 Every 2026 AP Top 25, one row per ranked team per poll.
 
-350 rows.
+375 rows.
 
 | Column | Meaning |
 |---|---|
@@ -188,7 +188,7 @@ Every 2026 AP Top 25, one row per ranked team per poll.
 
 Teams outside the Top 25 that received votes in the latest AP poll. Hand-entered from published results; update data/manual/ap_receiving_votes.csv when a new poll comes out.
 
-11 rows.
+0 rows.
 
 | Column | Meaning |
 |---|---|
@@ -201,7 +201,7 @@ Teams outside the Top 25 that received votes in the latest AP poll. Hand-entered
 
 Every College Football Playoff committee Top 25 released so far.
 
-125 rows.
+150 rows.
 
 | Column | Meaning |
 |---|---|
@@ -214,7 +214,7 @@ Every College Football Playoff committee Top 25 released so far.
 
 Scheduled games not yet played, one row per FBS team per game, with this project's projected spread. Projections are this site's model, not a betting line.
 
-22 rows.
+84 rows.
 
 | Column | Meaning |
 |---|---|
@@ -618,7 +618,7 @@ The same columns as downs_offense for each FBS defense: every number is what opp
 
 Receivers on FBS teams with at least 3 targets per game their team has played (meta.json receiving.min_targets_per_team_game), from play-by-play (pipeline/receiving.py). The same throws, depths and buckets as the passing tables, counted by who was thrown to. Not adjusted for opponent or for who was throwing.
 
-461 rows.
+464 rows.
 
 | Column | Meaning |
 |---|---|
@@ -717,7 +717,7 @@ The same columns as sacks_offense for each FBS defense: every number is what hap
 
 The same columns for each quarterback on an FBS team with at least 12 pass plays per game his team has played (meta.json sacks.min_pass_plays_per_team_game): the sacks he took.
 
-152 rows.
+153 rows.
 
 | Column | Meaning |
 |---|---|
@@ -747,7 +747,7 @@ The same columns for each quarterback on an FBS team with at least 12 pass plays
 
 Defenders on FBS teams credited with at least 3 sacks (meta.json sacks.min_sacks), from the names in the play-by-play.
 
-386 rows.
+395 rows.
 
 | Column | Meaning |
 |---|---|

@@ -438,7 +438,7 @@ def main():
 
     def_transform = [
         def_half("Weeks 1–6 (Big-12 Shootout Era)", 1, 6, "FAU, Campbell, @ Auburn, Ole Miss, @ Mizzou, South Carolina"),
-        def_half("Weeks 7–13 (SEC Havoc Rebirth)", 7, 13, "@ #4 Texas, #1 Georgia, #17 Oklahoma, @ Kentucky, Vandy, @ FSU"),
+        def_half("Weeks 7–13 (SEC Havoc Rebirth)", 7, 13, "@ #4 Texas, #1 Georgia, #16 Oklahoma, @ Kentucky, Vandy, @ FSU"),
     ]
 
     # QB Carousel split: Aaron Philo vs Tramell Jones Jr.
@@ -509,9 +509,9 @@ def main():
     uf_rank = lambda col: int((sig_df[col] > float(sig_uf[col])).sum() + 1)
     audit_spec = [
         ("d1_pass_rate", "1st & 10 neutral pass rate", "pct", f"Stubbornly run-heavy (#{uf_rank('d1_pass_rate')} of 138) despite passing at 51.8% success (#{uf_rank('d1_pass_succ')}) vs rushing at 40.0% (#{uf_rank('d1_run_succ')})."),
-        ("first_down_leak", "1st-down play-calling leak", "pct", "18th-worst play-calling leak in FBS — left free early-down efficiency on the table every Saturday."),
+        ("first_down_leak", "1st-down play-calling leak", "pct", "15th-worst play-calling leak in FBS — left free early-down efficiency on the table every Saturday."),
         ("behind_share", "Behind-the-line / LOS throw share", "pct", "#5 highest screen/LOS throw rate in America (nearly 3 in 10 passes!)."),
-        ("pass_mix", "Pass depth mix value (EPA/att)", "epa", "#134 of 138 in FBS — one of the 5 most conservative throw-depth profiles in college football."),
+        ("pass_mix", "Pass depth mix value (EPA/att)", "epa", "#133 of 138 in FBS — one of the 5 most conservative throw-depth profiles in college football."),
         ("pass_exec", "Passing execution above depth mix", "epa", "Top-25 nationally (#23) — when the staff actually let Philo & Jones push the ball past the sticks, they delivered."),
         ("d4_short_go_pct", "4th & 1–2 Go rate", "pct", "Aggressive and decisive (#27 in FBS) — paid off with Baugh’s 53-yd TD at Auburn and 9-for-14 (+13.2 EPA) on 4th down in wins."),
     ]

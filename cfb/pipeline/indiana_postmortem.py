@@ -77,8 +77,8 @@ ESCAPE_DOSSIERS = {
     },
     401858496: {
         "headline": "A 13–6 Big House rock fight: 4 sacks, 10 TFLs, a goal-line sack, and a 2-play OT knockout",
-        "verdict": "Indiana’s worst offensive day of 2026 (−0.19 Off EPA, Hoover 8/18 for 81 yds) turned into a defensive masterpiece at Michigan Stadium (−0.18 Def EPA) — four sacks, two takeaways, two missed Michigan FGs, and an immediate two-play OT touchdown.",
-        "tags": ["Def EPA −0.18", "4 sacks / 10 TFLs", "2-play OT TD + 4th-down stop"],
+        "verdict": "Indiana’s worst offensive day of 2026 (−0.25 Off EPA, Hoover 8/18 for 81 yds) turned into a defensive masterpiece at Michigan Stadium (−0.25 Def EPA) — four sacks, two takeaways, two missed Michigan FGs, and an immediate two-play OT touchdown.",
+        "tags": ["Def EPA −0.25", "4 sacks / 10 TFLs", "2-play OT TD + 4th-down stop"],
         "moments": [
             {"when": "Q1 6:32", "spot": "2nd & 9 · MICH 32", "kind": "good", "also": ["Q2 11:28", "Q2 9:31"], "text": "Isaiah Jones recovers a T. Carr fumble (−4 yards) and Amare Ferrell picks off Carr at 11:28 (19-yard return) to set up two field goals and a 6–0 lead (9:31)."},
             {"when": "Q3 7:46", "spot": "3rd & Goal · IU 1", "kind": "good", "also": ["Q3 6:58"], "text": "At the end of an 8:02 Michigan drive at the IU 1, Tobi Osunsanmi buries T. Carr for a −13 yard sack — forcing Michigan into a missed 32-yard FG (6:58)!"},
