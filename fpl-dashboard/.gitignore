@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# The private family archive and its unlock code are never public inputs.
+Family-Access-Code.txt
+*.family-key
+
+# Rebuilt from encrypted family-assets before starting Vite.
+/public/family-files/sealed/

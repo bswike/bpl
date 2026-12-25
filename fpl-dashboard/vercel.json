@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/family{/}?",
+      "destination": "/family.html"
+    },
+    {
       "source": "/cfb",
       "destination": "/cfb.html"
     },
@@ -9,7 +13,7 @@
       "destination": "/cfb.html"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|family-files/|family[.]html$|family/?$).*)",
       "destination": "/"
     }
   ],
@@ -17,6 +21,51 @@
     {
       "path": "/api/golf-cron",
       "schedule": "0 9 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/family(\\.html|/)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/family-files/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/family-files/sealed/:file",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fbf8ed">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="no-referrer">
+    <title>Swikle &amp; Langston · Family Archive</title>
+    <link rel="icon" href="/family-files/oak.svg" type="image/svg+xml">
+    <link rel="preload" href="/family-files/font/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" id="entrance-style" href="/family-files/entrance.css">
+    <script type="module" src="/family-files/open.js"></script>
+  </head>
+  <body>
+    <main class="cover">
+      <div class="countryside" aria-hidden="true"></div>
+      <header>
+        <img class="oak" src="/family-files/oak.svg" width="108" height="104" alt="">
+        <h1>Swikle <em>&amp;</em> Langston</h1>
+        <p class="subtitle">Family Archive</p>
+      </header>
+      <form id="unlock" method="post">
+        <label for="key">Family access code</label>
+        <div class="code-field">
+          <svg class="lock" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4.5" y="10" width="15" height="11.5" rx="2.2"/>
+            <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v1.8"/>
+          </svg>
+          <input id="key" type="password" autocomplete="current-password" autocapitalize="none"
+                 autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="message" required>
+          <button id="reveal" type="button" aria-label="Show access code" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3.25"/>
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 3 18 18M9.8 5.2Q10.9 5 12 5c6.3 0 10 7 10 7s-.8 1.6-2.5 3.3M6.1 6.9A17.4 17.4 0 0 0 2 12s3.7 7 10 7q3.1 0 5.4-1.5M9.6 9.6a3.4 3.4 0 0 0 4.8 4.8"/>
+            </svg>
+          </button>
+        </div>
+        <button id="open" type="submit"><span id="label">Open archive</span></button>
+        <p id="message" role="status" aria-live="polite" aria-atomic="true"></p>
+        <noscript>Enable JavaScript to open the family archive.</noscript>
+      </form>
+    </main>
+  </body>
+</html>
