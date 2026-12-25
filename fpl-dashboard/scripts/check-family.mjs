@@ -15,7 +15,7 @@ assert(!/id="key"[^>]*value=/.test(html));
 const compare=(a,b)=>assert(a===b,'Asset integrity mismatch');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const files=readdirSync(join(folder,'sealed'));
-const allowed=['catalog.bin','font','open.js','entrance.css','landscape.webp','oak.svg','sealed'];
+const allowed=['access.js','code.json','catalog.bin','font','open.js','entrance.css','landscape.webp','oak.svg','sealed'];
 assert.deepEqual(readdirSync(folder).sort(),allowed.sort());
 assert(!readdirSync(base).some(p=>/^family/i.test(p)&&!['family-files','family.html'].includes(p)));
 for(const f of files){
@@ -25,6 +25,12 @@ for(const f of files){
 async function importKey(raw){return webcrypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
 async function decrypt(key,data,path){
   return webcrypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:Buffer.from('family/v1/'+path)},key,data.subarray(12));
+}
+const envelope=JSON.parse(read('code.json'));
+assert.equal(envelope.version,1);
+assert.deepEqual(Object.keys(envelope).sort(),['iv','salt','sealed','version']);
+for (const [field,size] of [['iv',24],['salt',32],['sealed',96]]) {
+  assert(typeof envelope[field]==='string' && envelope[field].length===size && /^[0-9a-f]+$/.test(envelope[field]));
 }
 const catalog=read('catalog.bin');
 await assert.rejects(decrypt(await importKey(randomBytes(32)),catalog,'catalog'),{name:'OperationError'});

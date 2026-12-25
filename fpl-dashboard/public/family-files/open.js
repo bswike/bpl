@@ -1,3 +1,4 @@
+import {openEnvelope} from './access.js';
 // Only opaque, authenticated objects live on the static host. Decrypt as needed.
 const base='/family-files/';
 const encoder=new TextEncoder();
@@ -30,6 +31,29 @@ function rawKey(value){
   const raw=atob(k.replaceAll('-','+').replaceAll('_','/')+'=');
   if(btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')!==k)throw new Error('Format');
   return Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+}
+async function accessKey(value){
+  const code=value.trim();
+  if(code.length===43)return rawKey(code);
+  if(!code || encoder.encode(code).length>256)throw new Error('Invalid code');
+  let envelope;
+  try{
+    envelope=JSON.parse(decoder.decode(await download('code.json')));
+  }catch{throw new Error('Service')}
+  return openEnvelope(code,envelope,async challenge=>{
+    let response;
+    try{
+      response=await fetch('/api/family-access',{
+        method:'POST',mode:'same-origin',credentials:'same-origin',
+        redirect:'error',referrerPolicy:'strict-origin',cache:'no-store',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge}),
+        signal:AbortSignal.timeout(20000)
+      });
+    }catch{throw new Error('Service')}
+    if(response.status===429)throw new Error('Limit');
+    if(!response.ok)throw new Error('Service');
+    try{return (await response.json()).answer}catch{throw new Error('Service')}
+  });
 }
 async function privateBookmarks(key){
   const storageKey='sl-protected-favorites-v1';
@@ -175,21 +199,24 @@ document.getElementById('unlock').addEventListener('submit',async e=>{
   submit.disabled=true;label.textContent='Opening…';feedback.textContent='';
   let phase='key';
   try{
-    const key=await crypto.subtle.importKey('raw',rawKey(keyField.value),{name:'AES-GCM'},false,['decrypt','encrypt']);
+    const key=await crypto.subtle.importKey('raw',await accessKey(keyField.value),{name:'AES-GCM'},false,['decrypt','encrypt']);
     phase='network';
     const encrypted=await download('catalog.bin');
     phase='key';
     const plain=await decrypt(key,encrypted,'catalog');
     phase='display';
     await launch(key,plain);
-  }catch{
+  }catch(error){
+    if(error.message==='Limit')phase='limit';
+    if(error.message==='Service')phase='network';
     if(!feedback.isConnected){
       document.body.replaceChildren();
       const retry=document.createElement('button');
       retry.textContent='Could not open the archive. Reload to retry.';
       retry.onclick=()=>location.reload();document.body.append(retry);return;
     }
-    feedback.textContent=phase==='key'?'That code didn’t work. Paste the full access code.':
+    feedback.textContent=phase==='limit'?'Too many attempts. Try again in a minute.':
+      phase==='key'?'That code didn’t work. Check your spelling and try again.':
       phase==='network'?'The archive couldn’t load. Check your connection and try again.':'The archive couldn’t open. Please reload and try again.';
     if(phase==='key'){keyField.setAttribute('aria-invalid','true');keyField.focus();keyField.select()}
   }finally{submit.disabled=false;label.textContent=initial}
