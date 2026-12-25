@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/wade{/}?",
+      "destination": "/wade.html"
+    },
+    {
       "source": "/family{/}?",
       "destination": "/family.html"
     },
@@ -13,7 +17,7 @@
       "destination": "/cfb.html"
     },
     {
-      "source": "/((?!api/|family-files/|family[.]html$|family/?$).*)",
+      "source": "/((?!api/|wade-files/|wade[.]html$|wade/?$|family-files/|family[.]html$|family/?$).*)",
       "destination": "/"
     }
   ],

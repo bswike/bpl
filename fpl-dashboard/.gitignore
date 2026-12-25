@@ -29,3 +29,7 @@ Family-Access-Code.txt
 
 # Rebuilt from encrypted family-assets before starting Vite.
 /public/family-files/sealed/
+
+# Restored by scripts/wade-video.mjs.
+/public/wade-files/moving-people.mp4
+/public/wade-files/moving-people.mp4.*.tmp
