@@ -15,7 +15,7 @@ assert(!/id="key"[^>]*value=/.test(html));
 const compare=(a,b)=>assert(a===b,'Asset integrity mismatch');
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const files=readdirSync(join(folder,'sealed'));
-const allowed=['access.js','code.json','catalog.bin','font','open.js','entrance.css','landscape.webp','oak.svg','sealed'];
+const allowed=['access.js','letters.js','code.json','catalog.bin','font','open.js','entrance.css','landscape.webp','oak.svg','sealed'];
 assert.deepEqual(readdirSync(folder).sort(),allowed.sort());
 assert(!readdirSync(base).some(p=>/^family/i.test(p)&&!['family-files','family.html'].includes(p)));
 for(const f of files){
@@ -42,6 +42,12 @@ if(process.argv[2]){
   assert(archive.markup.includes('id="tree"'));
   assert(archive.app.includes('lock-archive'));
   assert(!archive.app.includes(secret));
+  if(archive.edition) {
+    assert.equal(archive.edition.version,1);
+    assert(/^[A-Za-z0-9_-]{43}$/.test(archive.edition.token));
+    assert(!read('open.js').includes(archive.edition.token));
+    assert(!read('letters.js').includes(archive.edition.token));
+  }
   for(const [path,entry] of Object.entries(archive.assets)){
     const original=await decrypt(key,read('sealed/'+entry.file),path);
     compare(digest(Buffer.from(original)),entry.hash);

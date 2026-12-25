@@ -35,6 +35,21 @@ npm run build
 node scripts/check-family.mjs /absolute/path/to/code-file
 ```
 
-The packer keeps unchanged encrypted assets and verifies decrypted bytes against the private original. Commit the updated encrypted parts, file manifest and encrypted catalog together. A wrong code will stop an update. To rekey a release, keep a backup, remove only the generated catalog, then repack from the original with a newly generated random key. Never use an ordinary password as the key. Regenerate the short-code envelope whenever the recovery key changes.
+The packer keeps unchanged encrypted assets and verifies decrypted bytes against the private original. Commit the updated encrypted parts, file manifest and encrypted catalog together. A wrong code will stop an update. The current catalog also contains private additions in its encrypted edition data. Keep the catalog in place while repacking from the original source. The packer stops if the source no longer matches these edits. Back up the catalog, recovery key and correspondence separately before any key rotation. Changing the archive key requires migrating the private edition and re-encrypting all letters. Removing the catalog would lose the edition and disconnect the book. Never use an ordinary password as the key. Regenerate the short-code envelope whenever the recovery key changes.
 
 Before merging, check the locked entrance, a direct link to a profile, newspaper scans and lock action on the preview. Check the dashboard and college football routes as well. An ordinary deployment can verify the public files without any keys using `node scripts/check-family.mjs`.
+
+## Family letters
+
+Visitors can open the book at `/family#letters` once they unlock the archive. Everyone with archive access can read and contribute. Signatures are supplied by the writers and do not authenticate their identities. One local draft per browser profile is encrypted in local storage. Saving to the book creates an immutable entry. Printing or saving a text copy produces a readable, unencrypted copy.
+
+The browser encrypts each entry with the archive key, a fresh nonce and authenticated data bound to its random UUID. Only the encrypted box, random ID and server timestamp are stored in Vercel Blob. The API accepts a separate random bearer credential from the encrypted edition. Its SHA-256 verifier is in the function. Keep the original credential and the same Blob store across releases. A fresh credential produces a different storage prefix. Server logs, public repository files, and URLs must never contain the credential or the recovery key.
+
+A repository backup does not include the live letters. Preserve the journal objects in Blob along with their paths, then verify the backup by reading the book with the corresponding edition. No user-facing update or delete method is exposed.
+
+Run the client and server checks from `fpl-dashboard`.
+
+```sh
+node --test scripts/family-code.test.mjs scripts/family-letters.test.mjs
+npm test -- src/__tests__/familyLetters.test.js
+```

@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync,existsSync,readdirSync,realpathSync,mkdirSync
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {applyEdition} from './family-edition.mjs';
 import {restore,gather} from './family-parts.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -35,8 +36,9 @@ function open(bytes,path){
   return Buffer.concat([cipher.update(bytes.subarray(12,-16)),cipher.final()]);
 }
 const existing=join(out,'catalog.bin');
-// A key change is deliberate. Remove catalog.bin first to generate a new edition.
-const old=existsSync(existing)?JSON.parse(gunzipSync(open(readFileSync(existing),'catalog'))).assets:{};
+// Keep the existing edition, including its correspondence credential, across rebuilds.
+const previous=existsSync(existing)?JSON.parse(gunzipSync(open(readFileSync(existing),'catalog'))):{};
+const old=previous.assets||{};
 if(existsSync(join(root,'family-assets/files.json')))restore();
 const assets={};
 let reused=0;
@@ -95,7 +97,7 @@ for(const folder of ['pdf','thumb','full']){
   }
 }
 for(const f of ['notes.json','pages.json','map.json','archive.pdf'])asset(f);
-const catalog=Buffer.from(JSON.stringify({markup,css,app,assets}));
+const catalog=Buffer.from(JSON.stringify(applyEdition({markup,css,app,assets},previous.edition)));
 const sealed=seal(gzipSync(catalog,{level:9}),'catalog');
 assert(gunzipSync(open(sealed,'catalog')).equals(catalog),'Archive verification failed');
 writeFileSync(existing+'.tmp',sealed);

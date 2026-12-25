@@ -1,3 +1,4 @@
+import {createLetterBook} from './letters.js';
 import {openEnvelope} from './access.js';
 // Only opaque, authenticated objects live on the static host. Decrypt as needed.
 const base='/family-files/';
@@ -184,7 +185,8 @@ async function launch(key,plain){
   document.body.removeAttribute('class');
   document.body.innerHTML=catalog.markup;
   const read=mountAssets(key,catalog.assets);
-  app({read,...bookmarks});
+  const letters=catalog.edition?.token ? createLetterBook(key,catalog.edition.token) : null;
+  app({read,...bookmarks,letters});
   // A restored tab should not reopen an unlocked archive.
   window.addEventListener('pagehide',e=>{if(e.persisted)document.body.replaceChildren()});
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

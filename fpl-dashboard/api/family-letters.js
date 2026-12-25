@@ -1,9 +1,9 @@
 // The client encrypts each letter before sending it. Only the verifier for
 // a separate random capability is kept here. Neither family code is needed.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { del, get, list, put } from '@vercel/blob';
+import { get, list, put } from '@vercel/blob';
 
-const verifier = 'b9266a46a2e39ede4af36c48e29559cb9d3a055353bebd549dda3d22cb0c07d8';
+const verifier = '01485b56e0c44f92ddb110d71166d4edc5a9ed0aa1ed92429495ea84c1ae2893';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const maxBox = 80 * 1024;
 const pageSize = 40; // Below the serverless response limit even for the longest letters.
@@ -106,30 +106,4 @@ export function createHandler(hash) {
   };
 }
 
-// Verify storage in an isolated namespace before connecting the book.
-// A disposable verifier and a server-generated path keep the trial independent.
-import { randomBytes, randomUUID } from 'node:crypto';
-export default async function check(req, res) {
-  res.setHeader('Cache-Control', 'private, no-store');
-  const prefix = authorize(req.headers.authorization, Buffer.from(verifier, 'hex'));
-  if (!prefix) return res.status(401).end();
-  if (req.method !== 'POST' || req.headers.origin !== 'https://swikle.com') return res.status(403).end();
-  const id = randomUUID(), box = randomBytes(144).toString('base64');
-  let phase = 'append', ok = false, written = false;
-  const result = {status: n => ({json: body => n === 201 && body.box === box && body.id === id})};
-  try {
-    written = await append(prefix, {id, box}, result);
-    if (!written) throw new Error();
-    phase = 'read';
-    if ((await read(prefix,id)).box !== box) throw new Error();
-    phase = 'list';
-    if (!(await readPage(prefix)).letters.some(item => item.id === id && item.box === box)) throw new Error();
-    phase = 'confirmed';
-    ok = true;
-  } catch { ok = false; }
-  if (written) {
-    try { await del(prefix + id + '.json', {abortSignal:timeout()}); }
-    catch { phase = 'cleanup'; ok = false; }
-  }
-  return res.status(ok ? 200 : 503).json({phase, ok});
-}
+export default createHandler(verifier);
