@@ -33,3 +33,7 @@ Family-Access-Code.txt
 # Restored by scripts/wade-video.mjs.
 /public/wade-files/moving-people.mp4
 /public/wade-files/moving-people.mp4.*.tmp
+
+# Reassembled by scripts/momanddad-video.mjs.
+/public/momanddad-files/home-fields.mp4
+/public/momanddad-files/home-fields.mp4.*.tmp
