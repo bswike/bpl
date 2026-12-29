@@ -97,6 +97,16 @@ for(const folder of ['pdf','thumb','full']){
   }
 }
 for(const f of ['notes.json','pages.json','map.json','archive.pdf'])asset(f);
+// Keep media added directly to the private edition on subsequent builds.
+for(const path of previous.edition?.media || []){
+  const prior=old[path];
+  assert(prior && /^[a-f0-9]{64}\.bin$/.test(prior.file),'Missing edition asset');
+  assert(!Object.hasOwn(assets,path) || assets[path].hash===prior.hash,'Edition asset conflicts with source');
+  const bytes=readFileSync(join(objects,prior.file));
+  assert.equal(digest(bytes)+'.bin',prior.file);
+  assert.equal(digest(open(bytes,path)),prior.hash);
+  assets[path]=prior;
+}
 const catalog=Buffer.from(JSON.stringify(applyEdition({markup,css,app,assets},previous.edition)));
 const sealed=seal(gzipSync(catalog,{level:9}),'catalog');
 assert(gunzipSync(open(sealed,'catalog')).equals(catalog),'Archive verification failed');
